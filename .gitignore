@@ -1,0 +1,8 @@
+target/
+data/*.db
+backup/
+*.log
+data/preferensi.properties
+dependency-reduced-pom.xml
+.codegraph/
+.skills.json
