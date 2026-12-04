@@ -172,6 +172,48 @@ class AuthServiceTest {
     }
 
     @Test
+    @DisplayName("REGRESI: pemilik TIDAK boleh login tanpa password meski PIN benar")
+    void pemilikTanpaPasswordDitolak() {
+        AuthService auth = auth();
+        assertFalse(auth.masukPemilik("fulan", null, "654321".toCharArray()).berhasil());
+    }
+
+    @Test
+    @DisplayName("REGRESI: percobaan pada username tidak dikenal tidak mengunci pengguna asli")
+    void usernameTidakDikenalTidakMengunciPenggunaAsli() {
+        AuthService auth = auth();
+        for (int i = 0; i < 8; i++) {
+            assertFalse(auth.masukKasir("pengguna-gaib-" + i, "000000".toCharArray()).berhasil());
+        }
+        assertTrue(auth.masukKasir("syamsu", "123456".toCharArray()).berhasil());
+    }
+
+    @Test
+    @DisplayName("Audit LOGIN_GAGAL meng-escape karakter JSON")
+    void auditEscapeJson() {
+        AuthService auth = auth();
+        auth.masukKasir("aneh\"user", "000000".toCharArray());
+        String detail = auditGagal().get(0).getDetail();
+        assertTrue(detail.contains("aneh\\\"user"));
+    }
+
+    @Test
+    @DisplayName("gantiSandi ditolak untuk akun tanpa password (kasir)")
+    void gantiSandiAkunKasirDitolak() {
+        AuthService auth = auth();
+        long syamsu = userDao.cariUsername("syamsu").orElseThrow().getId();
+        assertThrows(ServiceException.class,
+                () -> auth.gantiSandi(syamsu, "apa pun".toCharArray(), "rahasia-baru".toCharArray()));
+    }
+
+    @Test
+    @DisplayName("resetPin untuk user tidak dikenal melempar ServiceException")
+    void resetPinUserTidakAda() {
+        AuthService auth = auth();
+        assertThrows(ServiceException.class, () -> auth.resetPin(9999L, "123456".toCharArray()));
+    }
+
+    @Test
     @DisplayName("verifikasiPin untuk guard aksi sensitif")
     void verifikasiPinGuard() {
         AuthService auth = auth();

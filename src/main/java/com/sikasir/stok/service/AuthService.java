@@ -19,8 +19,9 @@ import com.sikasir.stok.util.TanggalWaktu;
  * <p>Aturan (AGENTS.md / PLAN.md F2.1):
  * <ul>
  *   <li>PBKDF2 + salt unik per akun, verifikasi konstant-time (lihat {@link HashUtil}).</li>
- *   <li>Lockout 5 kali gagal → kunci 30 detik. State HANYA di memori (per username),
- *       hilang saat aplikasi ditutup; tidak pernah ditulis ke database.</li>
+ *   <li>Lockout 5 kali gagal → kunci 30 detik. State HANYA di memori (per username terdaftar),
+ *       hilang saat aplikasi ditutup; tidak pernah ditulis ke database. Username tidak dikenal
+ *       tidak menambah map lockout (mencegah pertumbuhan tak terbatas), tapi tetap dicatat di audit.</li>
  *   <li>Kegagalan login dicatat ke audit_log (aksi LOGIN_GAGAL).</li>
  * </ul>
  */
@@ -39,6 +40,9 @@ public class AuthService {
     public AuthService(UserDao userDao, AuditLogDao auditLogDao) {
         this(userDao, auditLogDao, System::currentTimeMillis);
     }
+
+    /** Hash tiruan agar waktu verifikasi setara untuk username yang tidak terdaftar (anti enumerasi timing). */
+    private static final String HASH_DUMMY = HashUtil.hash("hash-tiruan-untuk-timing".toCharArray());
 
     /** Konstruktor paket-privat untuk pengujian (injeksi jam palsu). */
     AuthService(UserDao userDao, AuditLogDao auditLogDao, LongSupplier waktuMillis) {
@@ -129,8 +133,18 @@ public class AuthService {
         }
 
         Optional<User> userOpt = nama.isEmpty() ? Optional.empty() : userDao.cariUsername(nama);
+        if (userOpt.isEmpty()) {
+            // Samakan waktu dengan jalur user-terdaftar agar keberadaan username tidak bisa dibedakan dari timing;
+            // percobaan terhadap username tidak dikenal TIDAK dihitung lockout (peta hanya untuk akun yang ada).
+            if (pin != null) {
+                HashUtil.verifikasi(pin, HASH_DUMMY);
+            }
+            catatGagal(null, nama, "pengguna_tidak_ada");
+            return HasilLogin.gagal(pesanKredensialSalah(peranDiharapkan));
+        }
+
         boolean cocok = false;
-        if (userOpt.isPresent()) {
+        {
             User u = userOpt.get();
             if (!u.isAktif()) {
                 catatGagal(u.getId(), nama, "akun_nonaktif");
@@ -141,9 +155,13 @@ public class AuthService {
                 String tab = "PEMILIK".equals(peranDiharapkan) ? "Owner (Pemilik)" : "Kasir";
                 return HasilLogin.gagal("Akun ini bukan akun " + tab + ". Gunakan tab yang sesuai.");
             }
-            // Pemilik: password + PIN; Kasir: PIN saja
-            boolean sandiOk = (password == null)
-                    || (u.getPasswordHash() != null && HashUtil.verifikasi(password, u.getPasswordHash()));
+            // Pemilik: password WAJIB + PIN; Kasir: PIN saja (password diabaikan, harus null)
+            boolean sandiOk;
+            if (u.getPasswordHash() == null) {
+                sandiOk = (password == null);
+            } else {
+                sandiOk = password != null && HashUtil.verifikasi(password, u.getPasswordHash());
+            }
             boolean pinOk = pin != null && HashUtil.verifikasi(pin, u.getPinHash());
             cocok = sandiOk && pinOk;
         }
@@ -209,7 +227,21 @@ public class AuthService {
         if (s == null) {
             return "";
         }
-        return s.replace("\\", "\\\\").replace("\"", "\\\"");
+        StringBuilder sb = new StringBuilder(s.length() + 16);
+        for (char c : s.toCharArray()) {
+            switch (c) {
+                case '\\' -> sb.append("\\\\");
+                case '"' -> sb.append("\\\"");
+                default -> {
+                    if (c < 0x20) {
+                        sb.append(String.format("\\u%04x", (int) c));
+                    } else {
+                        sb.append(c);
+                    }
+                }
+            }
+        }
+        return sb.toString();
     }
 
     private record PercobaanGagal(int jumlah, long terkunciSampai) {
