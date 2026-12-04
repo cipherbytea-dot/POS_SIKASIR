@@ -1,7 +1,7 @@
 # PLAN.md - Rencana Produk & Teknis SIKASIR-STOK (DINAMIS)
 
 **Status dokumen:** DINAMIS - dibaca dan diperbarui secara berkala untuk menjaga kontinuitas konteks (aturan pembaruan: §3.8). Aturan tetap proses & batasan hanya di `AGENTS.md` (root).
-**Status proyek:** Fase 1 (Fondasi & Database) SELESAI 2026-12-04 — 38 unit test hijau, `mvn clean package` sukses. Milestone lain belum mulai; **Urutan WAJIB tetap: BACKEND DULU (Fase 2-3), UI PALING AKHIR (Fase 4)** - tidak ada layar yang dibangun sebelum seluruh backend & database beres dan teruji.
+**Status proyek:** Fase 1 (Fondasi & Database) SELESAI 2026-12-04; F2.1–F2.2 SELESAI 2026-12-05 — 75 unit test hijau, `mvn clean package` sukses. Milestone lain belum mulai; **Urutan WAJIB tetap: BACKEND DULU (Fase 2-3), UI PALING AKHIR (Fase 4)** - tidak ada layar yang dibangun sebelum seluruh backend & database beres dan teruji.
 **Referensi UI absolut:** **14 foto acuan di `ui-referensi/` (root proyek)**, nama berkas persis - mutlak untuk tampilan, label, susunan menu, fitur, dan data demo. Bila teks PLAN.md bertentangan dengan foto: FOTO yang menang, dokumen disesuaikan pada commit yang sama.
 
 ---
@@ -44,7 +44,7 @@
 | F1.2 - Model + DAO Dasar + util | POJO seluruh entitas, `Koneksi` (2 PRAGMA), `Tx`, 8 DAO (insert/find/update dasar), FormatUang + HashUtil | ✅ Selesai | 2026-12-04 |
 | **Fase 2 - Service & Aturan Bisnis (backend)** | Seluruh logika bisnis + unit test patokan | ⬜ Belum mulai | - |
 | F2.1 - AuthService | PBKDF2 + salt unik, verifikasi konstant-time, lockout 5×30 detik in-memory, ganti sandi/reset PIN | ✅ Selesai | 2026-12-04 |
-| F2.2 - MasterService | CRUD + cari Produk/Supplier/Kategori/Pengguna; validasi (nama unik, harga > 0, rasio ≥ 1); `aktif = 0` untuk master berhistori | ⬜ Belum mulai | - |
+| F2.2 - MasterService | CRUD + cari Produk/Supplier/Kategori/Pengguna; validasi (nama unik, harga > 0, rasio ≥ 1); `aktif = 0`; escape wildcard LIKE (§3.4 #11); username lowercase; reset PIN khusus PEMILIK; audit `EDIT_MASTER` | ✅ Selesai | 2026-12-05 |
 | F2.3 - PembelianService | Nota atomik, konversi Dus→Pcs, harga per pcs HALF_UP (sen), HPP moving average, snapshot `rasio_terpakai` | ⬜ Belum mulai | - |
 | F2.4 - PenjualanService | POS atomik, anti-minus, snapshot harga jual & HPP, wajib sesi AKTIF, hitung kembalian | ⬜ Belum mulai | - |
 | F2.5 - SesiService | Satu sesi AKTIF, buka (modal default = uang fisik sesi sebelumnya), tutup (PIN Kasir), rekonsiliasi + `catatan_selisih`, `penyesuaian_void`, void (PIN Pemilik + alasan) & void lintas sesi tanpa hitung ganda | ⬜ Belum mulai | - |
@@ -111,7 +111,7 @@ Prinsip: PK `INTEGER AUTOINCREMENT`; FK `ON DELETE RESTRICT` (efektif hanya deng
 8. **Export & cetak:** CSV **UTF-8 dengan BOM, pemisah titik koma `;`, angka tanpa pemisah ribuan, desimal koma** (terbuka normal di LibreOffice id-ID; toast foto: "Export CSV berhasil (UTF-8 BOM, pemisah titik koma)"); Cetak PDF via dialog sistem; grafik `Graphics2D` panel kustom tanpa library chart.
 9. **Backup:** salin satu file DB ke `backup/sikasir-YYYYMMDD.db` (foto: `sikasir-20261201.db`); aksi BACKUP masuk audit log ("Disimpan ke backup/sikasir-20261201.db"); prosedur restore di README.
 10. **Alur data ringkas:** Pembelian (nota → detail + snapshot → stok naik + HPP geser) → POS (klik → keranjang → BAYAR atomik → stok turun → tunai masuk sesi AKTIF) → Tutup Kasir (saldo seharusnya → uang fisik → selisih → catatan → beku) → Laporan (laba dari snapshot; VOID dikecualikan; susut dari audit opname; peringatan mengalir ke Dashboard & badge POS).
-11. **Escape wildcard pencarian (utang teknis terjadwal):** parameter pencarian (`cari`) memakai `LIKE '%kata%'` dengan parameter bound (aman dari SQL injection), tetapi wildcard `%`/`_` dari input pengguna ikut ditafsirkan sebagai pola — bukan celah keamanan, hanya hasil cari bisa melebar. **Keputusan:** escape/`ESCAPE` atau netralisasi wildcard diimplementasikan pada F2.2 (MasterService) dan/atau F4 (input pencarian UI). Dicatat agar tidak terlupakan.
+11. **Escape wildcard pencarian (utang teknis terjadwal):** parameter pencarian (`cari`) memakai `LIKE '%kata%'` dengan parameter bound (aman dari SQL injection), tetapi wildcard `%`/`_` dari input pengguna ikut ditafsirkan sebagai pola — bukan celah keamanan, hanya hasil cari bisa melebar. **Keputusan:** escape wildcard (`ESCAPE '\'` + `Sqls.polaCari`) diimplementasikan di F2.2 pada seluruh query `LIKE` DAO (Produk/Supplier/Kategori/User). F4 tinggal memakai jalur service yang sudah aman.
 12. **Verifikasi PIN aksi sensitif TANPA lockout (keputusan pemilik repo, 2026-12-04):** `AuthService.verifikasiPin` (void/tutup sesi) tidak memakai lockout — sengaja sederhana untuk aplikasi internal kantin; lockout 5×30 detik HANYA berlaku di login. Diterima sadar, jangan "diperbaiki" tanpa persetujuan.
 13. **Username dinormalkan lowercase** (keputusan pemilik repo, 2026-12-04): input login di-trim + lowercase sebelum dicari; MasterService (F2.2) WAJIB menyimpan `username` lowercase saat membuat/mengubah user, agar konsisten.
 14. **`AuthService.resetPin` hanya setelah otorisasi peran:** pemanggil (F2.2 MasterService / UI Kelola Pengguna) WAJIB memverifikasi pemanggil berperan PEMILIK sebelum memanggil `resetPin`; `resetPin` sendiri tidak memeriksa peran. Ditegakkan dan diuji di F2.2.

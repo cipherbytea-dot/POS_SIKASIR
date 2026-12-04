@@ -48,6 +48,12 @@ public class ProdukDao {
                 ps -> ps.setLong(1, id), ProdukDao::dariResultSet, "mencari produk by id");
     }
 
+    /** Cari persis berdasarkan nama (case-insensitive) — untuk validasi duplikat nama. */
+    public Optional<Produk> cariNama(String nama) {
+        return Sqls.queryOne(koneksi, "SELECT * FROM produk WHERE LOWER(nama) = LOWER(?)",
+                ps -> ps.setString(1, nama), ProdukDao::dariResultSet, "mencari produk by nama");
+    }
+
     /**
      * Pencarian + filter kategori + paging (layar Inventaris).
      * kata kosong = semua produk; kategoriId null = semua kategori.
@@ -75,9 +81,8 @@ public class ProdukDao {
 
     private static void tambahFilter(StringBuilder sql, List<Object> parameter, String kata, Long kategoriId) {
         if (kata != null && !kata.trim().isEmpty()) {
-            sql.append(" AND (nama LIKE ? OR barcode = ?)");
-            String like = "%" + kata.trim() + "%";
-            parameter.add(like);
+            sql.append(" AND (nama LIKE ? ESCAPE '\\' OR barcode = ?)");
+            parameter.add(Sqls.polaCari(kata));
             parameter.add(kata.trim());
         }
         if (kategoriId != null) {

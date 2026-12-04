@@ -47,11 +47,17 @@ public class UserDao {
                 ps -> ps.setLong(1, id), UserDao::dariResultSet, "mencari user by id");
     }
 
+    /** Jumlah pengguna aktif dengan peran tertentu — untuk guard "PEMILIK aktif terakhir". */
+    public int hitungRoleAktif(String role) {
+        return Sqls.queryOne(koneksi, "SELECT COUNT(*) FROM users WHERE role = ? AND aktif = 1",
+                ps -> ps.setString(1, role), rs -> rs.getInt(1), "menghitung pengguna peran aktif").orElse(0);
+    }
+
     /** Pencarian untuk halaman Kelola Pengguna; kata kosong mengembalikan semua. */
     public List<User> cari(String kata) {
-        String like = "%" + (kata == null ? "" : kata.trim()) + "%";
+        String like = Sqls.polaCari(kata);
         return Sqls.query(koneksi,
-                "SELECT * FROM users WHERE username LIKE ? OR nama_lengkap LIKE ? ORDER BY nama_lengkap",
+                "SELECT * FROM users WHERE username LIKE ? ESCAPE '\\' OR nama_lengkap LIKE ? ESCAPE '\\' ORDER BY nama_lengkap",
                 ps -> {
                     ps.setString(1, like);
                     ps.setString(2, like);
@@ -63,6 +69,13 @@ public class UserDao {
         Sqls.update(koneksi, "UPDATE users SET password_hash = ? WHERE id = ?",
                 ps -> { ps.setString(1, passwordHashBaru); ps.setLong(2, id); },
                 "mengganti sandi user");
+    }
+
+    /** Hanya mengubah nama lengkap; username, peran, dan hash tidak tersentuh. */
+    public void ubahNamaLengkap(long id, String namaLengkap) {
+        Sqls.update(koneksi, "UPDATE users SET nama_lengkap = ? WHERE id = ?",
+                ps -> { ps.setString(1, namaLengkap); ps.setLong(2, id); },
+                "mengubah nama lengkap user");
     }
 
     public void gantiPin(long id, String pinHashBaru) {

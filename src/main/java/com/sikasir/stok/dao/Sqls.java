@@ -25,6 +25,24 @@ final class Sqls {
         void isi(PreparedStatement ps) throws SQLException;
     }
 
+    /**
+     * Membuat pola LIKE aman dari wildcard pengguna: {@code %}, {@code _} dan {@code \}
+     * di-escape dengan backslash, lalu dibungkus {@code %...%}.
+     * WAJIB dipakai bersama klausa {@code ESCAPE '\'}.
+     */
+    static String polaCari(String kata) {
+        String bersih = kata == null ? "" : kata.trim();
+        StringBuilder sb = new StringBuilder(bersih.length() + 2).append('%');
+        for (int i = 0; i < bersih.length(); i++) {
+            char c = bersih.charAt(i);
+            if (c == '\\' || c == '%' || c == '_') {
+                sb.append('\\');
+            }
+            sb.append(c);
+        }
+        return sb.append('%').toString();
+    }
+
     /** getLong yang mengembalikan null (bukan 0) saat kolom NULL. */
     static Long longOrNull(ResultSet rs, String kolom) throws SQLException {
         long nilai = rs.getLong(kolom);

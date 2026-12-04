@@ -34,6 +34,23 @@ public class KategoriDao {
                 ps -> ps.setLong(1, id), KategoriDao::dariResultSet, "mencari kategori by id");
     }
 
+    /** Cari persis berdasarkan nama (case-insensitive) — untuk validasi duplikat nama. */
+    public Optional<Kategori> cariNama(String nama) {
+        return Sqls.queryOne(koneksi, "SELECT * FROM kategori_produk WHERE LOWER(nama) = LOWER(?)",
+                ps -> ps.setString(1, nama), KategoriDao::dariResultSet, "mencari kategori by nama");
+    }
+
+    /** Pencarian untuk halaman Kelola Kategori; kata kosong/blank mengembalikan semua (urut tampilan). */
+    public List<Kategori> cari(String kata) {
+        String bersih = kata == null ? "" : kata.trim();
+        if (bersih.isEmpty()) {
+            return semua();
+        }
+        return Sqls.query(koneksi,
+                "SELECT * FROM kategori_produk WHERE nama LIKE ? ESCAPE '\\' ORDER BY urutan, nama",
+                ps -> ps.setString(1, Sqls.polaCari(bersih)), KategoriDao::dariResultSet, "mencari kategori");
+    }
+
     public List<Kategori> semua() {
         return Sqls.query(koneksi, "SELECT * FROM kategori_produk ORDER BY urutan, nama",
                 ps -> { }, KategoriDao::dariResultSet, "membaca semua kategori");

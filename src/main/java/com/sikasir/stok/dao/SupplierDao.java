@@ -35,11 +35,17 @@ public class SupplierDao {
                 ps -> ps.setLong(1, id), SupplierDao::dariResultSet, "mencari supplier by id");
     }
 
+    /** Cari persis berdasarkan nama (case-insensitive) — untuk validasi duplikat nama. */
+    public Optional<Supplier> cariNama(String nama) {
+        return Sqls.queryOne(koneksi, "SELECT * FROM supplier WHERE LOWER(nama) = LOWER(?)",
+                ps -> ps.setString(1, nama), SupplierDao::dariResultSet, "mencari supplier by nama");
+    }
+
     /** Kata kosong/blank mengembalikan seluruh supplier. */
     public List<Supplier> cari(String kata) {
-        String like = "%" + (kata == null ? "" : kata.trim()) + "%";
+        String like = Sqls.polaCari(kata);
         return Sqls.query(koneksi,
-                "SELECT * FROM supplier WHERE nama LIKE ? OR kontak_telepon LIKE ? ORDER BY nama",
+                "SELECT * FROM supplier WHERE nama LIKE ? ESCAPE '\\' OR kontak_telepon LIKE ? ESCAPE '\\' ORDER BY nama",
                 ps -> { ps.setString(1, like); ps.setString(2, like); },
                 SupplierDao::dariResultSet, "mencari supplier");
     }
