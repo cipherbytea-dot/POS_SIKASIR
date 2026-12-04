@@ -101,6 +101,35 @@ class SkemaTest {
     }
 
     @Test
+    @DisplayName("Maksimal satu sesi AKTIF: insert sesi AKTIF kedua ditolak database")
+    void maksimalSatuSesiAktif() throws SQLException {
+        Skema.inisialisasi(conn);
+        try (PreparedStatement ps = conn.prepareStatement(
+                "INSERT INTO sesi_kasir (dibuka_oleh_user_id, mulai, modal_awal, status) "
+                        + "VALUES (?, '2026-12-04 09:00:00', 30000000, 'AKTIF')")) {
+            ps.setLong(1, 1);
+            assertEquals(1, ps.executeUpdate());
+            // sesi AKTIF kedua harus ditolak oleh unique partial index
+            assertThrows(SQLException.class, ps::executeUpdate);
+        }
+    }
+
+    @Test
+    @DisplayName("Nilai uang negatif ditolak CHECK constraint")
+    void uangNegatifDitolak() throws SQLException {
+        Skema.inisialisasi(conn);
+        try (PreparedStatement ps = conn.prepareStatement(
+                "INSERT INTO kategori_produk (nama, urutan, aktif) VALUES ('Uji', 1, 1)")) {
+            ps.executeUpdate();
+        }
+        try (PreparedStatement ps = conn.prepareStatement(
+                "INSERT INTO produk (nama, kategori_id, harga_jual, stok_pcs, hpp_terkini) "
+                        + "VALUES ('Uji', 1, -1, 0, 0)")) {
+            assertThrows(SQLException.class, ps::executeUpdate);
+        }
+    }
+
+    @Test
     @DisplayName("FK yatim ditolak: penjualan dengan sesi_id tidak ada gagal")
     void fkYatimDitolak() throws SQLException {
         Skema.inisialisasi(conn);

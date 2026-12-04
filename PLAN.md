@@ -70,7 +70,7 @@
 
 ### 3.2 Skema Database (SQLite - 8 tabel inti + 2 pelengkap)
 
-Prinsip: PK `INTEGER AUTOINCREMENT`; FK `ON DELETE RESTRICT` (efektif hanya dengan dua PRAGMA wajib per koneksi); seluruh uang integer sen (tanpa kolom REAL); master berhistori dinonaktifkan `aktif = 0`, bukan dihapus; waktu `TEXT` ISO-8601; tanggal murni `YYYY-MM-DD`; nomor struk `#TRX-0001` (zero-pad 4 digit); nomor nota pembelian = nomor fisik grosir (teks, wajib).
+Prinsip: PK `INTEGER AUTOINCREMENT`; FK `ON DELETE RESTRICT` (efektif hanya dengan dua PRAGMA wajib per koneksi); seluruh uang integer sen (tanpa kolom REAL) dengan `CHECK (… >= 0)` pada seluruh kolom uang (`selisih` sengaja TANPA CHECK karena boleh negatif); master berhistori dinonaktifkan `aktif = 0`, bukan dihapus; waktu `TEXT` ISO-8601; tanggal murni `YYYY-MM-DD`; nomor struk `#TRX-0001` (zero-pad 4 digit); nomor nota pembelian = nomor fisik grosir (teks, wajib). Satu laci bersama: dijaga DB lewat **unique partial index** `idx_sesi_kasir_satu_aktif` pada `sesi_kasir(status) WHERE status = 'AKTIF'` — maksimal satu sesi AKTIF sekalipun guard service ditembus.
 
 **Relasi:** `kategori_produk 1─N produk`; `supplier 1─N pembelian 1─N pembelian_detail N─1 produk`; `users 1─N penjualan 1─N penjualan_detail N─1 produk`; `users 1─N pembelian (pencatat)`; `penjualan.sesi_id N─1 sesi_kasir`.
 
@@ -111,6 +111,7 @@ Prinsip: PK `INTEGER AUTOINCREMENT`; FK `ON DELETE RESTRICT` (efektif hanya deng
 8. **Export & cetak:** CSV **UTF-8 dengan BOM, pemisah titik koma `;`, angka tanpa pemisah ribuan, desimal koma** (terbuka normal di LibreOffice id-ID; toast foto: "Export CSV berhasil (UTF-8 BOM, pemisah titik koma)"); Cetak PDF via dialog sistem; grafik `Graphics2D` panel kustom tanpa library chart.
 9. **Backup:** salin satu file DB ke `backup/sikasir-YYYYMMDD.db` (foto: `sikasir-20261201.db`); aksi BACKUP masuk audit log ("Disimpan ke backup/sikasir-20261201.db"); prosedur restore di README.
 10. **Alur data ringkas:** Pembelian (nota → detail + snapshot → stok naik + HPP geser) → POS (klik → keranjang → BAYAR atomik → stok turun → tunai masuk sesi AKTIF) → Tutup Kasir (saldo seharusnya → uang fisik → selisih → catatan → beku) → Laporan (laba dari snapshot; VOID dikecualikan; susut dari audit opname; peringatan mengalir ke Dashboard & badge POS).
+11. **Escape wildcard pencarian (utang teknis terjadwal):** parameter pencarian (`cari`) memakai `LIKE '%kata%'` dengan parameter bound (aman dari SQL injection), tetapi wildcard `%`/`_` dari input pengguna ikut ditafsirkan sebagai pola — bukan celah keamanan, hanya hasil cari bisa melebar. **Keputusan:** escape/`ESCAPE` atau netralisasi wildcard diimplementasikan pada F2.2 (MasterService) dan/atau F4 (input pencarian UI). Dicatat agar tidak terlupakan.
 
 ### 3.5 Spesifikasi UI (Fase 4 - dibangun terakhir; acuan = foto `ui-referensi/`)
 
