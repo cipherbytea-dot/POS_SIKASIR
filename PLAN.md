@@ -1,7 +1,7 @@
 # PLAN.md - Rencana Produk & Teknis SIKASIR-STOK (DINAMIS)
 
 **Status dokumen:** DINAMIS - dibaca dan diperbarui secara berkala untuk menjaga kontinuitas konteks (aturan pembaruan: §3.8). Aturan tetap proses & batasan hanya di `AGENTS.md` (root).
-**Status proyek:** MURNI DARI NOL - seluruh milestone berstatus Belum mulai (§3.1); belum ada satu pun kode yang rampung. **Urutan WAJIB: BACKEND DULU (Fase 1-3: database, model, dao, service, test), UI PALING AKHIR (Fase 4)** - tidak ada layar yang dibangun sebelum seluruh backend & database beres dan teruji.
+**Status proyek:** Fase 1 (Fondasi & Database) SELESAI 2026-12-04 — 38 unit test hijau, `mvn clean package` sukses. Milestone lain belum mulai; **Urutan WAJIB tetap: BACKEND DULU (Fase 2-3), UI PALING AKHIR (Fase 4)** - tidak ada layar yang dibangun sebelum seluruh backend & database beres dan teruji.
 **Referensi UI absolut:** **14 foto acuan di `ui-referensi/` (root proyek)**, nama berkas persis - mutlak untuk tampilan, label, susunan menu, fitur, dan data demo. Bila teks PLAN.md bertentangan dengan foto: FOTO yang menang, dokumen disesuaikan pada commit yang sama.
 
 ---
@@ -38,10 +38,10 @@
 
 | Item | Isi ringkas | Status | Tanggal Penyelesaian |
 |---|---|---|---|
-| **Fase 1 - Fondasi & Database (backend)** | Repo, skema 8+2 tabel, koneksi + PRAGMA, model + DAO dasar | ⬜ Belum mulai | - |
+| **Fase 1 - Fondasi & Database (backend)** | Repo, skema 8+2 tabel, koneksi + PRAGMA, model + DAO dasar | ✅ Selesai | 2026-12-04 |
 | F1.0 - Scaffold & Repo | Maven + 5 plugin terkunci, struktur paket, .gitignore, README kerangka, folder `ui-referensi/` tersedia, arsipkan berkas .md lama ke `docs/arsip/` | ✅ Selesai | 2026-12-04 |
 | F1.1 - Skema & Bootstrap DB | `skema.sql` (8 tabel inti + `sesi_kasir` + `audit_log`), bootstrap otomatis saat DB baru, seed akun PBKDF2 | ✅ Selesai | 2026-12-04 |
-| F1.2 - Model + DAO Dasar + util | POJO seluruh entitas, `Koneksi` (2 PRAGMA), `Tx`, 8 DAO (insert/find/update dasar), FormatUang + HashUtil | ⬜ Belum mulai | - |
+| F1.2 - Model + DAO Dasar + util | POJO seluruh entitas, `Koneksi` (2 PRAGMA), `Tx`, 8 DAO (insert/find/update dasar), FormatUang + HashUtil | ✅ Selesai | 2026-12-04 |
 | **Fase 2 - Service & Aturan Bisnis (backend)** | Seluruh logika bisnis + unit test patokan | ⬜ Belum mulai | - |
 | F2.1 - AuthService | PBKDF2 + salt unik, verifikasi konstant-time, lockout 5×30 detik in-memory, ganti sandi/reset PIN | ⬜ Belum mulai | - |
 | F2.2 - MasterService | CRUD + cari Produk/Supplier/Kategori/Pengguna; validasi (nama unik, harga > 0, rasio ≥ 1); `aktif = 0` untuk master berhistori | ⬜ Belum mulai | - |
