@@ -2,13 +2,20 @@ package com.sikasir.stok.db;
 
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.util.logging.Logger;
 
 /**
  * Template transaksi JDBC eksplisit: {@code autoCommit = false} → kerja → commit,
  * atau rollback total bila gagal. Dipakai untuk SEMUA operasi multi-tabel
  * (pembelian, penjualan, void, tutup sesi, opname) agar tidak pernah ada baris yatim.
+ *
+ * <p>Kebijakan rollback: {@link RuntimeException} dari lambda (mis. {@code ServiceException})
+ * dilempar APA ADANYA setelah rollback agar pesan validasi sampai ke pengguna;
+ * {@code SQLException} dibungkus {@link DbException}.
  */
 public final class Tx {
+
+    private static final Logger LOG = Logger.getLogger(Tx.class.getName());
 
     private Tx() {
         // kelas utilitas — tidak diinstansiasi
@@ -48,8 +55,9 @@ public final class Tx {
         } catch (SQLException | RuntimeException e) {
             rollback(koneksi);
             kembalikanAutoCommit(koneksi, sebelumnya);
-            if (e instanceof DbException d) {
-                throw d;
+            if (e instanceof RuntimeException re) {
+                LOG.warning("Transaksi di-rollback: " + re);
+                throw re;
             }
             throw new DbException("Transaksi dibatalkan, seluruh perubahan di-rollback", e);
         }

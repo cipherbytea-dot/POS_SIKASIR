@@ -40,9 +40,9 @@ class TxTest {
     }
 
     @Test
-    @DisplayName("Rollback: kegagalan di tengah tidak meninggalkan baris setengah jadi")
+    @DisplayName("Rollback: RuntimeException dari lambda dilempar apa adanya, tanpa baris setengah jadi")
     void rollbackBersih() {
-        assertThrows(DbException.class, () -> Tx.jalan(conn, k -> {
+        assertThrows(IllegalStateException.class, () -> Tx.jalan(conn, k -> {
             insertKategori(k, "Minuman");
             throw new IllegalStateException("simulasi gagal di tengah transaksi");
         }));
