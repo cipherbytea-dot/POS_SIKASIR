@@ -132,7 +132,8 @@ public class AuthService {
             return HasilLogin.gagal("Terlalu banyak percobaan gagal. Coba lagi dalam " + sisaDetik + " detik.");
         }
 
-        Optional<User> userOpt = nama.isEmpty() ? Optional.empty() : userDao.cariUsername(nama);
+        // pencarian case-insensitive: username disimpan lowercase (F2.2 wajib menormalkan), input pengguna di-lowercase di sini
+        Optional<User> userOpt = nama.isEmpty() ? Optional.empty() : userDao.cariUsername(nama.toLowerCase(Locale.ROOT));
         if (userOpt.isEmpty()) {
             // Samakan waktu dengan jalur user-terdaftar agar keberadaan username tidak bisa dibedakan dari timing;
             // percobaan terhadap username tidak dikenal TIDAK dihitung lockout (peta hanya untuk akun yang ada).

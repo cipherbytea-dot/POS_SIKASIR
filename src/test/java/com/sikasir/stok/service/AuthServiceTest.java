@@ -214,6 +214,14 @@ class AuthServiceTest {
     }
 
     @Test
+    @DisplayName("Login username case-insensitive (input pengguna dinormalkan lowercase)")
+    void loginCaseInsensitive() {
+        AuthService auth = auth();
+        assertTrue(auth.masukKasir("SYAMSU", "123456".toCharArray()).berhasil());
+        assertTrue(auth.masukKasir("  Syamsu  ", "123456".toCharArray()).berhasil());
+    }
+
+    @Test
     @DisplayName("verifikasiPin untuk guard aksi sensitif")
     void verifikasiPinGuard() {
         AuthService auth = auth();
