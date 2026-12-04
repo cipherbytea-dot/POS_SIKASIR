@@ -6,3 +6,5 @@ data/preferensi.properties
 dependency-reduced-pom.xml
 .codegraph/
 .skills.json
+.agents/
+skills-lock.json

@@ -43,7 +43,7 @@
 | F1.1 - Skema & Bootstrap DB | `skema.sql` (8 tabel inti + `sesi_kasir` + `audit_log`), bootstrap otomatis saat DB baru, seed akun PBKDF2 | ✅ Selesai | 2026-12-04 |
 | F1.2 - Model + DAO Dasar + util | POJO seluruh entitas, `Koneksi` (2 PRAGMA), `Tx`, 8 DAO (insert/find/update dasar), FormatUang + HashUtil | ✅ Selesai | 2026-12-04 |
 | **Fase 2 - Service & Aturan Bisnis (backend)** | Seluruh logika bisnis + unit test patokan | ⬜ Belum mulai | - |
-| F2.1 - AuthService | PBKDF2 + salt unik, verifikasi konstant-time, lockout 5×30 detik in-memory, ganti sandi/reset PIN | ⬜ Belum mulai | - |
+| F2.1 - AuthService | PBKDF2 + salt unik, verifikasi konstant-time, lockout 5×30 detik in-memory, ganti sandi/reset PIN | ✅ Selesai | 2026-12-04 |
 | F2.2 - MasterService | CRUD + cari Produk/Supplier/Kategori/Pengguna; validasi (nama unik, harga > 0, rasio ≥ 1); `aktif = 0` untuk master berhistori | ⬜ Belum mulai | - |
 | F2.3 - PembelianService | Nota atomik, konversi Dus→Pcs, harga per pcs HALF_UP (sen), HPP moving average, snapshot `rasio_terpakai` | ⬜ Belum mulai | - |
 | F2.4 - PenjualanService | POS atomik, anti-minus, snapshot harga jual & HPP, wajib sesi AKTIF, hitung kembalian | ⬜ Belum mulai | - |
