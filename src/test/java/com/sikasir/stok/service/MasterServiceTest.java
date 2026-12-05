@@ -274,10 +274,33 @@ class MasterServiceTest {
     }
 
     @Test
-    @DisplayName("PEMILIK aktif terakhir tidak bisa dinonaktifkan")
-    void pemilikTerakhirTidakBisaDinonaktifkan() {
-        // pemanggil KASIR mencoba menonaktifkan satu-satunya PEMILIK aktif
+    @DisplayName("KASIR tidak bisa mengelola pengguna (tambah/ubah/nonaktif) — khusus PEMILIK")
+    void kasirTidakBisaKelolaPengguna() {
+        assertThrows(ServiceException.class, () -> service.tambahPengguna(
+                KASIR, "kasirbaru", "Kasir Baru", "KASIR", "123123".toCharArray(), null));
+        assertThrows(ServiceException.class, () -> service.tambahPengguna(
+                KASIR, "ownerbaru", "Owner Baru", "PEMILIK", "654321".toCharArray(), "password-aman".toCharArray()));
+        assertThrows(ServiceException.class, () -> service.ubahPengguna(KASIR, PEMILIK, "Nama Baru"));
         assertThrows(ServiceException.class, () -> service.setPenggunaAktif(KASIR, PEMILIK, false));
+    }
+
+    @Test
+    @DisplayName("KASIR dengan kata sandi ditolak — kasir hanya memakai PIN")
+    void kasirDenganSandiDitolak() {
+        assertThrows(ServiceException.class, () -> service.tambahPengguna(
+                PEMILIK, "kasir2", "Kasir Dua", "KASIR", "123123".toCharArray(), "password123".toCharArray()));
+    }
+
+    @Test
+    @DisplayName("Tanggal kedaluwarsa tidak valid ditolak; valid diterima")
+    void tanggalKedaluwarsaDivalidasi() {
+        Kategori k = buatKategori("Minuman");
+        Produk p = produkBaru(k.getId(), "Kedaluwarsa Test");
+        p.setTanggalExpired("besok-besok");
+        assertThrows(ServiceException.class, () -> service.tambahProduk(PEMILIK, p));
+
+        p.setTanggalExpired("2027-06-15");
+        assertEquals("2027-06-15", service.tambahProduk(PEMILIK, p).getTanggalExpired());
     }
 
     @Test

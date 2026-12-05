@@ -47,12 +47,6 @@ public class UserDao {
                 ps -> ps.setLong(1, id), UserDao::dariResultSet, "mencari user by id");
     }
 
-    /** Jumlah pengguna aktif dengan peran tertentu — untuk guard "PEMILIK aktif terakhir". */
-    public int hitungRoleAktif(String role) {
-        return Sqls.queryOne(koneksi, "SELECT COUNT(*) FROM users WHERE role = ? AND aktif = 1",
-                ps -> ps.setString(1, role), rs -> rs.getInt(1), "menghitung pengguna peran aktif").orElse(0);
-    }
-
     /** Pencarian untuk halaman Kelola Pengguna; kata kosong mengembalikan semua. */
     public List<User> cari(String kata) {
         String like = Sqls.polaCari(kata);

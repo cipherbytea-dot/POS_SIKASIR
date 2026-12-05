@@ -1,5 +1,7 @@
 package com.sikasir.stok.service;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -81,7 +83,7 @@ public class MasterService {
         p.setRasioKonversi(masuk.getRasioKonversi());
         p.setHppTerkini(0);
         p.setStokMinimum(masuk.getStokMinimum());
-        p.setTanggalExpired(kosongKeNull(masuk.getTanggalExpired()));
+        p.setTanggalExpired(tanggalExpiredValid(masuk.getTanggalExpired()));
         p.setBarcode(kosongKeNull(masuk.getBarcode()));
         p.setAktif(true);
         long id = produkDao.insert(p);
@@ -109,7 +111,7 @@ public class MasterService {
         p.setRasioKonversi(masuk.getRasioKonversi());
         p.setHppTerkini(lama.getHppTerkini());
         p.setStokMinimum(masuk.getStokMinimum());
-        p.setTanggalExpired(kosongKeNull(masuk.getTanggalExpired()));
+        p.setTanggalExpired(tanggalExpiredValid(masuk.getTanggalExpired()));
         p.setBarcode(kosongKeNull(masuk.getBarcode()));
         p.setAktif(lama.isAktif());   // status aktif hanya lewat setProdukAktif
         produkDao.ubah(p);
@@ -229,6 +231,7 @@ public class MasterService {
 
     public PenggunaRingkas tambahPengguna(long pelakuId, String username, String namaLengkap,
                                           String role, char[] pin, char[] sandi) {
+        wajibPemilikAktif(pelakuId, "menambah pengguna");
         String user = usernameDinormalisasi(username);
         String nama = namaWajib(namaLengkap, "Nama lengkap");
         String peran = peranValid(role);
@@ -253,6 +256,7 @@ public class MasterService {
 
     /** Hanya mengubah nama lengkap; username & peran tidak bisa diubah setelah akun dibuat. */
     public PenggunaRingkas ubahPengguna(long pelakuId, long id, String namaLengkap) {
+        wajibPemilikAktif(pelakuId, "mengubah pengguna");
         User lama = penggunaAda(id);
         String nama = namaWajib(namaLengkap, "Nama lengkap");
         // kosongkan kolom lain lewat DAO khusus agar username/role/hash tidak tersentuh
@@ -262,18 +266,25 @@ public class MasterService {
     }
 
     public void setPenggunaAktif(long pelakuId, long id, boolean aktif) {
+        wajibPemilikAktif(pelakuId, "mengubah status pengguna");
         User target = penggunaAda(id);
-        if (!aktif) {
-            if (id == pelakuId) {
-                throw new ServiceException("Tidak bisa menonaktifkan akun yang sedang dipakai.");
-            }
-            if ("PEMILIK".equals(target.getRole()) && target.isAktif()
-                    && userDao.hitungRoleAktif("PEMILIK") <= 1) {
-                throw new ServiceException("Tidak bisa menonaktifkan PEMILIK terakhir yang aktif.");
-            }
+        if (!aktif && id == pelakuId) {
+            // Invarian: selalu ada minimal satu PEMILIK aktif — pemanggil sendiri (PEMILIK aktif) tidak bisa menonaktifkan dirinya
+            throw new ServiceException("Tidak bisa menonaktifkan akun yang sedang dipakai.");
         }
         userDao.setAktif(id, aktif);
         catat(pelakuId, "pengguna", id, aktif ? "aktifkan" : "nonaktifkan", target.getUsername());
+    }
+
+    /**
+     * Kelola pengguna hanya untuk PEMILIK aktif (layar Pengaturan ada di MENU OWNER).
+     * {@code AuthService.resetPin} sengaja tidak memeriksa peran; penjagaan ada di sini.
+     */
+    private void wajibPemilikAktif(long pemanggilId, String aksi) {
+        User pemanggil = penggunaAda(pemanggilId);
+        if (!pemanggil.isAktif() || !"PEMILIK".equals(pemanggil.getRole())) {
+            throw new ServiceException("Hanya PEMILIK yang boleh " + aksi + ".");
+        }
     }
 
     /**
@@ -281,10 +292,7 @@ public class MasterService {
      * {@code AuthService.resetPin} tidak memeriksa peran; penjagaan ada di sini.
      */
     public void resetPin(long pemanggilId, long targetId, char[] pinBaru) {
-        User pemanggil = penggunaAda(pemanggilId);
-        if (!pemanggil.isAktif() || !"PEMILIK".equals(pemanggil.getRole())) {
-            throw new ServiceException("Reset PIN hanya boleh dilakukan oleh PEMILIK.");
-        }
+        wajibPemilikAktif(pemanggilId, "mereset PIN");
         authService.resetPin(targetId, pinBaru);
         User target = penggunaAda(targetId);
         catat(pemanggilId, "pengguna", targetId, "reset_pin", target.getUsername());
@@ -399,12 +407,28 @@ public class MasterService {
 
     private static String sandiUntukPeranBaru(String peran, char[] sandi) {
         if ("KASIR".equals(peran)) {
+            if (sandi != null && sandi.length > 0) {
+                throw new ServiceException("Kasir hanya memakai PIN, tidak memakai kata sandi.");
+            }
             return null; // kasir hanya pakai PIN
         }
         if (sandi == null || sandi.length < 8) {
             throw new ServiceException("Kata sandi PEMILIK minimal 8 karakter.");
         }
         return HashUtil.hash(sandi);
+    }
+
+    private static String tanggalExpiredValid(String tanggal) {
+        String bersih = kosongKeNull(tanggal);
+        if (bersih == null) {
+            return null;
+        }
+        try {
+            LocalDate.parse(bersih);
+            return bersih;
+        } catch (DateTimeParseException e) {
+            throw new ServiceException("Format tanggal kedaluwarsa harus YYYY-MM-DD.");
+        }
     }
 
     private static String kosongKeNull(String teks) {
