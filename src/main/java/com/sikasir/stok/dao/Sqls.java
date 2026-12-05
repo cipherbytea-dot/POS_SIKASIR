@@ -25,6 +25,15 @@ final class Sqls {
         void isi(PreparedStatement ps) throws SQLException;
     }
 
+    /** Perintah tanpa hasil (DDL/maintenance seperti VACUUM). Bukan untuk query data biasa. */
+    static void exec(Connection conn, String sql, String namaOperasi) {
+        try (java.sql.Statement st = conn.createStatement()) {
+            st.execute(sql);
+        } catch (java.sql.SQLException e) {
+            throw new com.sikasir.stok.db.DbException("Gagal " + namaOperasi + ": " + e.getMessage(), e);
+        }
+    }
+
     /**
      * Membuat pola LIKE aman dari wildcard pengguna: {@code %}, {@code _} dan {@code \}
      * di-escape dengan backslash, lalu dibungkus {@code %...%}.

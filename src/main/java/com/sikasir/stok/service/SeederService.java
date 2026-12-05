@@ -252,7 +252,7 @@ public class SeederService {
                     // void langsung: stok kembali + audit, transaksi tidak dihitung ke tunai
                     kembalikanStok(produkDao, pd.item(), produkIds);
                     penjualanDao.setVoid(trxId, 1L, "Salah input jumlah barang", pd.waktu());
-                    catatVoid(auditLogDao, trxId, totalPenjualan(k, trxId), pd.waktu());
+                    catatVoid(auditLogDao, trxId, totalPenjualan(k, trxId), pd.waktu(), pd.item().size());
                 } else {
                     tunaiMasuk += totalPenjualan(k, trxId);
                 }
@@ -400,7 +400,7 @@ public class SeederService {
         return new PenjualanDao(k).cariId(penjualanId).orElseThrow().getTotal();
     }
 
-    private void catatVoid(AuditLogDao auditLogDao, long penjualanId, long totalSen, String waktu) {
+    private void catatVoid(AuditLogDao auditLogDao, long penjualanId, long totalSen, String waktu, int jumlahItem) {
         AuditLog log = new AuditLog();
         log.setWaktu(waktu);
         log.setUserId(1L);
@@ -408,7 +408,7 @@ public class SeederService {
         log.setEntitas("penjualan");
         log.setEntitasId(penjualanId);
         log.setDetail("{\"total\":" + totalSen + ",\"alasan\":\"Salah input jumlah barang\","
-                + "\"lintas_sesi\":false,\"jumlah_item\":1}");
+                + "\"lintas_sesi\":false,\"jumlah_item\":" + jumlahItem + "}");
         auditLogDao.insert(log);
     }
 }

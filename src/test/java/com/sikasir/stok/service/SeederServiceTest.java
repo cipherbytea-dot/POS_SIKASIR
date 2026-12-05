@@ -103,7 +103,8 @@ class SeederServiceTest {
         assertEquals(1, voidTrx.size());
         assertEquals(1_800_000, voidTrx.get(0).getTotal());
         assertTrue(auditLogDao.terbaru(50).stream().anyMatch(a ->
-                a.getAksi().equals("VOID_PENJUALAN") && a.getDetail().contains("Salah input jumlah barang")));
+                a.getAksi().equals("VOID_PENJUALAN") && a.getDetail().contains("Salah input jumlah barang")
+                        && a.getDetail().contains("\"jumlah_item\":2")));
     }
 
     @Test
