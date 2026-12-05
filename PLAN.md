@@ -1,7 +1,7 @@
 # PLAN.md - Rencana Produk & Teknis SIKASIR-STOK (DINAMIS)
 
 **Status dokumen:** DINAMIS - dibaca dan diperbarui secara berkala untuk menjaga kontinuitas konteks (aturan pembaruan: §3.8). Aturan tetap proses & batasan hanya di `AGENTS.md` (root).
-**Status proyek:** Fase 1 (Fondasi & Database) SELESAI 2026-12-04; F2.1–F2.3 SELESAI 2026-12-05 — 88 unit test hijau, `mvn clean package` sukses. Milestone lain belum mulai; **Urutan WAJIB tetap: BACKEND DULU (Fase 2-3), UI PALING AKHIR (Fase 4)** - tidak ada layar yang dibangun sebelum seluruh backend & database beres dan teruji.
+**Status proyek:** Fase 1 (Fondasi & Database) SELESAI 2026-12-04; F2.1–F2.4 SELESAI 2026-12-05 — 94 unit test hijau, `mvn clean package` sukses. Milestone lain belum mulai; **Urutan WAJIB tetap: BACKEND DULU (Fase 2-3), UI PALING AKHIR (Fase 4)** - tidak ada layar yang dibangun sebelum seluruh backend & database beres dan teruji.
 **Referensi UI absolut:** **14 foto acuan di `ui-referensi/` (root proyek)**, nama berkas persis - mutlak untuk tampilan, label, susunan menu, fitur, dan data demo. Bila teks PLAN.md bertentangan dengan foto: FOTO yang menang, dokumen disesuaikan pada commit yang sama.
 
 ---
@@ -46,7 +46,7 @@
 | F2.1 - AuthService | PBKDF2 + salt unik, verifikasi konstant-time, lockout 5×30 detik in-memory, ganti sandi/reset PIN | ✅ Selesai | 2026-12-04 |
 | F2.2 - MasterService | CRUD + cari Produk/Supplier/Kategori/Pengguna; validasi (nama unik, harga > 0, rasio ≥ 1); `aktif = 0`; escape wildcard LIKE (§3.4 #11); username lowercase; reset PIN khusus PEMILIK; audit `EDIT_MASTER` | ✅ Selesai | 2026-12-05 |
 | F2.3 - PembelianService | Nota atomik, konversi Dus→Pcs, harga per pcs HALF_UP (sen), HPP moving average, snapshot `rasio_terpakai` | ✅ Selesai | 2026-12-05 |
-| F2.4 - PenjualanService | POS atomik, anti-minus, snapshot harga jual & HPP, wajib sesi AKTIF, hitung kembalian | ⬜ Belum mulai | - |
+| F2.4 - PenjualanService | POS atomik, anti-minus, snapshot harga jual & HPP, wajib sesi AKTIF, hitung kembalian | ✅ Selesai | 2026-12-05 |
 | F2.5 - SesiService | Satu sesi AKTIF, buka (modal default = uang fisik sesi sebelumnya), tutup (PIN Kasir), rekonsiliasi + `catatan_selisih`, `penyesuaian_void`, void (PIN Pemilik + alasan) & void lintas sesi tanpa hitung ganda | ⬜ Belum mulai | - |
 | F2.6 - OpnameService | Kerugian = nilai mutlak selisih × HPP selalu positif, surplus audit-only, audit log STOCK_OPNAME | ⬜ Belum mulai | - |
 | F2.7 - Laporan + Backup + Seeder | Laba dari snapshot (VOID dikecualikan), tren 7 hari, per kategori, Rekap Pembelian, Stok & Kedaluwarsa, riwayat rekonsiliasi, CSV UTF-8 BOM; backup `sikasir-YYYYMMDD.db`; seeder data demo §3.6 | ⬜ Belum mulai | - |
