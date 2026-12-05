@@ -1,7 +1,7 @@
 # PLAN.md - Rencana Produk & Teknis SIKASIR-STOK (DINAMIS)
 
 **Status dokumen:** DINAMIS - dibaca dan diperbarui secara berkala untuk menjaga kontinuitas konteks (aturan pembaruan: §3.8). Aturan tetap proses & batasan hanya di `AGENTS.md` (root).
-**Status proyek:** Fase 1 (Fondasi & Database) SELESAI 2026-12-04; F2.1–F2.6 SELESAI 2026-12-05 — 109 unit test hijau, `mvn clean package` sukses. Milestone lain belum mulai; **Urutan WAJIB tetap: BACKEND DULU (Fase 2-3), UI PALING AKHIR (Fase 4)** - tidak ada layar yang dibangun sebelum seluruh backend & database beres dan teruji.
+**Status proyek:** Fase 1 (Fondasi & Database) SELESAI 2026-12-04; **Fase 2 (Service & Aturan Bisnis) SELESAI 2026-12-05** — 126 unit test hijau, `mvn clean package` sukses. Milestone lain belum mulai; **Urutan WAJIB tetap: BACKEND DULU (Fase 2-3), UI PALING AKHIR (Fase 4)** - tidak ada layar yang dibangun sebelum seluruh backend & database beres dan teruji.
 **Referensi UI absolut:** **14 foto acuan di `ui-referensi/` (root proyek)**, nama berkas persis - mutlak untuk tampilan, label, susunan menu, fitur, dan data demo. Bila teks PLAN.md bertentangan dengan foto: FOTO yang menang, dokumen disesuaikan pada commit yang sama.
 
 ---
@@ -42,14 +42,14 @@
 | F1.0 - Scaffold & Repo | Maven + 5 plugin terkunci, struktur paket, .gitignore, README kerangka, folder `ui-referensi/` tersedia, arsipkan berkas .md lama ke `docs/arsip/` | ✅ Selesai | 2026-12-04 |
 | F1.1 - Skema & Bootstrap DB | `skema.sql` (8 tabel inti + `sesi_kasir` + `audit_log`), bootstrap otomatis saat DB baru, seed akun PBKDF2 | ✅ Selesai | 2026-12-04 |
 | F1.2 - Model + DAO Dasar + util | POJO seluruh entitas, `Koneksi` (2 PRAGMA), `Tx`, 8 DAO (insert/find/update dasar), FormatUang + HashUtil | ✅ Selesai | 2026-12-04 |
-| **Fase 2 - Service & Aturan Bisnis (backend)** | Seluruh logika bisnis + unit test patokan | ⬜ Belum mulai | - |
+| **Fase 2 - Service & Aturan Bisnis (backend)** | Seluruh logika bisnis + unit test patokan | ✅ Selesai | 2026-12-05 |
 | F2.1 - AuthService | PBKDF2 + salt unik, verifikasi konstant-time, lockout 5×30 detik in-memory, ganti sandi/reset PIN | ✅ Selesai | 2026-12-04 |
 | F2.2 - MasterService | CRUD + cari Produk/Supplier/Kategori/Pengguna; validasi (nama unik, harga > 0, rasio ≥ 1); `aktif = 0`; escape wildcard LIKE (§3.4 #11); username lowercase; reset PIN khusus PEMILIK; audit `EDIT_MASTER` | ✅ Selesai | 2026-12-05 |
 | F2.3 - PembelianService | Nota atomik, konversi Dus→Pcs, harga per pcs HALF_UP (sen), HPP moving average, snapshot `rasio_terpakai` | ✅ Selesai | 2026-12-05 |
 | F2.4 - PenjualanService | POS atomik, anti-minus, snapshot harga jual & HPP, wajib sesi AKTIF, hitung kembalian | ✅ Selesai | 2026-12-05 |
 | F2.5 - SesiService | Satu sesi AKTIF, buka (modal default = uang fisik sesi sebelumnya), tutup (PIN Kasir), rekonsiliasi + `catatan_selisih`, `penyesuaian_void`, void (PIN Pemilik + alasan) & void lintas sesi tanpa hitung ganda | ✅ Selesai | 2026-12-05 |
 | F2.6 - OpnameService | Kerugian = nilai mutlak selisih × HPP selalu positif, surplus audit-only, audit log STOCK_OPNAME | ✅ Selesai | 2026-12-05 |
-| F2.7 - Laporan + Backup + Seeder | Laba dari snapshot (VOID dikecualikan), tren 7 hari, per kategori, Rekap Pembelian, Stok & Kedaluwarsa, riwayat rekonsiliasi, CSV UTF-8 BOM; backup `sikasir-YYYYMMDD.db`; seeder data demo §3.6 | ⬜ Belum mulai | - |
+| F2.7 - Laporan + Backup + Seeder | Laba dari snapshot (VOID dikecualikan), tren 7 hari, per kategori, Rekap Pembelian, Stok & Kedaluwarsa, riwayat rekonsiliasi, CSV UTF-8 BOM; backup `sikasir-YYYYMMDD.db`; seeder data demo §3.6 (idempoten, manual; nomor struk/nota foto tidak direproduksi persis — lihat catatan di kode) | ✅ Selesai | 2026-12-05 |
 | **Fase 3 - Verifikasi Backend (backend, headless)** | Seluruh backend & database beres dan teruji - prasyarat UI | ⬜ Belum mulai | - |
 | F3.1 - Audit Kualitas Backend | Cek lint AGENTS §2.4 kosong, PreparedStatement 100%, test rollback + FK yatim, ambang coverage AGENTS §6.2 | ⬜ Belum mulai | - |
 | F3.2 - Uji End-to-End Headless | Skenario satu hari operasional penuh lewat service (buka sesi → beli → jual → void → opname → tutup → laporan) sebagai integrasi test | ⬜ Belum mulai | - |
