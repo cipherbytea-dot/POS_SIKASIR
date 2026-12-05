@@ -51,7 +51,7 @@
 | F2.6 - OpnameService | Kerugian = nilai mutlak selisih × HPP selalu positif, surplus audit-only, audit log STOCK_OPNAME | ✅ Selesai | 2026-12-05 |
 | F2.7 - Laporan + Backup + Seeder | Laba dari snapshot (VOID dikecualikan), tren 7 hari, per kategori, Rekap Pembelian, Stok & Kedaluwarsa, riwayat rekonsiliasi, CSV UTF-8 BOM; backup `sikasir-YYYYMMDD.db`; seeder data demo §3.6 (idempoten, manual; nomor struk/nota foto tidak direproduksi persis — lihat catatan di kode) | ✅ Selesai | 2026-12-05 |
 | **Fase 3 - Verifikasi Backend (backend, headless)** | Seluruh backend & database beres dan teruji - prasyarat UI | ⬜ Belum mulai | - |
-| F3.1 - Audit Kualitas Backend | Cek lint AGENTS §2.4 kosong, PreparedStatement 100%, test rollback + FK yatim, ambang coverage AGENTS §6.2 | ⬜ Belum mulai | - |
+| F3.1 - Audit Kualitas Backend | Cek lint AGENTS §2.4 kosong, PreparedStatement 100%, test rollback + FK yatim, ambang coverage AGENTS §6.2 (9/9 service, 13/13 dao tercakup test — termasuk LaporanDaoTest & SqlsTest yang baru) | ✅ Selesai | 2026-12-05 |
 | F3.2 - Uji End-to-End Headless | Skenario satu hari operasional penuh lewat service (buka sesi → beli → jual → void → opname → tutup → laporan) sebagai integrasi test | ⬜ Belum mulai | - |
 | **Fase 4 - UI (terakhir) + Packaging** | Seluruh layar Swing mengikuti foto `ui-referensi/` | ⬜ Belum mulai | - |
 | F4.1 - Shell & Login (L01) | Jendela utama CardLayout, sidebar per peran, kartu login persis foto, status printer nyata | ⬜ Belum mulai | - |
