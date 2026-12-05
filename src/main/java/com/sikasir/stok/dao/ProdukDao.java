@@ -138,6 +138,19 @@ public class ProdukDao {
                 "mengurangi stok produk") == 1;
     }
 
+    /**
+     * Set stok ke nilai absolut — khusus stock opname (penyesuaian hasil hitung fisik).
+     * Penjualan/pembelian TIDAK boleh memakai ini (harus lewat tambah/kurangi).
+     */
+    public void setStok(long id, int stok) {
+        if (stok < 0) {
+            throw new IllegalArgumentException("Stok tidak boleh negatif");
+        }
+        Sqls.update(koneksi, "UPDATE produk SET stok_pcs = ? WHERE id = ?",
+                ps -> { ps.setInt(1, stok); ps.setLong(2, id); },
+                "menyetel stok produk (opname)");
+    }
+
     /** Tambah stok (pembelian/penerimaan). qty harus positif. */
     public void tambahStok(long id, int qty) {
         if (qty <= 0) {
