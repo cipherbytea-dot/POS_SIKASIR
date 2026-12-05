@@ -40,7 +40,7 @@ public class JendelaUtama extends JFrame {
                 tutupAplikasi();
             }
         });
-        setMinimumSize(new Dimension(1280, 800));
+        setMinimumSize(new Dimension(Tema.skala(1280), Tema.skala(800)));
         akar.setBackground(Tema.LATAR_MASUK);
         akar.setOpaque(true);
         setContentPane(akar);

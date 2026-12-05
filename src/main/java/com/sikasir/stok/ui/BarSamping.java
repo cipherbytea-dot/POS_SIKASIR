@@ -32,7 +32,7 @@ public class BarSamping extends JPanel {
     public BarSamping(User pengguna, Consumer<String> saatPilih) {
         setOpaque(true);
         setBackground(Tema.LATAR_MASUK);
-        setPreferredSize(new Dimension(185, 0));
+        setPreferredSize(new Dimension(Tema.skala(185), 0));
         setLayout(new BorderLayout());
 
         boolean pemilik = "PEMILIK".equals(pengguna.getRole());
@@ -51,14 +51,15 @@ public class BarSamping extends JPanel {
         wadahMenu.setOpaque(false);
         wadahMenu.setLayout(new BoxLayout(wadahMenu, BoxLayout.Y_AXIS));
         // Foto kasir posisinya 2 px lebih bawah dan 2 px lebih kiri daripada foto owner.
-        wadahMenu.setBorder(BorderFactory.createEmptyBorder(pemilik ? 15 : 18, pemilik ? 20 : 18, 0, 13));
+        wadahMenu.setBorder(BorderFactory.createEmptyBorder(Tema.skala(pemilik ? 15 : 18),
+                Tema.skala(pemilik ? 20 : 18), 0, Tema.skala(13)));
 
         JLabel seksi = new JLabel(pemilik ? "MENU OWNER" : "MENU KASIR");
         seksi.setFont(Tema.hurufBerspasi(Font.BOLD, Tema.HURUF_SEKSI, 0.14f));
         seksi.setForeground(Tema.TEKS_REDUP);
-        seksi.setBorder(BorderFactory.createEmptyBorder(0, 5, 0, 0));
+        seksi.setBorder(BorderFactory.createEmptyBorder(0, Tema.skala(5), 0, 0));
         wadahMenu.add(seksi);
-        wadahMenu.add(Box.createVerticalStrut(6));
+        wadahMenu.add(Box.createVerticalStrut(Tema.skala(6)));
 
         int tinggiItem = pemilik ? 42 : 36;
         int indentasi = 12;
@@ -71,7 +72,7 @@ public class BarSamping extends JPanel {
             item.addActionListener(e -> pilih(baris[0], saatPilih));
             daftarMenu.put(baris[0], item);
             if (!pertama) {
-                wadahMenu.add(Box.createVerticalStrut(jarakAntarItem));
+                wadahMenu.add(Box.createVerticalStrut(Tema.skala(jarakAntarItem)));
             }
             wadahMenu.add(item);
             pertama = false;
@@ -124,13 +125,13 @@ public class BarSamping extends JPanel {
         KartuPengguna(User pengguna) {
             setOpaque(false);
             setLayout(new BorderLayout());
-            setBorder(BorderFactory.createEmptyBorder(12, 22, 20, 14));
+            setBorder(BorderFactory.createEmptyBorder(Tema.skala(12), Tema.skala(22), Tema.skala(20), Tema.skala(14)));
             add(new Avatar(pengguna), BorderLayout.WEST);
 
             JPanel teks = new JPanel();
             teks.setOpaque(false);
             teks.setLayout(new BoxLayout(teks, BoxLayout.Y_AXIS));
-            teks.setBorder(BorderFactory.createEmptyBorder(3, 8, 0, 0));
+            teks.setBorder(BorderFactory.createEmptyBorder(Tema.skala(3), Tema.skala(8), 0, 0));
             JLabel nama = new JLabel(pengguna.getNamaLengkap());
             nama.setFont(Tema.huruf(Font.BOLD, 10f));
             nama.setForeground(Tema.TEKS);
@@ -146,7 +147,7 @@ public class BarSamping extends JPanel {
         protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();
             g2.setColor(Tema.GARIS_TERANG);
-            g2.drawLine(14, 0, getWidth() - 14, 0);
+            g2.drawLine(Tema.skala(14), 0, getWidth() - Tema.skala(14), 0);
             g2.dispose();
         }
     }
@@ -155,14 +156,15 @@ public class BarSamping extends JPanel {
 
         private final String inisial;
         private final boolean pemilik;
+        private final int ukuran = Tema.skala(30);
 
         Avatar(User pengguna) {
             this.inisial = inisial(pengguna.getNamaLengkap());
             this.pemilik = "PEMILIK".equals(pengguna.getRole());
             setOpaque(false);
-            setPreferredSize(new Dimension(30, 30));
-            setMinimumSize(new Dimension(30, 30));
-            setMaximumSize(new Dimension(30, 30));
+            setPreferredSize(new Dimension(ukuran, ukuran));
+            setMinimumSize(new Dimension(ukuran, ukuran));
+            setMaximumSize(new Dimension(ukuran, ukuran));
         }
 
         private static String inisial(String nama) {
@@ -181,20 +183,21 @@ public class BarSamping extends JPanel {
         protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            double sisi = ukuran - 1.0;
             if (pemilik) {
                 g2.setColor(Tema.AKSEN);
-                g2.fill(new Ellipse2D.Double(0.5, 0.5, 29, 29));
+                g2.fill(new Ellipse2D.Double(0.5, 0.5, sisi, sisi));
             } else {
                 g2.setColor(Tema.PERMUKAAN);
-                g2.fill(new Ellipse2D.Double(0.5, 0.5, 29, 29));
+                g2.fill(new Ellipse2D.Double(0.5, 0.5, sisi, sisi));
                 g2.setColor(new Color(0xE4E6EA));
-                g2.draw(new Ellipse2D.Double(0.5, 0.5, 29, 29));
+                g2.draw(new Ellipse2D.Double(0.5, 0.5, sisi, sisi));
             }
             g2.setFont(Tema.huruf(Font.BOLD, 9f));
             g2.setColor(pemilik ? Color.WHITE : Tema.TEKS);
             java.awt.FontMetrics fm = g2.getFontMetrics();
-            int x = (30 - fm.stringWidth(inisial)) / 2;
-            int y = (30 - fm.getHeight()) / 2 + fm.getAscent();
+            int x = (ukuran - fm.stringWidth(inisial)) / 2;
+            int y = (ukuran - fm.getHeight()) / 2 + fm.getAscent();
             g2.drawString(inisial, x, y);
             g2.dispose();
         }

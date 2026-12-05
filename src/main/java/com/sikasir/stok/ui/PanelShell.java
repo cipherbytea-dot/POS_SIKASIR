@@ -40,7 +40,7 @@ public class PanelShell extends JPanel {
         for (String nama : layar) {
             JPanel bungkus = new JPanel(new BorderLayout());
             bungkus.setOpaque(false);
-            bungkus.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+            bungkus.setBorder(BorderFactory.createEmptyBorder(Tema.skala(20), Tema.skala(20), Tema.skala(20), Tema.skala(20)));
             bungkus.add(new PanelPlaceholder(nama, "Layar ini dibangun pada " + rilis + "."),
                     BorderLayout.CENTER);
             isi.add(bungkus, nama);

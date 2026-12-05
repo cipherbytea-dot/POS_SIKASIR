@@ -28,8 +28,8 @@ import javax.swing.text.JTextComponent;
  */
 public class KolomTeks extends JPanel {
 
-    private static final int TINGGI = 44;
-    private static final int RADIUS = 10;
+    private static final int TINGGI = Tema.skala(44);
+    private static final int RADIUS = Tema.skala(10);
 
     private final JTextComponent bidang;
     private final JButton tombolMata;
@@ -48,7 +48,7 @@ public class KolomTeks extends JPanel {
         bidang.setFont(Tema.huruf(Font.PLAIN, Tema.HURUF_ISI));
         bidang.setForeground(Tema.TEKS);
         bidang.setCaretColor(Tema.AKSEN);
-        bidang.setBorder(BorderFactory.createEmptyBorder(0, 13, 0, 10));
+        bidang.setBorder(BorderFactory.createEmptyBorder(0, Tema.skala(13), 0, Tema.skala(10)));
         bidang.addFocusListener(new FocusAdapter() {
             @Override
             public void focusGained(FocusEvent e) {
@@ -75,7 +75,7 @@ public class KolomTeks extends JPanel {
             tombolMata.addActionListener(e -> tukarTampilanSandi());
             JPanel bungkus = new JPanel(new BorderLayout());
             bungkus.setOpaque(false);
-            bungkus.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 8));
+            bungkus.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, Tema.skala(13)));
             bungkus.add(tombolMata, BorderLayout.CENTER);
             add(bungkus, BorderLayout.EAST);
         } else {
@@ -129,7 +129,7 @@ public class KolomTeks extends JPanel {
 
     @Override
     public java.awt.Dimension getPreferredSize() {
-        return new java.awt.Dimension(200, TINGGI);
+        return new java.awt.Dimension(Tema.skala(200), TINGGI);
     }
 
     @Override

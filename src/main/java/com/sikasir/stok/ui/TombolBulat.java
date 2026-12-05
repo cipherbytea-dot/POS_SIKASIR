@@ -33,11 +33,12 @@ public class TombolBulat extends JButton {
         this.isi = isi;
         this.isiHover = isi == null ? null : isi.darker();
         this.warnaGaris = warnaGaris;
-        this.radius = radius;
+        this.radius = Tema.skala(radius);
+        int tinggiScaled = Tema.skala(tinggi);
         setIcon(ikon);
         setForeground(warnaTeks);
         setFont(Tema.hurufBerspasi(Font.BOLD, ukuranHuruf, tracking));
-        setIconTextGap(7);
+        setIconTextGap(Tema.skala(7));
         setHorizontalAlignment(SwingConstants.CENTER);
         setMargin(new java.awt.Insets(0, 0, 0, 0));
         setContentAreaFilled(false);
@@ -48,14 +49,14 @@ public class TombolBulat extends JButton {
         setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 
         FontMetrics fm = getFontMetrics(getFont());
-        int lebar = fm.stringWidth(teks == null ? "" : teks) + 26;
+        int lebar = fm.stringWidth(teks == null ? "" : teks) + Tema.skala(26);
         if (ikon != null) {
-            lebar += ikon.getIconWidth() + 7;
+            lebar += ikon.getIconWidth() + Tema.skala(7);
         }
-        setPreferredSize(new Dimension(lebar, tinggi));
-        setMinimumSize(new Dimension(lebar, tinggi));
+        setPreferredSize(new Dimension(lebar, tinggiScaled));
+        setMinimumSize(new Dimension(lebar, tinggiScaled));
         // BoxLayout memakai maximumSize untuk tinggi; tanpa ini tombol mengecil ke tinggi teks.
-        setMaximumSize(new Dimension(lebar, tinggi));
+        setMaximumSize(new Dimension(lebar, tinggiScaled));
     }
 
     public TombolBulat(String teks, Icon ikon, Color isi, Color warnaTeks, Color warnaGaris,

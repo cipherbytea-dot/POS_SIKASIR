@@ -32,7 +32,7 @@ public class BarAtas extends JPanel {
     public BarAtas(User pengguna, SesiKasir sesi, Runnable aksiKeluar) {
         setOpaque(false);
         setLayout(new BorderLayout());
-        setPreferredSize(new java.awt.Dimension(0, 56));
+        setPreferredSize(new java.awt.Dimension(0, Tema.skala(56)));
 
         labelJam.setFont(Tema.huruf(Font.PLAIN, 10f));
         labelJam.setForeground(Tema.TEKS_LEMBUT);
@@ -55,14 +55,14 @@ public class BarAtas extends JPanel {
         JPanel kiri = new JPanel();
         kiri.setOpaque(false);
         kiri.setLayout(new BoxLayout(kiri, BoxLayout.X_AXIS));
-        kiri.setBorder(BorderFactory.createEmptyBorder(4, 25, 0, 0));
+        kiri.setBorder(BorderFactory.createEmptyBorder(Tema.skala(8), Tema.skala(23), 0, 0));
 
         PanelBulat lambang = new PanelBulat(9, Tema.AKSEN, null);
         lambang.setLayout(new BorderLayout());
-        lambang.setPreferredSize(new java.awt.Dimension(28, 28));
-        lambang.setMinimumSize(new java.awt.Dimension(28, 28));
-        lambang.setMaximumSize(new java.awt.Dimension(28, 28));
-        JLabel isiLambang = new JLabel(Ikon.LOGO.ikon(18, Color.WHITE, 2.4f));
+        lambang.setPreferredSize(new java.awt.Dimension(Tema.skala(29), Tema.skala(29)));
+        lambang.setMinimumSize(new java.awt.Dimension(Tema.skala(29), Tema.skala(29)));
+        lambang.setMaximumSize(new java.awt.Dimension(Tema.skala(29), Tema.skala(29)));
+        JLabel isiLambang = new JLabel(Ikon.LOGO.ikon(16, Color.WHITE, 1.9f));
         isiLambang.setHorizontalAlignment(JLabel.CENTER);
         lambang.add(isiLambang, BorderLayout.CENTER);
 
@@ -79,9 +79,9 @@ public class BarAtas extends JPanel {
                         Tema.PERMUKAAN_LEMBUT, Tema.TEKS, Tema.GARIS_KARTU, Tema.AKSEN, 19, 9f, 7, 3);
 
         kiri.add(lambang);
-        kiri.add(Box.createHorizontalStrut(7));
+        kiri.add(Box.createHorizontalStrut(Tema.skala(6)));
         kiri.add(merek);
-        kiri.add(Box.createHorizontalStrut(10));
+        kiri.add(Box.createHorizontalStrut(Tema.skala(10)));
         kiri.add(peran);
         return kiri;
     }
@@ -90,22 +90,22 @@ public class BarAtas extends JPanel {
         JPanel kanan = new JPanel();
         kanan.setOpaque(false);
         kanan.setLayout(new BoxLayout(kanan, BoxLayout.X_AXIS));
-        kanan.setBorder(BorderFactory.createEmptyBorder(5, 0, 0, 16));
+        kanan.setBorder(BorderFactory.createEmptyBorder(Tema.skala(7), 0, 0, Tema.skala(21)));
 
-        kanan.add(new JLabel(Ikon.JAM.ikon(14, Tema.TEKS_LEMBUT)));
-        kanan.add(Box.createHorizontalStrut(6));
+        kanan.add(new JLabel(Ikon.JAM.ikon(16, Tema.TEKS_LEMBUT)));
+        kanan.add(Box.createHorizontalStrut(Tema.skala(2)));
         kanan.add(labelJam);
-        kanan.add(Box.createHorizontalStrut(18));
+        kanan.add(Box.createHorizontalStrut(Tema.skala(12)));
 
         if (sesi != null) {
             Chip chipSesi = new Chip("Sesi #" + sesi.getId(), Ikon.KASIR,
-                    Tema.AKSEN_LEMBUT, Tema.TEKS, null, Tema.AKSEN, 22, 9.5f, 15, 8);
+                    Tema.AKSEN_LEMBUT_TERANG, Tema.TEKS, null, Tema.AKSEN, 22, 9.5f, 15, 8);
             kanan.add(chipSesi);
-            kanan.add(Box.createHorizontalStrut(12));
+            kanan.add(Box.createHorizontalStrut(Tema.skala(17)));
         }
 
         TombolBulat keluar = new TombolBulat("Keluar", Ikon.KELUAR.ikon(15, Tema.TEKS),
-                Tema.PERMUKAAN, Tema.TEKS, Tema.GARIS, 9, 31, 10f, 0f);
+                Tema.PERMUKAAN, Tema.TEKS, Tema.GARIS_KARTU, 9, 31, 10f, 0f);
         keluar.addActionListener(e -> aksiKeluar.run());
         kanan.add(keluar);
         kanan.setAlignmentY(CENTER_ALIGNMENT);

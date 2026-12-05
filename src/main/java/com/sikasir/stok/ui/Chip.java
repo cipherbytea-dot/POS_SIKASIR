@@ -26,6 +26,8 @@ public class Chip extends JComponent {
     private final int tinggi;
     private final int padding;
     private final int jarakIkon;
+    /** Ukuran ikon dalam satuan kanvas foto; penskalaan dilakukan sekali oleh {@link Ikon#ikon}. */
+    private final int ukuranIkonFoto;
 
     public Chip(String teks, Ikon ikon, Color isi, Color warnaTeks, Color warnaGaris,
                 Color warnaIkon, int tinggi, float ukuranHuruf) {
@@ -41,9 +43,10 @@ public class Chip extends JComponent {
         this.warnaTeks = warnaTeks;
         this.warnaGaris = warnaGaris;
         this.warnaIkon = warnaIkon;
-        this.tinggi = tinggi;
-        this.padding = padding;
-        this.jarakIkon = jarakIkon;
+        this.tinggi = Tema.skala(tinggi);
+        this.padding = Tema.skala(padding);
+        this.jarakIkon = Tema.skala(jarakIkon);
+        this.ukuranIkonFoto = Math.round(tinggi * 0.52f);
         this.huruf = Tema.huruf(Font.BOLD, ukuranHuruf);
         setFont(huruf);
         setOpaque(false);
@@ -54,7 +57,7 @@ public class Chip extends JComponent {
         FontMetrics fm = getFontMetrics(huruf);
         int lebar = fm.stringWidth(teks) + padding * 2;
         if (ikon != null) {
-            lebar += Math.round(tinggi * 0.52f) + jarakIkon;
+            lebar += Tema.skala(ukuranIkonFoto) + jarakIkon;
         }
         return new Dimension(lebar, tinggi);
     }
@@ -80,10 +83,10 @@ public class Chip extends JComponent {
             g2.draw(new RoundRectangle2D.Double(0.5, 0.5, w, h, r, r));
         }
         FontMetrics fm = g2.getFontMetrics(huruf);
-        int ukuranIkon = Math.round(tinggi * 0.52f);
+        int ukuranIkon = Tema.skala(ukuranIkonFoto);
         int x = padding;
         if (ikon != null) {
-            ikon.ikon(ukuranIkon, warnaIkon).paintIcon(this, g2, x, (getHeight() - ukuranIkon) / 2);
+            ikon.ikon(ukuranIkonFoto, warnaIkon).paintIcon(this, g2, x, (getHeight() - ukuranIkon) / 2);
             x += ukuranIkon + jarakIkon;
         }
         g2.setFont(huruf);

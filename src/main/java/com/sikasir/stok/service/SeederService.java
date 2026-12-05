@@ -186,7 +186,7 @@ public class SeederService {
                     nota.tanggal(), nota.nomor(), nota.baris());
         }
 
-        // ---------- Sesi & penjualan (5 sesi: #1-4 TUTUP, #5 AKTIF) ----------
+        // ---------- Sesi & penjualan (5 sesi: #08-#11 TUTUP, #12 AKTIF) ----------
         // kode tunai = Rp uang yang diserahkan pelanggan (sen); total dihitung dari harga master
         String aqua = "Aqua Botol 600 ml";
         String indomie = "Indomie Goreng Original";

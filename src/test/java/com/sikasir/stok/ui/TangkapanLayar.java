@@ -60,6 +60,12 @@ public final class TangkapanLayar {
         int tinggi = Integer.parseInt(opsi.getOrDefault("tinggi", "808"));
         String keluaran = opsi.getOrDefault("out", "/tmp/opencode/tangkapan-" + mode + ".png");
 
+        // Samakan skala UI dengan lebar kanvas yang diminta agar hasil tangkapan pada 1506 px
+        // benar-benar 1:1 dengan foto acuan (bukan ikut lebar layar fisik).
+        if (System.getProperty("sikasir.skala") == null) {
+            System.setProperty("sikasir.skala", Double.toString(lebar / 1506.0));
+        }
+
         Skema.inisialisasi();
         Tema.pasang();
 
@@ -80,6 +86,14 @@ public final class TangkapanLayar {
                         opsi.getOrDefault("username", ""));
                 // Pratinjau foto acuan menampilkan isian terisi; nilai tetap datang dari argumen.
                 isiKolom(masuk, "pinKasir", opsi.get("pin"));
+                isi = masuk;
+            }
+            case "login-pemilik" -> {
+                PanelMasuk masuk = new PanelMasuk(konteks, pengguna -> { },
+                        opsi.getOrDefault("username", ""));
+                masuk.pilihPeran(true);
+                isiKolom(masuk, "sandiPemilik", opsi.get("password"));
+                isiKolom(masuk, "pinPemilik", opsi.get("pin"));
                 isi = masuk;
             }
             case "kasir", "owner" -> {

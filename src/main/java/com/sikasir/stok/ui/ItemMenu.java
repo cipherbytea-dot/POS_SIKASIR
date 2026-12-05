@@ -18,7 +18,7 @@ import javax.swing.SwingConstants;
  */
 public class ItemMenu extends JButton {
 
-    private static final int RADIUS = 9;
+    private static final int RADIUS = Tema.skala(9);
 
     private final Ikon ikon;
     private final String label;
@@ -40,17 +40,17 @@ public class ItemMenu extends JButton {
         super(label);
         this.label = label;
         this.ikon = ikon;
-        this.tinggi = tinggi;
+        this.tinggi = Tema.skala(tinggi);
         setHorizontalAlignment(SwingConstants.LEFT);
-        setBorder(BorderFactory.createEmptyBorder(0, indentasi, 0, 0));
-        setIconTextGap(jarakIkon);
+        setBorder(BorderFactory.createEmptyBorder(0, Tema.skala(indentasi), 0, 0));
+        setIconTextGap(Tema.skala(jarakIkon));
         setContentAreaFilled(false);
         setBorderPainted(false);
         setFocusPainted(false);
         setRolloverEnabled(true);
         setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        setMaximumSize(new Dimension(Integer.MAX_VALUE, tinggi));
-        setPreferredSize(new Dimension(150, tinggi));
+        setMaximumSize(new Dimension(Integer.MAX_VALUE, this.tinggi));
+        setPreferredSize(new Dimension(Tema.skala(150), this.tinggi));
         pasangGaya();
     }
 
@@ -65,8 +65,9 @@ public class ItemMenu extends JButton {
     }
 
     private void pasangGaya() {
-        // Foto acuan: label menu aktif hanya berubah warna (biru), bobot huruf tetap sama.
-        setFont(Tema.huruf(Font.PLAIN, Tema.HURUF_MENU));
+        // Foto acuan: label menu aktif berwarna biru dan sedikit lebih tebal (semibold),
+        // sedangkan item lain memakai bobot biasa.
+        setFont(Tema.huruf(aktif ? Font.BOLD : Font.PLAIN, Tema.HURUF_MENU));
         setForeground(aktif ? Tema.AKSEN : Tema.TEKS);
         setIcon(ikon.ikon(17, aktif ? Tema.AKSEN : Tema.TEKS_LEMBUT));
     }

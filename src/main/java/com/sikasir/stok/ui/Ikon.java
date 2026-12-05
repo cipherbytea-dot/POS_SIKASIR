@@ -29,14 +29,14 @@ public enum Ikon {
      */
     private static final double SATUAN = 24.0 / 17.0;
 
-    /** Ikon berukuran {@code ukuran} piksel dengan ketebalan garis bawaan. */
+    /** Ikon berukuran {@code ukuran} piksel (satuan kanvas foto) — otomatis diskalakan. */
     public Icon ikon(int ukuran, Color warna) {
-        return new Gambar(this, ukuran, warna, 2.2f);
+        return new Gambar(this, Tema.skala(ukuran), warna, 2.2f * (float) Tema.SKALA);
     }
 
-    /** Ikon dengan ketebalan garis khusus (dipakai logo agar lebih tegas). */
+    /** Ikon dengan ketebalan garis khusus (dipakai logo agar lebih tegas) — otomatis diskalakan. */
     public Icon ikon(int ukuran, Color warna, float tebal) {
-        return new Gambar(this, ukuran, warna, tebal);
+        return new Gambar(this, Tema.skala(ukuran), warna, tebal * (float) Tema.SKALA);
     }
 
     private static final class Gambar implements Icon {
@@ -100,28 +100,33 @@ public enum Ikon {
         }
     }
 
-    /** Toko/kios dengan atap kanopi dan badan toko — lambang aplikasi pada foto acuan. */
+    /** Toko/kios dengan kanopi bergelombang dan badan toko — lambang aplikasi pada foto acuan. */
     private static void lukisLogo(Graphics2D g) {
-        // Atap kanopi dengan empat garis gantung dan badan toko — lambang pada foto acuan.
-        Path2D atap = new Path2D.Double();
-        atap.moveTo(4.4, 5.4);
-        atap.lineTo(19.6, 5.4);
-        atap.lineTo(19.6, 10.2);
-        atap.lineTo(4.4, 10.2);
-        atap.closePath();
-        g.draw(atap);
-        for (double x : new double[] {7.4, 10.4, 13.4, 16.4}) {
-            Path2D gantung = new Path2D.Double();
-            gantung.moveTo(x, 6.1);
-            gantung.lineTo(x, 9.5);
-            g.draw(gantung);
+        // Kanopi: garis atas, sisi pendek, lalu tiga gelombang ke bawah seperti tenda toko.
+        Path2D kanopi = new Path2D.Double();
+        kanopi.moveTo(2.8, 3.2);
+        kanopi.lineTo(21.2, 3.2);
+        kanopi.lineTo(21.2, 9.6);
+        kanopi.curveTo(19.5, 10.9, 17.6, 10.9, 15.9, 9.6);
+        kanopi.curveTo(14.2, 10.9, 12.3, 10.9, 10.6, 9.6);
+        kanopi.curveTo(8.9, 10.9, 7.0, 10.9, 5.3, 9.6);
+        kanopi.curveTo(4.5, 10.2, 3.6, 10.3, 2.8, 9.6);
+        kanopi.closePath();
+        g.draw(kanopi);
+        // Tiga garis gantung di dalam kanopi (foto acuan: lima garis vertikal termasuk tepi).
+        for (double x : new double[] {7.6, 12.0, 16.4}) {
+            Path2D garis = new Path2D.Double();
+            garis.moveTo(x, 4.6);
+            garis.lineTo(x, 8.6);
+            g.draw(garis);
         }
 
+        // Badan toko: dua sisi + alas, terbuka di bawah kanopi seperti foto acuan.
         Path2D badan = new Path2D.Double();
-        badan.moveTo(5.4, 10.2);
-        badan.lineTo(5.4, 18.8);
-        badan.lineTo(18.6, 18.8);
-        badan.lineTo(18.6, 10.2);
+        badan.moveTo(3.6, 9.6);
+        badan.lineTo(3.6, 19.2);
+        badan.lineTo(20.4, 19.2);
+        badan.lineTo(20.4, 9.6);
         g.draw(badan);
     }
 

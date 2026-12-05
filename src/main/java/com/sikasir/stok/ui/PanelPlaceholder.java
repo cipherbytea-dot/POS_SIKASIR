@@ -24,7 +24,7 @@ public class PanelPlaceholder extends JPanel {
 
         PanelBulat kartu = new PanelBulat(16, Tema.PERMUKAAN, Tema.GARIS_KARTU);
         kartu.setLayout(new BoxLayout(kartu, BoxLayout.Y_AXIS));
-        kartu.setBorder(BorderFactory.createEmptyBorder(30, 40, 30, 40));
+        kartu.setBorder(BorderFactory.createEmptyBorder(Tema.skala(30), Tema.skala(40), Tema.skala(30), Tema.skala(40)));
 
         JLabel labelJudul = new JLabel(judul);
         labelJudul.setFont(Tema.huruf(Font.BOLD, 16f));
@@ -37,7 +37,7 @@ public class PanelPlaceholder extends JPanel {
         labelKeterangan.setAlignmentX(CENTER_ALIGNMENT);
 
         kartu.add(labelJudul);
-        kartu.add(Box.createVerticalStrut(8));
+        kartu.add(Box.createVerticalStrut(Tema.skala(8)));
         kartu.add(labelKeterangan);
         add(kartu);
     }

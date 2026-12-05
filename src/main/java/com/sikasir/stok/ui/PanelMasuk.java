@@ -1,7 +1,9 @@
 package com.sikasir.stok.ui;
 
+import java.awt.BasicStroke;
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
@@ -13,7 +15,8 @@ import java.awt.Insets;
 import java.awt.RenderingHints;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
-import java.awt.geom.RoundRectangle2D;
+import java.awt.geom.Ellipse2D;
+import java.awt.geom.Path2D;
 import java.util.Arrays;
 import java.util.concurrent.ExecutionException;
 import java.util.function.Consumer;
@@ -22,6 +25,7 @@ import java.util.logging.Logger;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
+import javax.swing.Icon;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JComponent;
@@ -47,9 +51,9 @@ public class PanelMasuk extends JPanel {
 
     private static final Logger LOG = Logger.getLogger(PanelMasuk.class.getName());
 
-    private static final int LEBAR_KARTU = 405;
-    private static final int TINGGI_KARTU = 483;
-    private static final double JARAK_GRID = 18.75;
+    private static final int LEBAR_KARTU = Tema.skala(405);
+    private static final int TINGGI_KARTU = Tema.skala(483);
+    private static final double JARAK_GRID = Tema.skala(18.75);
 
     private final KonteksAplikasi konteks;
     private final Consumer<User> saatMasuk;
@@ -94,13 +98,14 @@ public class PanelMasuk extends JPanel {
     private void tambahKartu() {
         kartu = new PanelBulat(16, Tema.PERMUKAAN, Tema.GARIS_KARTU);
         kartu.setBayangan(true);
+        kartu.setPotongIsi(true);
         kartu.setLayout(new BorderLayout());
         kartu.setPreferredSize(new Dimension(LEBAR_KARTU, TINGGI_KARTU));
         kartu.add(buatKepala(), BorderLayout.NORTH);
         kartu.add(buatBadan(), BorderLayout.CENTER);
         kartu.add(buatKaki(), BorderLayout.SOUTH);
         java.awt.GridBagConstraints gbc = new java.awt.GridBagConstraints();
-        gbc.insets = new java.awt.Insets(4, 1, 0, 0);
+        gbc.insets = new java.awt.Insets(Tema.skala(1), Tema.skala(1), 0, 0);
         add(kartu, gbc);
     }
 
@@ -111,14 +116,14 @@ public class PanelMasuk extends JPanel {
         JPanel baris = new JPanel();
         baris.setOpaque(false);
         baris.setLayout(new BoxLayout(baris, BoxLayout.X_AXIS));
-        baris.setBorder(BorderFactory.createEmptyBorder(23, 25, 17, 25));
+        baris.setBorder(BorderFactory.createEmptyBorder(Tema.skala(23), Tema.skala(25), Tema.skala(17), Tema.skala(25)));
 
         PanelBulat lambang = new PanelBulat(10, Tema.AKSEN, null);
         lambang.setLayout(new BorderLayout());
-        lambang.setPreferredSize(new Dimension(36, 36));
-        lambang.setMinimumSize(new Dimension(36, 36));
-        lambang.setMaximumSize(new Dimension(36, 36));
-        JLabel ikon = new JLabel(Ikon.LOGO.ikon(22, Color.WHITE, 2.4f));
+        lambang.setPreferredSize(new Dimension(Tema.skala(38), Tema.skala(38)));
+        lambang.setMinimumSize(new Dimension(Tema.skala(38), Tema.skala(38)));
+        lambang.setMaximumSize(new Dimension(Tema.skala(38), Tema.skala(38)));
+        JLabel ikon = new JLabel(Ikon.LOGO.ikon(22, Color.WHITE, 1.6f));
         ikon.setHorizontalAlignment(JLabel.CENTER);
         lambang.add(ikon, BorderLayout.CENTER);
 
@@ -135,7 +140,7 @@ public class PanelMasuk extends JPanel {
         teks.add(sub);
 
         baris.add(lambang);
-        baris.add(Box.createHorizontalStrut(14));
+        baris.add(Box.createHorizontalStrut(Tema.skala(14)));
         baris.add(teks);
 
         kepala.add(baris, BorderLayout.CENTER);
@@ -155,10 +160,10 @@ public class PanelMasuk extends JPanel {
         JPanel badan = new JPanel();
         badan.setOpaque(false);
         badan.setLayout(new BoxLayout(badan, BoxLayout.Y_AXIS));
-        badan.setBorder(BorderFactory.createEmptyBorder(17, 25, 16, 25));
+        badan.setBorder(BorderFactory.createEmptyBorder(Tema.skala(17), Tema.skala(25), Tema.skala(16), Tema.skala(25)));
 
         badan.add(buatSegmen());
-        badan.add(Box.createVerticalStrut(9));
+        badan.add(Box.createVerticalStrut(Tema.skala(9)));
 
         formKasir = buatFormKasir();
         formPemilik = buatFormPemilik();
@@ -169,7 +174,7 @@ public class PanelMasuk extends JPanel {
         badan.add(isiForm);
         aturTinggiForm();
 
-        badan.add(Box.createVerticalStrut(9));
+        badan.add(Box.createVerticalStrut(Tema.skala(13)));
         badan.add(buatBarisIngat());
         badan.add(Box.createVerticalGlue());
         panelGalat.setOpaque(false);
@@ -192,10 +197,10 @@ public class PanelMasuk extends JPanel {
     private JPanel buatSegmen() {
         PanelBulat wadah = new PanelBulat(12, Tema.LATAR_MASUK, Tema.GARIS);
         wadah.setLayout(new BorderLayout());
-        wadah.setBorder(BorderFactory.createEmptyBorder(5, 3, 5, 3));
+        wadah.setBorder(BorderFactory.createEmptyBorder(Tema.skala(5), Tema.skala(3), Tema.skala(5), Tema.skala(3)));
         wadah.setAlignmentX(LEFT_ALIGNMENT);
-        wadah.setPreferredSize(new Dimension(0, 45));
-        wadah.setMaximumSize(new Dimension(Integer.MAX_VALUE, 45));
+        wadah.setPreferredSize(new Dimension(0, Tema.skala(45)));
+        wadah.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(45)));
 
         JPanel dua = new JPanel(new GridLayout(1, 2, 0, 0));
         dua.setOpaque(false);
@@ -245,11 +250,11 @@ public class PanelMasuk extends JPanel {
         isi.anchor = java.awt.GridBagConstraints.WEST;
 
         isi.gridy = baris;
-        isi.insets = new Insets(0, 0, 4, 0);
+        isi.insets = new Insets(0, 0, Tema.skala(4), 0);
         form.add(labelIsian(label), isi);
 
         isi.gridy = baris + 1;
-        isi.insets = new Insets(0, 0, jarakBawah, 0);
+        isi.insets = new Insets(0, 0, Tema.skala(jarakBawah), 0);
         form.add(kolom, isi);
     }
 
@@ -281,12 +286,17 @@ public class PanelMasuk extends JPanel {
         JPanel baris = new JPanel(new BorderLayout());
         baris.setOpaque(false);
         baris.setAlignmentX(LEFT_ALIGNMENT);
-        baris.setMaximumSize(new Dimension(Integer.MAX_VALUE, 22));
+        baris.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(22)));
 
         ingat.setOpaque(false);
-        ingat.setFont(Tema.huruf(Font.PLAIN, 10.5f));
+        ingat.setFont(Tema.huruf(Font.PLAIN, 10.65f));
         ingat.setForeground(Tema.TEKS);
         ingat.setFocusPainted(false);
+        ingat.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 0));
+        ingat.setIconTextGap(Tema.skala(6));
+        // Foto acuan memakai centang bulat, bukan kotak bawaan FlatLaf.
+        ingat.setIcon(centangBulat(false));
+        ingat.setSelectedIcon(centangBulat(true));
 
         JButton bantuan = new JButton("Bantuan akses");
         bantuan.setFont(Tema.huruf(Font.BOLD, 9.5f));
@@ -295,7 +305,7 @@ public class PanelMasuk extends JPanel {
         bantuan.setBorderPainted(false);
         bantuan.setFocusPainted(false);
         bantuan.setMargin(new Insets(0, 0, 0, 0));
-        bantuan.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 4));
+        bantuan.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, Tema.skala(4)));
         bantuan.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         bantuan.addActionListener(e -> tampilkanBantuanAkses());
 
@@ -304,22 +314,69 @@ public class PanelMasuk extends JPanel {
         return baris;
     }
 
+    /**
+     * Centang bulat: terpilih = lingkaran biru penuh + centang putih; tidak terpilih = lingkaran
+     * bergaris abu-abu. Foto acuan tidak memakai kotak centang bawaan FlatLaf.
+     */
+    private static Icon centangBulat(boolean terpilih) {
+        return new Icon() {
+            private final int ukuran = Tema.skala(13);
+
+            @Override
+            public void paintIcon(Component c, Graphics g, int x, int y) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
+                        RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.translate(x, y);
+                double sisi = ukuran - 1.0;
+                if (terpilih) {
+                    g2.setColor(Tema.AKSEN);
+                    g2.fill(new Ellipse2D.Double(0.5, 0.5, sisi, sisi));
+                    g2.setColor(Color.WHITE);
+                    g2.setStroke(new BasicStroke(Math.max(1f, Tema.skala(1.6f)),
+                            BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                    Path2D cek = new Path2D.Double();
+                    cek.moveTo(ukuran * 0.29, ukuran * 0.52);
+                    cek.lineTo(ukuran * 0.44, ukuran * 0.67);
+                    cek.lineTo(ukuran * 0.73, ukuran * 0.35);
+                    g2.draw(cek);
+                } else {
+                    g2.setColor(Tema.PERMUKAAN);
+                    g2.fill(new Ellipse2D.Double(0.5, 0.5, sisi, sisi));
+                    g2.setColor(new Color(0xB9C0CB));
+                    g2.setStroke(new BasicStroke(Math.max(1f, Tema.skala(1.2f))));
+                    g2.draw(new Ellipse2D.Double(0.5, 0.5, sisi, sisi));
+                }
+                g2.dispose();
+            }
+
+            @Override
+            public int getIconWidth() {
+                return ukuran;
+            }
+
+            @Override
+            public int getIconHeight() {
+                return ukuran;
+            }
+        };
+    }
+
     private JPanel buatKaki() {
         JPanel kaki = new JPanel(new BorderLayout()) {
             @Override
             protected void paintComponent(Graphics g) {
-                Graphics2D g2 = (Graphics2D) g.create();
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setColor(Tema.PERMUKAAN_LEMBUT);
-                g2.fill(new RoundRectangle2D.Double(0, -20, getWidth(), getHeight() + 20, 16, 16));
-                g2.setColor(new Color(0xEDEFF2));
-                g2.drawLine(0, 0, getWidth(), 0);
-                g2.dispose();
+                super.paintComponent(g);
+                // Hanya garis pemisah; latar abu-abu dan sudut membulat disediakan kartu induk
+                // lewat pemotongan anak (PanelBulat.setPotongIsi), sehingga tepi kartu tetap utuh.
+                g.setColor(new Color(0xEDEFF2));
+                g.drawLine(0, 0, getWidth(), 0);
             }
         };
-        kaki.setOpaque(false);
-        kaki.setPreferredSize(new Dimension(0, 40));
-        kaki.setBorder(BorderFactory.createEmptyBorder(0, 25, 0, 25));
+        kaki.setOpaque(true);
+        kaki.setBackground(Tema.PERMUKAAN_LEMBUT);
+        kaki.setPreferredSize(new Dimension(0, Tema.skala(40)));
+        kaki.setBorder(BorderFactory.createEmptyBorder(0, Tema.skala(25), 0, Tema.skala(25)));
 
         JLabel versi = new JLabel("SIKASIR-STOK v1.0.0");
         versi.setFont(Tema.huruf(Font.BOLD, Tema.HURUF_KAKI));
@@ -330,7 +387,7 @@ public class PanelMasuk extends JPanel {
         labelPrinter.setFont(Tema.huruf(Font.BOLD, 8.5f));
         labelPrinter.setForeground(Tema.TEKS_LEMBUT);
         labelPrinter.setHorizontalAlignment(JLabel.RIGHT);
-        labelPrinter.setIconTextGap(6);
+        labelPrinter.setIconTextGap(Tema.skala(6));
 
         kaki.add(versi, BorderLayout.WEST);
         kaki.add(labelPrinter, BorderLayout.EAST);
@@ -348,7 +405,8 @@ public class PanelMasuk extends JPanel {
         usernameKasir.fokuskan();
     }
 
-    private void pilihPeran(boolean pemilik) {
+    /** Dipakai juga oleh harness uji (paket sama) untuk merender tab Owner. */
+    void pilihPeran(boolean pemilik) {
         modePemilik = pemilik;
         kartuForm.show(isiForm, pemilik ? "pemilik" : "kasir");
         aturTinggiForm();
@@ -383,6 +441,11 @@ public class PanelMasuk extends JPanel {
     }
 
     private void prosesMasuk() {
+        // Tombol MASUK nonaktif saat login sedang berjalan; tombol Enter pada kolom
+        // tidak ikut nonaktif, jadi guard di sini mencegah submit ganda (lockout & worker dobel).
+        if (!tombolMasuk.isEnabled()) {
+            return;
+        }
         String username = (modePemilik ? usernamePemilik : usernameKasir).ambilTeks().trim();
         String pin = (modePemilik ? pinPemilik : pinKasir).ambilTeks();
         String sandi = modePemilik ? sandiPemilik.ambilTeks() : null;
@@ -473,7 +536,7 @@ public class PanelMasuk extends JPanel {
         boolean ada = pesan != null && !pesan.isBlank();
         labelGalat.setText(ada ? pesan : "");
         panelGalat.setVisible(ada);
-        int tinggi = ada ? 18 : 0;
+        int tinggi = ada ? Tema.skala(18) : 0;
         panelGalat.setPreferredSize(new Dimension(0, tinggi));
         panelGalat.setMaximumSize(new Dimension(Integer.MAX_VALUE, tinggi));
         panelGalat.revalidate();
@@ -525,13 +588,22 @@ public class PanelMasuk extends JPanel {
         g2.setColor(Tema.LATAR_MASUK);
         g2.fillRect(0, 0, getWidth(), getHeight());
         g2.setColor(Tema.GARIS_GRID);
-        for (double x = 6.25; x < getWidth(); x += JARAK_GRID) {
+        for (double x = Tema.skala(6.25); x < getWidth(); x += JARAK_GRID) {
             int xi = (int) Math.round(x);
             g2.drawLine(xi, 0, xi, getHeight());
         }
-        for (double y = 6.25; y < getHeight(); y += JARAK_GRID) {
+        for (double y = Tema.skala(6.25); y < getHeight(); y += JARAK_GRID) {
             int yi = (int) Math.round(y);
             g2.drawLine(0, yi, getWidth(), yi);
+        }
+        // Bayangan kartu dilukis di luar batas kartu (PanelBulat hanya bisa melukis di dalam
+        // bounds-nya sendiri), sehingga tepi bawah kartu terlihat terangkat seperti foto acuan.
+        if (kartu != null) {
+            java.awt.Rectangle b = kartu.getBounds();
+            // Satu lapis tipis sudah cukup: lapisan bertumpuk membuat tepi bawah terlalu gelap.
+            g2.setColor(new Color(30, 34, 42, 6));
+            g2.fillRoundRect(b.x, b.y + Tema.skala(2), b.width, b.height,
+                    Tema.skala(16), Tema.skala(16));
         }
         g2.dispose();
     }
