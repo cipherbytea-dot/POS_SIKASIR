@@ -57,6 +57,13 @@ public class SesiKasirDao {
         return baris == 1;
     }
 
+    /** Sesi TUTUP terakhir — sumber default modal awal sesi berikutnya. */
+    public Optional<SesiKasir> sesiTutupTerakhir() {
+        return Sqls.queryOne(koneksi,
+                "SELECT * FROM sesi_kasir WHERE status = 'TUTUP' ORDER BY id DESC LIMIT 1",
+                ps -> { }, SesiKasirDao::dariResultSet, "mencari sesi tutup terakhir");
+    }
+
     /** Tambah penyesuaian void (lintas sesi) pada sesi AKTIF yang berjalan. */
     public boolean tambahPenyesuaianVoid(long id, long sen) {
         int baris = Sqls.update(koneksi,
