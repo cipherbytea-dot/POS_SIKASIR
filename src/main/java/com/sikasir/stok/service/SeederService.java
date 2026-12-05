@@ -236,12 +236,13 @@ public class SeederService {
         int jumlahPenjualan = 0;
         int jumlahSesi = 0;
         for (SesiDef def : sesiDefs) {
+            // PLAN §3.6: nomor sesi demo #08-#12 (bukan #1-#5) agar tampilan sama dengan foto.
             jumlahSesi++;
             com.sikasir.stok.model.SesiKasir sesi = new com.sikasir.stok.model.SesiKasir();
             sesi.setDibukaOlehUserId(2L);
             sesi.setMulai(def.tanggal() + " 08:00:00");
             sesi.setModalAwal(def.modal());
-            long sesiId = sesiDao.buka(sesi);
+            long sesiId = sesiDao.bukaDenganId(7L + jumlahSesi, sesi);
 
             // penjualan dalam sesi
             long tunaiMasuk = 0;

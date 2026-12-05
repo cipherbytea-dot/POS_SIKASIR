@@ -115,6 +115,11 @@ class SeederServiceTest {
         List<SesiKasir> riwayat = sesiDao.riwayat(10);
         assertEquals(5, riwayat.size());
         assertEquals(1, riwayat.stream().filter(s -> s.getStatus().equals("AKTIF")).count());
+        // PLAN §3.6: sesi demo bernomor #08-#12, sesi AKTIF adalah #12.
+        assertEquals(8L, riwayat.stream().mapToLong(SesiKasir::getId).min().orElseThrow());
+        assertEquals(12L, riwayat.stream().mapToLong(SesiKasir::getId).max().orElseThrow());
+        assertEquals(12L, riwayat.stream()
+                .filter(s -> s.getStatus().equals("AKTIF")).findFirst().orElseThrow().getId());
 
         SesiKasir sesiKurang = riwayat.stream()
                 .filter(s -> s.getSelisih() != null && s.getSelisih() == -1_200_000L)

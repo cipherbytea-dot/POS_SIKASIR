@@ -54,7 +54,7 @@
 | F3.1 - Audit Kualitas Backend | Cek lint AGENTS §2.4 kosong, PreparedStatement 100%, test rollback + FK yatim, ambang coverage AGENTS §6.2 (9/9 service, 13/13 dao tercakup test — termasuk LaporanDaoTest & SqlsTest yang baru) | ✅ Selesai | 2026-12-05 |
 | F3.2 - Uji End-to-End Headless | Skenario satu hari operasional penuh lewat service (buka sesi → beli → jual → void → opname → tutup → laporan) sebagai integrasi test (`AlurOperasionalTest`) | ✅ Selesai | 2026-12-05 |
 | **Fase 4 - UI (terakhir) + Packaging** | Seluruh layar Swing mengikuti foto `ui-referensi/` | ⬜ Belum mulai | - |
-| F4.1 - Shell & Login (L01) | Jendela utama CardLayout, sidebar per peran, kartu login persis foto, status printer nyata | ⬜ Belum mulai | - |
+| F4.1 - Shell & Login (L01) | Jendela utama CardLayout, sidebar per peran, kartu login persis foto, status printer nyata | ✅ Selesai | 2026-12-05 |
 | F4.2 - Layar Kasir | POS (L03), Dashboard kasir (L02), Master Data (L04), Pembelian (L05), Stok Opname & Audit Log (L06), Tutup Kasir (L07) | ⬜ Belum mulai | - |
 | F4.3 - Layar Pemilik | Dashboard pemilik Laba/Rugi (L08), Laporan 3 tab (L09), Pengaturan (L10), Struk (L11), interaksi kecil (L12) | ⬜ Belum mulai | - |
 | F4.4 - Penyempurnaan Rubrik & Elemen Belum Terdefinisi | Panel Supplier & Kategori CRUD+cari + kolom cari pengguna (rubrik #2 penuh); tujuan kartu "Riwayat Shift" (K1); perilaku "Bantuan akses" (K2) | ⬜ Belum mulai | - |

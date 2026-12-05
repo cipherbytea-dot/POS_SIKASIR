@@ -28,6 +28,24 @@ public class SesiKasirDao {
                 "membuka sesi kasir");
     }
 
+    /**
+     * Membuka sesi dengan nomor eksplisit — hanya untuk seeder data demo agar penomoran
+     * sesi sesuai PLAN §3.6 (#08-#12). Alur aplikasi biasa selalu memakai {@link #buka(SesiKasir)}.
+     */
+    public long bukaDenganId(long id, SesiKasir sesi) {
+        Sqls.update(koneksi,
+                "INSERT INTO sesi_kasir (id, dibuka_oleh_user_id, mulai, modal_awal, status) "
+                        + "VALUES (?, ?, ?, ?, 'AKTIF')",
+                ps -> {
+                    ps.setLong(1, id);
+                    ps.setLong(2, sesi.getDibukaOlehUserId());
+                    ps.setString(3, sesi.getMulai());
+                    ps.setLong(4, sesi.getModalAwal());
+                },
+                "membuka sesi kasir demo");
+        return id;
+    }
+
     public Optional<SesiKasir> sesiAktif() {
         return Sqls.queryOne(koneksi,
                 "SELECT * FROM sesi_kasir WHERE status = 'AKTIF' ORDER BY id DESC LIMIT 1",
