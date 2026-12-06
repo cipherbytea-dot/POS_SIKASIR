@@ -2,6 +2,9 @@ package com.sikasir.stok.ui;
 
 import java.awt.CardLayout;
 import java.awt.Dimension;
+import java.awt.GraphicsEnvironment;
+import java.awt.Insets;
+import java.awt.Rectangle;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.util.concurrent.ExecutionException;
@@ -36,17 +39,36 @@ public class JendelaUtama extends JFrame {
         setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
         addWindowListener(new WindowAdapter() {
             @Override
+            public void windowOpened(WindowEvent e) {
+                // Batas minimum dipasang SETELAH jendela tampil: bila dipasang sebelum tampil,
+                // window manager memberi area konten dua kali lipat dari ukuran jendela.
+                pasangUkuranMinimal();
+            }
+
+            @Override
             public void windowClosing(WindowEvent e) {
                 tutupAplikasi();
             }
         });
-        setMinimumSize(new Dimension(Tema.skala(1280), Tema.skala(800)));
         akar.setBackground(Tema.LATAR_MASUK);
         akar.setOpaque(true);
         setContentPane(akar);
         tampilkanMasuk(usernameAwal);
         setLocationRelativeTo(null);
         setExtendedState(getExtendedState() | MAXIMIZED_BOTH);
+    }
+
+    /**
+     * Ukuran minimum PLAN §3.5 adalah 1280×800 satuan acuan (ikut skala global). Nilai ini
+     * dibatasi area kerja layar supaya jendela tidak pernah melebihi layar, dan tinggi
+     * dikurangi dekorasi jendela karena batas minimum Swing berlaku pada area konten.
+     */
+    private void pasangUkuranMinimal() {
+        Rectangle kerja = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
+        Insets dekorasi = getInsets();
+        int lebar = Math.min(Tema.skala(1280), kerja.width);
+        int tinggi = Math.min(Tema.skala(800), kerja.height - dekorasi.top - dekorasi.bottom);
+        setMinimumSize(new Dimension(lebar, Math.max(1, tinggi)));
     }
 
     private void tampilkanMasuk(String usernameAwal) {
