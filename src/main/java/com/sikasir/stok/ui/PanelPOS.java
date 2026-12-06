@@ -49,7 +49,7 @@ public class PanelPOS extends JPanel implements Layar {
 
     private final JLabel labelJumlahProduk = Ui.label("0 produk ditampilkan", false, 8.75f, Tema.TEKS_REDUP);
     private final JPanel panelChip = Ui.transparan(new FlowLayout(FlowLayout.LEFT, Tema.skala(8), 0));
-    private final JPanel panelGrid = Ui.transparan(new GridLayout(0, 4, Tema.skala(14), Tema.skala(14)));
+    private final JPanel panelGrid = Ui.transparan(new GridLayout(0, 4, Tema.skala(11), Tema.skala(11)));
     private final JPanel wadahGrid = Ui.transparan(new BorderLayout());
     private final JLabel labelNomor = Ui.label("#TRX-0001", true, 15.5f, Tema.TEKS);
     private final Chip chipItem = new Chip("0 item", null, Tema.BIRU_LEMBUT, Tema.AKSEN_GELAP,
@@ -76,8 +76,8 @@ public class PanelPOS extends JPanel implements Layar {
         this.pengguna = pengguna;
         setOpaque(false);
         setLayout(new BorderLayout());
-        setBorder(BorderFactory.createEmptyBorder(Tema.skala(16), Tema.skala(20),
-                Tema.skala(16), Tema.skala(20)));
+        setBorder(BorderFactory.createEmptyBorder(Tema.skala(12), Tema.skala(16),
+                Tema.skala(12), Tema.skala(16)));
 
         tombolBayar = new TombolBulat("BAYAR / SELESAI", Ikon.KASIR.ikon(17, Color.WHITE),
                 Tema.AKSEN, Color.WHITE, null, 10, 48, 12f, 0.02f);
@@ -354,7 +354,7 @@ public class PanelPOS extends JPanel implements Layar {
             Color warna = k == null ? Tema.TEKS_REDUP : Ui.dariHex(k.getWarnaHex(), Tema.TEKS_REDUP);
             TileProdukButton tile = new TileProdukButton(p, warna);
             tile.setKategori(k == null ? "Tanpa kategori" : k.getNama(), warna);
-            tile.setPreferredSize(new Dimension(0, Tema.skala(155)));
+            tile.setPreferredSize(new Dimension(0, Tema.skala(130)));
             tile.addActionListener(e -> tambahKeKeranjang(p));
             panelGrid.add(tile);
         }

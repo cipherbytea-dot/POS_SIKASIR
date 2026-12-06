@@ -82,14 +82,14 @@ public class PanelDashboard extends JPanel implements Layar {
         kpiMenipis = new KartuKPI("Item Menipis", Ikon.PERINGATAN, Tema.KUNING, Tema.KUNING_LEMBUT,
                 Tema.KUNING_GARIS, Tema.KUNING);
 
-        add(Ui.gulung(buatIsi()), BorderLayout.CENTER);
+        add(Ui.gulung(Ui.bungkusAtas(buatIsi())), BorderLayout.CENTER);
     }
 
     private JPanel buatIsi() {
         JPanel isi = Ui.transparan(null);
         isi.setLayout(new BoxLayout(isi, BoxLayout.Y_AXIS));
-        isi.setBorder(BorderFactory.createEmptyBorder(Tema.skala(18), Tema.skala(24),
-                Tema.skala(22), Tema.skala(24)));
+        isi.setBorder(BorderFactory.createEmptyBorder(Tema.skala(12), Tema.skala(20),
+                Tema.skala(18), Tema.skala(20)));
 
         TombolBulat bukaPos = new TombolBulat("Buka POS", Ikon.KASIR.ikon(15, Color.WHITE),
                 Tema.AKSEN, Color.WHITE, null, 8, 34, 10.5f, 0f);
@@ -105,18 +105,18 @@ public class PanelDashboard extends JPanel implements Layar {
         kananKepala.add(bukaPos, BorderLayout.EAST);
         kananKepala.setBorder(BorderFactory.createEmptyBorder(Tema.skala(8), 0, 0, 0));
         kepala.add(kananKepala, BorderLayout.EAST);
-        kepala.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(66)));
+        kepala.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(56)));
         isi.add(kepala);
-        isi.add(Ui.jarak(14));
+        isi.add(Ui.jarak(10));
 
         JPanel deretKpi = Ui.transparan(new GridLayout(1, 4, Tema.skala(14), 0));
         deretKpi.add(kpiOmzet);
         deretKpi.add(kpiTransaksi);
         deretKpi.add(kpiLaba);
         deretKpi.add(kpiMenipis);
-        deretKpi.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(108)));
+        deretKpi.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(104)));
         isi.add(deretKpi);
-        isi.add(Ui.jarak(16));
+        isi.add(Ui.jarak(12));
 
         JPanel menu = Ui.transparan(new GridLayout(2, 3, Tema.skala(14), Tema.skala(14)));
         menu.add(kartuMenu("POS Kasir", "Transaksi penjualan & cetak struk", Ikon.KASIR, "POS Kasir"));
@@ -125,16 +125,16 @@ public class PanelDashboard extends JPanel implements Layar {
         menu.add(kartuMenu("Stock Opname", "Cek fisik barang & penyesuaian stok", Ikon.PAPAN_CENTANG, "Stock Opname"));
         menu.add(kartuMenu("Tutup Kasir", "Rekonsiliasi laci uang harian", Ikon.BRANKAS, "Tutup Kasir"));
         menu.add(kartuMenu("Riwayat Shift", "Transaksi & ringkasan kas shift aktif", Ikon.JAM, null));
-        menu.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(140)));
+        menu.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(150)));
         isi.add(menu);
-        isi.add(Ui.jarak(18));
+        isi.add(Ui.jarak(14));
 
         JPanel bawah = Ui.transparan(new BorderLayout(Tema.skala(16), 0));
         JPanel kartuPeringatan = buatKartuPeringatan();
-        kartuPeringatan.setPreferredSize(new Dimension(Tema.skala(486), Tema.skala(238)));
+        kartuPeringatan.setPreferredSize(new Dimension(Tema.skala(486), Tema.skala(180)));
         bawah.add(buatKartuAktivitas(), BorderLayout.CENTER);
         bawah.add(kartuPeringatan, BorderLayout.EAST);
-        bawah.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(238)));
+        bawah.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(180)));
         isi.add(bawah);
         return isi;
     }

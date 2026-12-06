@@ -116,7 +116,7 @@ public class PanelPembelian extends JPanel implements Layar {
                 new JLabel(Ikon.KALENDER.ikon(14, Tema.TEKS_REDUP)));
         tambahIsian(kartu, gbc, 2, "Nomor Nota Grosir", nomorNota, 24);
         tambahIsian(kartu, gbc, 3, "Metode Bayar", metodeBayar, 22);
-        kartu.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(86)));
+        kartu.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(72)));
         return kartu;
     }
 

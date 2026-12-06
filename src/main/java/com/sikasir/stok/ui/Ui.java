@@ -114,6 +114,13 @@ public final class Ui {
         return scroll;
     }
 
+    /** Bungkus konten agar tetap setinggi konten (tidak mulur mengisi viewport scroll). */
+    public static JPanel bungkusAtas(Component isi) {
+        JPanel bungkus = transparan(new BorderLayout());
+        bungkus.add(isi, BorderLayout.NORTH);
+        return bungkus;
+    }
+
     /** Gaya dasar tabel: tanpa grid, garis bawah baris tipis, tinggi baris lega. */
     public static void gayaTabel(JTable tabel, int tinggiBaris) {
         tabel.setFont(Tema.huruf(Font.PLAIN, 10.25f));

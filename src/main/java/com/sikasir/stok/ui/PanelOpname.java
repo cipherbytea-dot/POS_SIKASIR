@@ -168,7 +168,7 @@ public class PanelOpname extends JPanel implements Layar {
         bungkusPesan.add(pesan, BorderLayout.WEST);
         kartu.add(bungkusPesan, gbc);
 
-        kartu.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(118)));
+        kartu.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(100)));
         return kartu;
     }
 
