@@ -21,7 +21,9 @@ import javax.swing.Icon;
 public enum Ikon {
 
     LOGO, MATA, MATA_TUTUP, PENGGUNA, PERISAI_CENTANG, JAM, PRINTER, MASUK, KELUAR,
-    DASBOR, KASIR, KOTAK, TRUK, PAPAN_CENTANG, BRANKAS, GRAFIK, GEAR;
+    DASBOR, KASIR, KOTAK, TRUK, PAPAN_CENTANG, BRANKAS, GRAFIK, GEAR,
+    CARI, TAMBAH, PENSIL, PANAH_KIRI, PANAH_KANAN, PANAH_BAWAH, KALENDER, PERINGATAN,
+    INFO, CENTANG, SILANG, STRUK, HAPUS, SERU;
 
     /**
      * Satu piksel pada ukuran ikon menu (17 px) expressed dalam satuan kanvas 24.
@@ -96,6 +98,20 @@ public enum Ikon {
             case BRANKAS -> lukisBrankas(g);
             case GRAFIK -> lukisGrafik(g);
             case GEAR -> lukisGear(g);
+            case CARI -> lukisCari(g);
+            case TAMBAH -> lukisTambah(g);
+            case PENSIL -> lukisPensil(g);
+            case PANAH_KIRI -> lukisPanah(g, true);
+            case PANAH_KANAN -> lukisPanah(g, false);
+            case PANAH_BAWAH -> lukisPanahBawah(g);
+            case KALENDER -> lukisKalender(g);
+            case PERINGATAN -> lukisPeringatan(g);
+            case INFO -> lukisInfo(g);
+            case CENTANG -> lukisCentang(g);
+            case SILANG -> lukisSilang(g);
+            case STRUK -> lukisStruk(g);
+            case HAPUS -> lukisHapus(g);
+            case SERU -> lukisSeru(g);
             default -> throw new IllegalStateException("Ikon tidak dikenal: " + jenis);
         }
     }
@@ -348,5 +364,161 @@ public enum Ikon {
         }
         g.fill(new Ellipse2D.Double(9.6, 9.6, 4.8, 4.8));
         g.setStroke(asli);
+    }
+
+    private static void lukisCari(Graphics2D g) {
+        g.draw(new Ellipse2D.Double(4.2, 4.2, 10.2, 10.2));
+        Path2D gagang = new Path2D.Double();
+        gagang.moveTo(13.1, 13.1);
+        gagang.lineTo(20.2, 20.2);
+        g.draw(gagang);
+    }
+
+    private static void lukisTambah(Graphics2D g) {
+        Path2D plus = new Path2D.Double();
+        plus.moveTo(12, 4.6);
+        plus.lineTo(12, 19.4);
+        plus.moveTo(4.6, 12);
+        plus.lineTo(19.4, 12);
+        g.draw(plus);
+    }
+
+    private static void lukisPensil(Graphics2D g) {
+        Path2D badan = new Path2D.Double();
+        badan.moveTo(15.6, 4.6);
+        badan.lineTo(19.4, 8.4);
+        badan.lineTo(8.4, 19.4);
+        badan.lineTo(3.8, 20.2);
+        badan.lineTo(4.6, 15.6);
+        badan.closePath();
+        g.draw(badan);
+        Path2D garis = new Path2D.Double();
+        garis.moveTo(13.4, 6.8);
+        garis.lineTo(17.2, 10.6);
+        g.draw(garis);
+    }
+
+    private static void lukisPanah(Graphics2D g, boolean kiri) {
+        Path2D panah = new Path2D.Double();
+        if (kiri) {
+            panah.moveTo(19, 12);
+            panah.lineTo(5, 12);
+            panah.moveTo(11, 6);
+            panah.lineTo(5, 12);
+            panah.lineTo(11, 18);
+        } else {
+            panah.moveTo(5, 12);
+            panah.lineTo(19, 12);
+            panah.moveTo(13, 6);
+            panah.lineTo(19, 12);
+            panah.lineTo(13, 18);
+        }
+        g.draw(panah);
+    }
+
+    private static void lukisPanahBawah(Graphics2D g) {
+        Path2D panah = new Path2D.Double();
+        panah.moveTo(6.5, 9.5);
+        panah.lineTo(12, 15);
+        panah.lineTo(17.5, 9.5);
+        g.draw(panah);
+    }
+
+    private static void lukisKalender(Graphics2D g) {
+        g.draw(new RoundRectangle2D.Double(4, 5.6, 16, 14.4, 2.4, 2.4));
+        Path2D garis = new Path2D.Double();
+        garis.moveTo(4, 10);
+        garis.lineTo(20, 10);
+        garis.moveTo(8.4, 3.6);
+        garis.lineTo(8.4, 7);
+        garis.moveTo(15.6, 3.6);
+        garis.lineTo(15.6, 7);
+        g.draw(garis);
+    }
+
+    private static void lukisPeringatan(Graphics2D g) {
+        Path2D segitiga = new Path2D.Double();
+        segitiga.moveTo(12, 3.8);
+        segitiga.lineTo(21, 19.4);
+        segitiga.lineTo(3, 19.4);
+        segitiga.closePath();
+        g.draw(segitiga);
+        Path2D seru = new Path2D.Double();
+        seru.moveTo(12, 9.2);
+        seru.lineTo(12, 13.8);
+        g.draw(seru);
+        g.fill(new Ellipse2D.Double(11.3, 16.1, 1.4, 1.4));
+    }
+
+    private static void lukisInfo(Graphics2D g) {
+        g.draw(new Ellipse2D.Double(3.6, 3.6, 16.8, 16.8));
+        Path2D i = new Path2D.Double();
+        i.moveTo(12, 10.6);
+        i.lineTo(12, 16.4);
+        g.draw(i);
+        g.fill(new Ellipse2D.Double(11.3, 7.2, 1.4, 1.4));
+    }
+
+    private static void lukisCentang(Graphics2D g) {
+        Path2D centang = new Path2D.Double();
+        centang.moveTo(4.8, 12.6);
+        centang.lineTo(9.8, 17.4);
+        centang.lineTo(19.2, 7.2);
+        g.draw(centang);
+    }
+
+    private static void lukisSilang(Graphics2D g) {
+        Path2D silang = new Path2D.Double();
+        silang.moveTo(6, 6);
+        silang.lineTo(18, 18);
+        silang.moveTo(18, 6);
+        silang.lineTo(6, 18);
+        g.draw(silang);
+    }
+
+    private static void lukisStruk(Graphics2D g) {
+        Path2D kertas = new Path2D.Double();
+        kertas.moveTo(5.6, 3.6);
+        kertas.lineTo(18.4, 3.6);
+        kertas.lineTo(18.4, 20.4);
+        kertas.lineTo(16, 18.8);
+        kertas.lineTo(13.6, 20.4);
+        kertas.lineTo(12, 18.8);
+        kertas.lineTo(10.4, 20.4);
+        kertas.lineTo(8, 18.8);
+        kertas.lineTo(5.6, 20.4);
+        kertas.closePath();
+        g.draw(kertas);
+        Path2D isi = new Path2D.Double();
+        isi.moveTo(8.2, 8);
+        isi.lineTo(15.8, 8);
+        isi.moveTo(8.2, 11.4);
+        isi.lineTo(15.8, 11.4);
+        isi.moveTo(8.2, 14.8);
+        isi.lineTo(13.4, 14.8);
+        g.draw(isi);
+    }
+
+    private static void lukisHapus(Graphics2D g) {
+        g.draw(new RoundRectangle2D.Double(6.4, 7.4, 11.2, 12.6, 1.8, 1.8));
+        Path2D tutup = new Path2D.Double();
+        tutup.moveTo(4.6, 6.4);
+        tutup.lineTo(19.4, 6.4);
+        tutup.moveTo(9.4, 3.8);
+        tutup.lineTo(14.6, 3.8);
+        tutup.moveTo(9.8, 10.4);
+        tutup.lineTo(9.8, 17);
+        tutup.moveTo(14.2, 10.4);
+        tutup.lineTo(14.2, 17);
+        g.draw(tutup);
+    }
+
+    private static void lukisSeru(Graphics2D g) {
+        g.draw(new Ellipse2D.Double(3.6, 3.6, 16.8, 16.8));
+        Path2D seru = new Path2D.Double();
+        seru.moveTo(12, 7);
+        seru.lineTo(12, 13.4);
+        g.draw(seru);
+        g.fill(new Ellipse2D.Double(11.3, 16.2, 1.4, 1.4));
     }
 }

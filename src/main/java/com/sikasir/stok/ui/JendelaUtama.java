@@ -107,7 +107,7 @@ public class JendelaUtama extends JFrame {
         if (shell != null) {
             shell.hentikan();
         }
-        shell = new PanelShell(pengguna, sesi, this::keluar);
+        shell = new PanelShell(konteks, pengguna, sesi, this::keluar);
         akar.removeAll();
         akar.add(shell, "shell");
         kartu.show(akar, "shell");

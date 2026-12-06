@@ -1,0 +1,94 @@
+package com.sikasir.stok.ui;
+
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Font;
+
+import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+
+/** Kartu ringkasan angka (KPI) untuk Dashboard &amp; Inventaris; label atas, nilai besar, keterangan. */
+public class KartuKPI extends PanelBulat {
+
+    private final JLabel nilai;
+    private final JLabel keterangan;
+    private final Color warnaNilai;
+
+    public KartuKPI(String judul, Ikon ikon, Color warnaIkon, Color isi, Color garis, Color warnaNilai) {
+        super(14, isi, garis);
+        this.warnaNilai = warnaNilai;
+        setLayout(new BorderLayout());
+        setBorder(BorderFactory.createEmptyBorder(Tema.skala(14), Tema.skala(16), Tema.skala(13), Tema.skala(15)));
+
+        JPanel atas = Ui.transparan(null);
+        atas.setLayout(new BoxLayout(atas, BoxLayout.X_AXIS));
+        JLabel label = Ui.label(judul, false, 10.25f, Tema.TEKS_LEMBUT);
+        atas.add(label);
+        atas.add(Box.createHorizontalGlue());
+        if (ikon != null) {
+            JLabel lambang = new JLabel(ikon.ikon(16, warnaIkon));
+            atas.add(lambang);
+        }
+
+        nilai = Ui.label("—", true, 20f, warnaNilai);
+        nilai.setBorder(BorderFactory.createEmptyBorder(Tema.skala(7), 0, 0, 0));
+        keterangan = Ui.label(" ", false, 9f, Tema.TEKS_REDUP);
+        keterangan.setBorder(BorderFactory.createEmptyBorder(Tema.skala(2), 0, 0, 0));
+
+        JPanel bawah = Ui.transparan(null);
+        bawah.setLayout(new BoxLayout(bawah, BoxLayout.Y_AXIS));
+        bawah.add(nilai);
+        bawah.add(keterangan);
+
+        add(atas, BorderLayout.NORTH);
+        add(bawah, BorderLayout.CENTER);
+    }
+
+    public void setNilai(String teksNilai, String teksKeterangan) {
+        nilai.setText(teksNilai);
+        keterangan.setText(teksKeterangan == null || teksKeterangan.isBlank() ? " " : teksKeterangan);
+    }
+
+    public void setNilai(String teksNilai, String teksKeterangan, Color warna) {
+        nilai.setForeground(warna);
+        setNilai(teksNilai, teksKeterangan);
+    }
+
+    public Color getWarnaNilai() {
+        return warnaNilai;
+    }
+
+    /** Ikon titik kategori kecil (dipakai chip kategori dan tabel). */
+    public static javax.swing.Icon titik(Color warna, int px) {
+        int ukuran = Tema.skala(px);
+        return new javax.swing.Icon() {
+            @Override
+            public void paintIcon(java.awt.Component c, java.awt.Graphics g, int x, int y) {
+                java.awt.Graphics2D g2 = (java.awt.Graphics2D) g.create();
+                g2.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING,
+                        java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setColor(warna);
+                g2.fillOval(x, y, ukuran, ukuran);
+                g2.dispose();
+            }
+
+            @Override
+            public int getIconWidth() {
+                return ukuran;
+            }
+
+            @Override
+            public int getIconHeight() {
+                return ukuran;
+            }
+        };
+    }
+
+    /** Font nilai saat layar butuh ukuran berbeda (mis. KPI besar di Inventaris). */
+    public void setUkuranNilai(float ukuran) {
+        nilai.setFont(Tema.huruf(Font.BOLD, ukuran));
+    }
+}

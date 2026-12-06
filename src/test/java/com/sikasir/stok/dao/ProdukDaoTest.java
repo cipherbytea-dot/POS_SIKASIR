@@ -106,4 +106,21 @@ class ProdukDaoTest extends DukunganDaoTest {
         assertEquals(2, dao.hitung(null, minuman));
         assertEquals(2, dao.cari(null, null, 2, 0).size());
     }
+
+    @Test
+    @DisplayName("cariAktif/hitungAktif mengecualikan produk nonaktif")
+    void cariAktifHanyaProdukAktif() {
+        KategoriDao kategoriDao = new KategoriDao(conn);
+        long minuman = buatKategori(kategoriDao, "Minuman");
+        ProdukDao dao = new ProdukDao(conn);
+        long aqua = dao.insert(contohProduk(minuman, "Aqua 600 ml", 48));
+        dao.insert(contohProduk(minuman, "Teh Pucuk Harum", 26));
+        dao.setAktif(aqua, false);
+
+        assertEquals(2, dao.hitung(null, null));
+        assertEquals(1, dao.hitungAktif(null, null));
+        assertEquals(1, dao.cariAktif(null, null, 10, 0).size());
+        assertEquals("Teh Pucuk Harum", dao.cariAktif(null, null, 10, 0).get(0).getNama());
+        assertTrue(dao.cariAktif("Aqua", null, 10, 0).isEmpty());
+    }
 }

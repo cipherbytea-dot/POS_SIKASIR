@@ -42,7 +42,18 @@ public final class Tema {
     public static final Color TEKS_LEMBUT = new Color(0x5B626F);
     public static final Color TEKS_REDUP = new Color(0x6B7280);
     public static final Color SUKSES = new Color(0x006400);
+    public static final Color SUKSES_TERANG = new Color(0x15803D);
     public static final Color BAHAYA = new Color(0xDC2626);
+    public static final Color KUNING = new Color(0xB45309);
+    public static final Color KUNING_LEMBUT = new Color(0xFEF6E1);
+    public static final Color KUNING_GARIS = new Color(0xF3E1B4);
+    public static final Color HIJAU_LEMBUT = new Color(0xEAF7EE);
+    public static final Color HIJAU_GARIS = new Color(0xCCEBD5);
+    public static final Color MERAH_LEMBUT = new Color(0xFDECEC);
+    public static final Color MERAH_GARIS = new Color(0xF7D7D7);
+    public static final Color BIRU_LEMBUT = new Color(0xEAF1FD);
+    public static final Color ABU_LEMBUT = new Color(0xF1F3F6);
+    public static final Color GARIS_TABEL = new Color(0xEFF1F4);
 
     // ---------- Huruf (poin) ----------
     public static final float HURUF_MEREK = 12f;

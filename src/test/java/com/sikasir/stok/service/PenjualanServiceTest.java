@@ -180,6 +180,25 @@ class PenjualanServiceTest {
         assertEquals(1, penjualanDao.detailUntuk(hasil.penjualanId()).size());
     }
 
+    @Test
+    @DisplayName("riwayatSesi hanya memuat transaksi sesi itu; nomorBerikutnya = id terakhir + 1")
+    void riwayatSesiDanNomorBerikutnya() throws SQLException {
+        long sesiPertama = bukaSesi(100_000);
+        long p1 = buatProduk("Aqua 600 ml", 10, 400_000, 248_571);
+        service.jual(new PenjualanService.PermintaanPenjualan(2,
+                List.of(new PenjualanService.ItemKeranjang(p1, 1)), 1_000_000));
+        sesiDao.tutup(sesiPertama, 140_000, 0, null, 2, TanggalWaktu.sekarang());
+
+        long sesiKedua = bukaSesi(140_000);
+        PenjualanService.HasilPenjualan hasil = service.jual(new PenjualanService.PermintaanPenjualan(2,
+                List.of(new PenjualanService.ItemKeranjang(p1, 2)), 1_000_000));
+
+        List<Penjualan> riwayat = service.riwayatSesi(sesiKedua);
+        assertEquals(1, riwayat.size());
+        assertEquals(hasil.penjualanId(), riwayat.get(0).getId());
+        assertEquals(hasil.penjualanId() + 1, service.nomorBerikutnya());
+    }
+
     private long sesiAktifId() {
         return sesiDao.sesiAktif().orElseThrow().getId();
     }

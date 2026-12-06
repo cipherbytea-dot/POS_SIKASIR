@@ -195,6 +195,20 @@ class MasterServiceTest {
         assertEquals(1, service.cariProduk(null, null, 2, 2).size());
     }
 
+    @Test
+    @DisplayName("Pencarian aktif-saja tidak menampilkan produk yang sudah dinonaktifkan")
+    void cariProdukAktifSaja() {
+        Kategori k = buatKategori("Minuman");
+        Produk aqua = service.tambahProduk(PEMILIK, produkBaru(k.getId(), "Aqua"));
+        service.tambahProduk(PEMILIK, produkBaru(k.getId(), "Teh"));
+        service.setProdukAktif(PEMILIK, aqua.getId(), false);
+
+        assertEquals(2, service.hitungProduk(null, null));
+        assertEquals(1, service.hitungProdukAktif(null, null));
+        assertEquals(1, service.cariProdukAktif(null, null, 50, 0).size());
+        assertEquals("Teh", service.cariProdukAktif(null, null, 50, 0).get(0).getNama());
+    }
+
     // ---------- Supplier & Kategori ----------
 
     @Test

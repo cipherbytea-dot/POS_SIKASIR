@@ -133,6 +133,15 @@ public class MasterService {
         return produkDao.hitung(kata, kategoriId);
     }
 
+    /** Varian aktif-saja: POS dan layar Inventaris hanya menampilkan produk yang bisa dijual. */
+    public List<Produk> cariProdukAktif(String kata, Long kategoriId, int batas, int offset) {
+        return produkDao.cariAktif(kata, kategoriId, batas, offset);
+    }
+
+    public long hitungProdukAktif(String kata, Long kategoriId) {
+        return produkDao.hitungAktif(kata, kategoriId);
+    }
+
     // ---------- Supplier ----------
 
     public Supplier tambahSupplier(long pelakuId, Supplier masuk) {

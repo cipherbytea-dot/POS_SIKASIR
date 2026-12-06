@@ -57,6 +57,28 @@ public class PenjualanService {
     public record HasilPenjualan(long penjualanId, long sesiId, long total, long kembalian) {
     }
 
+    /**
+     * Daftar transaksi sebuah sesi (termasuk VOID) untuk Aktivitas Terbaru dan rekap Tutup Kasir.
+     * Read-only; tidak mengubah angka sesi yang sudah beku.
+     */
+    public List<Penjualan> riwayatSesi(long sesiId) {
+        try (Connection k = bukaKoneksi.get()) {
+            return new PenjualanDao(k).perSesi(sesiId);
+        } catch (SQLException e) {
+            throw new DbException("Gagal membaca riwayat penjualan sesi", e);
+        }
+    }
+
+    /** Nomor transaksi berikutnya untuk judul keranjang POS (mis. #TRX-0049). */
+    public long nomorBerikutnya() {
+        try (Connection k = bukaKoneksi.get()) {
+            List<Penjualan> terakhir = new PenjualanDao(k).terbaru(1);
+            return terakhir.isEmpty() ? 1 : terakhir.get(0).getId() + 1;
+        } catch (SQLException e) {
+            throw new DbException("Gagal menghitung nomor transaksi berikutnya", e);
+        }
+    }
+
     public HasilPenjualan jual(PermintaanPenjualan req) {
         if (req == null || req.items() == null || req.items().isEmpty()) {
             throw new ServiceException("Keranjang kosong — tambahkan barang terlebih dahulu.");

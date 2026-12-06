@@ -59,9 +59,28 @@ public class ProdukDao {
      * kata kosong = semua produk; kategoriId null = semua kategori.
      */
     public List<Produk> cari(String kata, Long kategoriId, int batas, int offset) {
+        return cari(kata, kategoriId, batas, offset, false);
+    }
+
+    /** Seperti {@link #cari}, tetapi hanya produk aktif — POS & Inventaris tidak boleh menampilkan arsip. */
+    public List<Produk> cariAktif(String kata, Long kategoriId, int batas, int offset) {
+        return cari(kata, kategoriId, batas, offset, true);
+    }
+
+    /** Jumlah baris untuk kata kunci + filter yang sama (untuk paging). */
+    public long hitung(String kata, Long kategoriId) {
+        return hitung(kata, kategoriId, false);
+    }
+
+    /** Seperti {@link #hitung}, tetapi hanya produk aktif. */
+    public long hitungAktif(String kata, Long kategoriId) {
+        return hitung(kata, kategoriId, true);
+    }
+
+    private List<Produk> cari(String kata, Long kategoriId, int batas, int offset, boolean hanyaAktif) {
         StringBuilder sql = new StringBuilder("SELECT * FROM produk WHERE 1 = 1");
         List<Object> parameter = new ArrayList<>();
-        tambahFilter(sql, parameter, kata, kategoriId);
+        tambahFilter(sql, parameter, kata, kategoriId, hanyaAktif);
         sql.append(" ORDER BY nama LIMIT ? OFFSET ?");
         parameter.add(batas);
         parameter.add(offset);
@@ -70,16 +89,19 @@ public class ProdukDao {
         }, ProdukDao::dariResultSet, "mencari produk");
     }
 
-    /** Jumlah baris untuk kata kunci + filter yang sama (untuk paging). */
-    public long hitung(String kata, Long kategoriId) {
+    private long hitung(String kata, Long kategoriId, boolean hanyaAktif) {
         StringBuilder sql = new StringBuilder("SELECT COUNT(*) FROM produk WHERE 1 = 1");
         List<Object> parameter = new ArrayList<>();
-        tambahFilter(sql, parameter, kata, kategoriId);
+        tambahFilter(sql, parameter, kata, kategoriId, hanyaAktif);
         return Sqls.queryOne(koneksi, sql.toString(), ps -> isiParameter(ps, parameter),
                 rs -> rs.getLong(1), "menghitung produk").orElse(0L);
     }
 
-    private static void tambahFilter(StringBuilder sql, List<Object> parameter, String kata, Long kategoriId) {
+    private static void tambahFilter(StringBuilder sql, List<Object> parameter, String kata,
+                                     Long kategoriId, boolean hanyaAktif) {
+        if (hanyaAktif) {
+            sql.append(" AND aktif = 1");
+        }
         if (kata != null && !kata.trim().isEmpty()) {
             sql.append(" AND (nama LIKE ? ESCAPE '\\' OR barcode = ?)");
             parameter.add(Sqls.polaCari(kata));

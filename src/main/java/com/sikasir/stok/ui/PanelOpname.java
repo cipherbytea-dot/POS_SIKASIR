@@ -1,0 +1,549 @@
+package com.sikasir.stok.ui;
+
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.ExecutionException;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.JComboBox;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.JTextField;
+import javax.swing.SwingConstants;
+import javax.swing.SwingWorker;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import javax.swing.table.AbstractTableModel;
+import javax.swing.table.DefaultTableCellRenderer;
+
+import com.sikasir.stok.KonteksAplikasi;
+import com.sikasir.stok.model.Produk;
+import com.sikasir.stok.model.User;
+import com.sikasir.stok.service.LaporanService;
+import com.sikasir.stok.service.OpnameService;
+
+/** L06 Stock Opname & Audit Log: koreksi stok fisik satu produk + riwayat audit append-only. */
+public class PanelOpname extends JPanel implements Layar {
+
+    private final KonteksAplikasi konteks;
+    private final User pengguna;
+
+    private final JComboBox<String> pilihProduk = new JComboBox<>();
+    private final JTextField stokFisik = new JTextField();
+    private final JLabel labelSelisih = Ui.label("Selisih belum dihitung", true, 10f, Tema.TEKS_REDUP);
+    private final JLabel labelKerugian = Ui.label("Isi stok fisik untuk melihat dampak", false, 8.75f,
+            Tema.TEKS_REDUP);
+    private final PanelBulat kotakSelisih = new PanelBulat(8, Tema.ABU_LEMBUT, Tema.GARIS);
+    private final JLabel pesan = Ui.label(" ", false, 8.75f, Tema.TEKS_REDUP);
+    private final TombolBulat tombolSimpan;
+    private final ModelAudit modelAudit = new ModelAudit();
+    private final JTable tabelAudit = new JTable(modelAudit);
+
+    private List<Produk> produk = List.of();
+    private boolean sedangMemuat;
+
+    public PanelOpname(KonteksAplikasi konteks, User pengguna) {
+        this.konteks = konteks;
+        this.pengguna = pengguna;
+        setOpaque(false);
+        setLayout(new BorderLayout());
+        tombolSimpan = new TombolBulat("Simpan Opname", Ikon.PAPAN_CENTANG.ikon(14, Color.WHITE),
+                Tema.AKSEN, Color.WHITE, null, 8, 32, 10f, 0f);
+        tombolSimpan.addActionListener(e -> simpan());
+        add(Ui.gulung(buatIsi()), BorderLayout.CENTER);
+    }
+
+    private JPanel buatIsi() {
+        JPanel isi = Ui.transparan(null);
+        isi.setLayout(new BoxLayout(isi, BoxLayout.Y_AXIS));
+        isi.setBorder(BorderFactory.createEmptyBorder(Tema.skala(16), Tema.skala(20),
+                Tema.skala(18), Tema.skala(20)));
+
+        JPanel kepala = Ui.judulLayar("Penyesuaian stok & jejak audit", "Stock Opname & Audit Log",
+                tombolSimpan);
+        kepala.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(62)));
+        isi.add(kepala);
+        isi.add(Ui.jarak(12));
+        isi.add(buatForm());
+        isi.add(Ui.jarak(14));
+        isi.add(buatAudit());
+        return isi;
+    }
+
+    private JPanel buatForm() {
+        PanelBulat kartu = Ui.kartu(14);
+        kartu.setLayout(new GridBagLayout());
+
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.gridy = 0;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.insets = new Insets(0, 0, Tema.skala(4), Tema.skala(14));
+
+        gbc.gridx = 0;
+        gbc.weightx = 60;
+        kartu.add(Ui.label("Pilih Produk", true, 9f, Tema.TEKS), gbc);
+        gbc.gridx = 1;
+        gbc.weightx = 28;
+        kartu.add(Ui.label("Stok Fisik (Pcs)", true, 9f, Tema.TEKS), gbc);
+        gbc.gridx = 2;
+        gbc.weightx = 12;
+        kartu.add(Ui.label("Dampak", true, 9f, Tema.TEKS), gbc);
+
+        gbc.gridy = 1;
+        gbc.gridx = 0;
+        gbc.weightx = 60;
+        pilihProduk.setFont(Tema.huruf(Font.PLAIN, 9.5f));
+        pilihProduk.setPreferredSize(new Dimension(0, Tema.skala(34)));
+        pilihProduk.addActionListener(e -> perbaruiSelisih());
+        kartu.add(pilihProduk, gbc);
+
+        gbc.gridx = 1;
+        gbc.weightx = 28;
+        stokFisik.setFont(Tema.huruf(Font.BOLD, 13f));
+        stokFisik.setForeground(Tema.TEKS);
+        stokFisik.setHorizontalAlignment(JTextField.RIGHT);
+        stokFisik.putClientProperty("JTextField.placeholderText", "0");
+        stokFisik.setPreferredSize(new Dimension(0, Tema.skala(38)));
+        stokFisik.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(Tema.AKSEN, 1, true),
+                BorderFactory.createEmptyBorder(Tema.skala(5), Tema.skala(10),
+                        Tema.skala(5), Tema.skala(10))));
+        stokFisik.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                perbaruiSelisih();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                perbaruiSelisih();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                perbaruiSelisih();
+            }
+        });
+        kartu.add(stokFisik, gbc);
+
+        gbc.gridx = 2;
+        gbc.weightx = 12;
+        kotakSelisih.setLayout(new BoxLayout(kotakSelisih, BoxLayout.Y_AXIS));
+        kotakSelisih.setBorder(BorderFactory.createEmptyBorder(Tema.skala(7), Tema.skala(10),
+                Tema.skala(7), Tema.skala(10)));
+        labelSelisih.setAlignmentX(LEFT_ALIGNMENT);
+        labelKerugian.setAlignmentX(LEFT_ALIGNMENT);
+        kotakSelisih.add(labelSelisih);
+        kotakSelisih.add(labelKerugian);
+        kotakSelisih.setPreferredSize(new Dimension(0, Tema.skala(44)));
+        kartu.add(kotakSelisih, gbc);
+
+        gbc.gridy = 2;
+        gbc.gridx = 0;
+        gbc.gridwidth = 3;
+        gbc.weightx = 1;
+        gbc.insets = new Insets(Tema.skala(8), 0, 0, 0);
+        JLabel catatan = Ui.label("Selisih negatif otomatis tercatat sebagai kerugian susut/rusak "
+                + "pada Laporan Laba/Rugi; surplus hanya dicatat di audit log.",
+                false, 8.75f, Tema.TEKS_LEMBUT);
+        kartu.add(catatan, gbc);
+
+        gbc.gridy = 3;
+        JPanel bungkusPesan = Ui.transparan(new BorderLayout());
+        bungkusPesan.add(pesan, BorderLayout.WEST);
+        kartu.add(bungkusPesan, gbc);
+
+        kartu.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(118)));
+        return kartu;
+    }
+
+    private JPanel buatAudit() {
+        PanelBulat kartu = Ui.kartu(14);
+        kartu.setLayout(new BorderLayout());
+        JPanel kepala = Ui.transparan(new BorderLayout());
+        kepala.add(Ui.label("Riwayat Audit Log (Append-Only)", true, 13f, Tema.TEKS),
+                BorderLayout.WEST);
+        kepala.add(Ui.label("Tidak dapat diubah atau dihapus", false, 8.75f, Tema.TEKS_REDUP),
+                BorderLayout.EAST);
+        kepala.setBorder(BorderFactory.createEmptyBorder(0, 0, Tema.skala(8), 0));
+
+        Ui.gayaTabel(tabelAudit, 40);
+        tabelAudit.getTableHeader().setPreferredSize(new Dimension(0, Tema.skala(34)));
+        tabelAudit.getColumnModel().getColumn(0).setPreferredWidth(Tema.skala(130));
+        tabelAudit.getColumnModel().getColumn(1).setPreferredWidth(Tema.skala(100));
+        tabelAudit.getColumnModel().getColumn(2).setPreferredWidth(Tema.skala(140));
+        tabelAudit.getColumnModel().getColumn(3).setPreferredWidth(Tema.skala(150));
+        tabelAudit.getColumnModel().getColumn(4).setPreferredWidth(Tema.skala(400));
+        tabelAudit.getColumnModel().getColumn(2).setCellRenderer(new RendererAksi());
+        JScrollPane scroll = new JScrollPane(tabelAudit);
+        scroll.setBorder(BorderFactory.createEmptyBorder());
+        scroll.getViewport().setBackground(Tema.PERMUKAAN);
+        scroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+
+        kartu.add(kepala, BorderLayout.NORTH);
+        kartu.add(scroll, BorderLayout.CENTER);
+        kartu.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(220)));
+        kartu.setPreferredSize(new Dimension(0, Tema.skala(216)));
+        return kartu;
+    }
+
+    @Override
+    public void muatUlang() {
+        if (sedangMemuat) {
+            return;
+        }
+        sedangMemuat = true;
+        new SwingWorker<Data, Void>() {
+            @Override
+            protected Data doInBackground() {
+                List<Produk> p = konteks.master().cariProdukAktif(null, null, Integer.MAX_VALUE, 0);
+                List<LaporanService.JejakAudit> audit = konteks.laporan().jejakAudit(8);
+                return new Data(p, audit);
+            }
+
+            @Override
+            protected void done() {
+                sedangMemuat = false;
+                try {
+                    Data data = get();
+                    produk = data.produk();
+                    isiProduk();
+                    modelAudit.setData(data.audit());
+                    perbaruiSelisih();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                } catch (ExecutionException e) {
+                    pesan.setForeground(Tema.BAHAYA);
+                    pesan.setText("Gagal memuat data: " + pesan(e.getCause()));
+                }
+            }
+        }.execute();
+    }
+
+    private record Data(List<Produk> produk, List<LaporanService.JejakAudit> audit) {
+    }
+
+    private void isiProduk() {
+        Object sebelumnya = pilihProduk.getSelectedItem();
+        pilihProduk.removeAllItems();
+        for (Produk p : produk) {
+            pilihProduk.addItem(p.getNama() + " (Stok Sistem: " + p.getStokPcs()
+                    + " pcs · HPP " + Ui.rupiah(p.getHppTerkini()) + ")");
+        }
+        if (sebelumnya != null) {
+            pilihProduk.setSelectedItem(sebelumnya);
+        }
+    }
+
+    private Produk produkTerpilih() {
+        int indeks = pilihProduk.getSelectedIndex();
+        return indeks < 0 || indeks >= produk.size() ? null : produk.get(indeks);
+    }
+
+    private void perbaruiSelisih() {
+        Produk p = produkTerpilih();
+        if (p == null) {
+            labelSelisih.setText("Pilih produk terlebih dahulu");
+            labelSelisih.setForeground(Tema.TEKS_REDUP);
+            labelKerugian.setText("—");
+            kotakSelisih.setIsi(Tema.ABU_LEMBUT);
+            kotakSelisih.setGaris(Tema.GARIS);
+            return;
+        }
+        Integer fisik = angka(stokFisik.getText());
+        if (fisik == null) {
+            labelSelisih.setText("Stok fisik belum diisi");
+            labelSelisih.setForeground(Tema.TEKS_REDUP);
+            labelKerugian.setText("Sistem " + p.getStokPcs() + " pcs");
+            kotakSelisih.setIsi(Tema.ABU_LEMBUT);
+            kotakSelisih.setGaris(Tema.GARIS);
+            return;
+        }
+        int selisih = fisik - p.getStokPcs();
+        if (selisih == 0) {
+            labelSelisih.setText("Cocok · tidak ada selisih");
+            labelSelisih.setForeground(Tema.SUKSES_TERANG);
+            labelKerugian.setText("Sistem " + p.getStokPcs() + " pcs · fisik " + fisik + " pcs");
+            kotakSelisih.setIsi(Tema.HIJAU_LEMBUT);
+            kotakSelisih.setGaris(Tema.HIJAU_GARIS);
+        } else if (selisih < 0) {
+            long kerugian = (long) -selisih * p.getHppTerkini();
+            labelSelisih.setText("Selisih " + selisih + " pcs · Kerugian Susut " + Ui.rupiah(kerugian));
+            labelSelisih.setForeground(Tema.BAHAYA);
+            labelKerugian.setText("Sistem " + p.getStokPcs() + " pcs ke fisik " + fisik + " pcs");
+            kotakSelisih.setIsi(Tema.MERAH_LEMBUT);
+            kotakSelisih.setGaris(Tema.MERAH_GARIS);
+        } else {
+            labelSelisih.setText("Selisih +" + selisih + " pcs · surplus");
+            labelSelisih.setForeground(Tema.KUNING);
+            labelKerugian.setText("Surplus hanya dicatat di audit log");
+            kotakSelisih.setIsi(Tema.KUNING_LEMBUT);
+            kotakSelisih.setGaris(Tema.KUNING_GARIS);
+        }
+        kotakSelisih.repaint();
+    }
+
+    private void simpan() {
+        pesan.setForeground(Tema.BAHAYA);
+        Produk p = produkTerpilih();
+        if (p == null) {
+            pesan.setText("Pilih produk yang akan diopname.");
+            return;
+        }
+        Integer fisik = angka(stokFisik.getText());
+        if (fisik == null) {
+            pesan.setText("Stok fisik wajib diisi dengan angka bulat.");
+            stokFisik.requestFocusInWindow();
+            return;
+        }
+        if (fisik == p.getStokPcs()) {
+            pesan.setText("Stok fisik sama dengan stok sistem; tidak ada yang disesuaikan.");
+            return;
+        }
+        int konfirmasi = JOptionPane.showConfirmDialog(this,
+                "Setel stok '" + p.getNama() + "' dari " + p.getStokPcs() + " pcs menjadi "
+                        + fisik + " pcs?\nTindakan ini tercatat permanen pada audit log.",
+                "Simpan Stock Opname", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+        if (konfirmasi != JOptionPane.YES_OPTION) {
+            return;
+        }
+        tombolSimpan.setEnabled(false);
+        tombolSimpan.setText("MENYIMPAN…");
+        new SwingWorker<OpnameService.RingkasanOpname, Void>() {
+            @Override
+            protected OpnameService.RingkasanOpname doInBackground() {
+                List<OpnameService.ItemOpname> item = new ArrayList<>();
+                item.add(new OpnameService.ItemOpname(p.getId(), fisik));
+                return konteks.opname().catat(pengguna.getId(), item);
+            }
+
+            @Override
+            protected void done() {
+                tombolSimpan.setText("Simpan Opname");
+                tombolSimpan.setEnabled(true);
+                try {
+                    OpnameService.RingkasanOpname hasil = get();
+                    OpnameService.HasilOpname h = hasil.baris().get(0);
+                    pesan.setForeground(Tema.SUKSES_TERANG);
+                    pesan.setText("Opname tersimpan · " + h.namaProduk() + ": sistem " + h.stokSistem()
+                            + " ke fisik " + h.stokFisik() + " (selisih " + h.selisih()
+                            + " pcs · kerugian " + Ui.rupiah(h.kerugianSen()) + ").");
+                    stokFisik.setText("");
+                    muatUlang();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                } catch (ExecutionException e) {
+                    pesan.setForeground(Tema.BAHAYA);
+                    pesan.setText(pesan(e.getCause()));
+                }
+            }
+        }.execute();
+    }
+
+    private static Integer angka(String teks) {
+        if (teks == null || teks.isBlank()) {
+            return null;
+        }
+        try {
+            int n = Integer.parseInt(teks.trim());
+            return n < 0 ? null : n;
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private static String nilaiJson(String json, String kunci) {
+        if (json == null) {
+            return null;
+        }
+        Matcher teks = Pattern.compile("\"" + Pattern.quote(kunci) + "\"\\s*:\\s*\"([^\"]*)\"")
+                .matcher(json);
+        if (teks.find()) {
+            return teks.group(1);
+        }
+        Matcher angka = Pattern.compile("\"" + Pattern.quote(kunci) + "\"\\s*:\\s*(-?\\d+)")
+                .matcher(json);
+        return angka.find() ? angka.group(1) : null;
+    }
+
+    private static String tampilEntitas(LaporanService.JejakAudit j) {
+        String entitas = j.entitas() == null ? "" : j.entitas();
+        return switch (entitas) {
+            case "produk" -> {
+                String nama = nilaiJson(j.detail(), "nama");
+                yield nama != null ? nama : "produk #" + j.entitasId();
+            }
+            case "penjualan" -> j.entitasId() == null ? "penjualan" : Ui.nomorTrx(j.entitasId());
+            case "database" -> {
+                String file = nilaiJson(j.detail(), "file");
+                yield file == null ? "database" : file.substring(file.lastIndexOf('/') + 1);
+            }
+            case "users" -> {
+                String nama = nilaiJson(j.detail(), "username");
+                yield nama != null ? nama : "pengguna";
+            }
+            default -> entitas + (j.entitasId() == null ? "" : " #" + j.entitasId());
+        };
+    }
+
+    private static String ringkasan(LaporanService.JejakAudit j) {
+        String aksi = j.aksi() == null ? "" : j.aksi();
+        switch (aksi) {
+            case "VOID_PENJUALAN" -> {
+                String alasan = nilaiJson(j.detail(), "alasan");
+                String total = nilaiJson(j.detail(), "total");
+                String nominal = total == null ? "" : " · " + Ui.rupiah(Long.parseLong(total));
+                return (alasan == null ? "Void tanpa alasan" : alasan) + nominal;
+            }
+            case "STOCK_OPNAME" -> {
+                String sistem = nilaiJson(j.detail(), "stok_sistem");
+                String fisik = nilaiJson(j.detail(), "stok_fisik");
+                String selisih = nilaiJson(j.detail(), "selisih_pcs");
+                String rugi = nilaiJson(j.detail(), "nilai_kerugian_sen");
+                StringBuilder sb = new StringBuilder();
+                sb.append("Sistem ").append(sistem).append(" ke Fisik ").append(fisik);
+                if (selisih != null) {
+                    sb.append(" (selisih ").append(selisih).append(" pcs");
+                    if (rugi != null && Long.parseLong(rugi) > 0) {
+                        sb.append(" · rugi ").append(Ui.rupiah(Long.parseLong(rugi)));
+                    }
+                    sb.append(')');
+                }
+                return sb.toString();
+            }
+            case "BACKUP" -> {
+                String file = nilaiJson(j.detail(), "file");
+                return file == null ? "Backup database" : "Disimpan ke " + file;
+            }
+            case "LOGIN_GAGAL" -> {
+                String alasan = nilaiJson(j.detail(), "alasan");
+                return "Percobaan login gagal" + (alasan == null ? "" : " · " + alasan);
+            }
+            case "EDIT_MASTER" -> {
+                String operasi = nilaiJson(j.detail(), "operasi");
+                String nama = nilaiJson(j.detail(), "nama");
+                return (nama == null ? "Master data" : nama)
+                        + (operasi == null ? "" : " · " + operasi);
+            }
+            default -> {
+                return j.detail() == null ? "—" : j.detail();
+            }
+        }
+    }
+
+    private static String pesan(Throwable t) {
+        return t == null || t.getMessage() == null ? "kesalahan tidak diketahui" : t.getMessage();
+    }
+
+    private static final class ModelAudit extends AbstractTableModel {
+        private final String[] kolom = {"Waktu", "Pengguna", "Aksi", "Entitas", "Ringkasan Detail"};
+        private List<LaporanService.JejakAudit> data = List.of();
+
+        void setData(List<LaporanService.JejakAudit> dataBaru) {
+            data = dataBaru;
+            fireTableDataChanged();
+        }
+
+        @Override
+        public int getRowCount() {
+            return data.size();
+        }
+
+        @Override
+        public int getColumnCount() {
+            return kolom.length;
+        }
+
+        @Override
+        public String getColumnName(int kolom) {
+            return this.kolom[kolom];
+        }
+
+        @Override
+        public Object getValueAt(int baris, int kolom) {
+            LaporanService.JejakAudit j = data.get(baris);
+            return switch (kolom) {
+                case 0 -> j.waktu() != null && j.waktu().length() >= 16
+                        ? j.waktu().substring(0, 16) : j.waktu();
+                case 1 -> j.pengguna() == null ? "sistem" : j.pengguna();
+                case 2 -> j.aksi();
+                case 3 -> tampilEntitas(j);
+                case 4 -> ringkasan(j);
+                default -> "";
+            };
+        }
+
+        @Override
+        public boolean isCellEditable(int baris, int kolom) {
+            return false;
+        }
+    }
+
+    private static final class RendererAksi extends DefaultTableCellRenderer {
+        @Override
+        public Component getTableCellRendererComponent(JTable tabel, Object nilai, boolean dipilih,
+                                                       boolean fokus, int baris, int kolom) {
+            String aksi = String.valueOf(nilai);
+            Color isi;
+            Color warna;
+            Color garis;
+            switch (aksi) {
+                case "VOID_PENJUALAN" -> {
+                    isi = Tema.MERAH_LEMBUT;
+                    warna = Tema.BAHAYA;
+                    garis = Tema.MERAH_GARIS;
+                }
+                case "STOCK_OPNAME" -> {
+                    isi = Tema.KUNING_LEMBUT;
+                    warna = Tema.KUNING;
+                    garis = Tema.KUNING_GARIS;
+                }
+                case "BACKUP" -> {
+                    isi = Tema.BIRU_LEMBUT;
+                    warna = Tema.AKSEN;
+                    garis = null;
+                }
+                case "EDIT_MASTER" -> {
+                    isi = Tema.ABU_LEMBUT;
+                    warna = Tema.TEKS_LEMBUT;
+                    garis = Tema.GARIS;
+                }
+                default -> {
+                    isi = Tema.MERAH_LEMBUT;
+                    warna = Tema.BAHAYA;
+                    garis = Tema.MERAH_GARIS;
+                }
+            }
+            Chip chip = new Chip(aksi, null, isi, warna, garis, warna, 20, 7.75f, 8, 3);
+            JPanel deret = Ui.transparan(null);
+            deret.setLayout(new BoxLayout(deret, BoxLayout.X_AXIS));
+            deret.add(chip);
+            deret.add(Box.createHorizontalGlue());
+            JPanel panel = Ui.transparan(new BorderLayout());
+            panel.add(deret, BorderLayout.CENTER);
+            if (dipilih) {
+                panel.setOpaque(true);
+                panel.setBackground(Tema.BIRU_LEMBUT);
+            }
+            panel.setBorder(BorderFactory.createCompoundBorder(
+                    BorderFactory.createMatteBorder(0, 0, 1, 0, Tema.GARIS_TABEL),
+                    BorderFactory.createEmptyBorder(0, Tema.skala(14), 0, Tema.skala(8))));
+            return panel;
+        }
+    }
+}

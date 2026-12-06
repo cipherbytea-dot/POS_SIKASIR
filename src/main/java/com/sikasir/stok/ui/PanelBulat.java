@@ -17,8 +17,8 @@ import javax.swing.JPanel;
 public class PanelBulat extends JPanel {
 
     private final int radius;
-    private final Color isi;
-    private final Color garis;
+    private Color isi;
+    private Color garis;
     private boolean bayangan;
     private boolean potongIsi;
 
@@ -31,6 +31,18 @@ public class PanelBulat extends JPanel {
 
     public void setBayangan(boolean bayangan) {
         this.bayangan = bayangan;
+    }
+
+    /** Ubah warna isi (dipakai banner status yang berganti merah/kuning/hijau). */
+    public void setIsi(Color isiBaru) {
+        this.isi = isiBaru;
+        repaint();
+    }
+
+    /** Ubah warna garis tepi. */
+    public void setGaris(Color garisBaru) {
+        this.garis = garisBaru;
+        repaint();
     }
 
     /**

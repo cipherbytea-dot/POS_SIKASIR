@@ -4,7 +4,9 @@ import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 import java.io.File;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -101,7 +103,11 @@ public final class TangkapanLayar {
                 char[] pin = wajib(opsi, "pin").toCharArray();
                 UserBundle bundle = login(konteks, mode, username, opsi.get("password"), pin);
                 SesiKasir sesi = konteks.sesi().sesiAktif();
-                isi = new PanelShell(bundle.pengguna(), sesi, () -> { });
+                PanelShell shell = new PanelShell(konteks, bundle.pengguna(), sesi, () -> { });
+                if (opsi.get("layar") != null) {
+                    shell.tampilkanLayar(opsi.get("layar"));
+                }
+                isi = shell;
             }
             default -> throw new IllegalArgumentException("Mode tidak dikenal: " + mode);
         }
@@ -119,6 +125,11 @@ public final class TangkapanLayar {
 
         // Beri waktu pewarnaan, deteksi printer, dan timer jam selesai sebelum ditangkap.
         Thread.sleep(1200);
+        if (opsi.containsKey("pos-isi")) {
+            int jumlah = Integer.parseInt(opsi.getOrDefault("pos-isi", "3"));
+            SwingUtilities.invokeAndWait(() -> klikProduk(isi, jumlah));
+            Thread.sleep(400);
+        }
 
         JFrame f = jendela.get();
         Rectangle batas = f.getBounds();
@@ -139,10 +150,31 @@ public final class TangkapanLayar {
         }
         ImageIO.write(gambar, "png", berkas);
         System.out.println("Tangkapan " + mode + " " + lebar + "x" + tinggi + " → " + berkas);
-        System.exit(0);
+        // halt: exec plugin menunggu thread non-daemon EDT; harness uji tidak perlu shutdown hooks.
+        Runtime.getRuntime().halt(0);
     }
 
     private record UserBundle(com.sikasir.stok.model.User pengguna) {
+    }
+
+    /** Klik beberapa kartu produk pertama untuk memeriksa tampilan Keranjang pada tangkapan. */
+    private static void klikProduk(java.awt.Component akar, int jumlah) {
+        List<TileProdukButton> kartu = new ArrayList<>();
+        kumpulkanKartu(akar, kartu);
+        for (int i = 0; i < Math.min(jumlah, kartu.size()); i++) {
+            kartu.get(i).doClick();
+        }
+    }
+
+    private static void kumpulkanKartu(java.awt.Component komponen, List<TileProdukButton> hasil) {
+        if (komponen instanceof TileProdukButton tile) {
+            hasil.add(tile);
+        }
+        if (komponen instanceof java.awt.Container wadah) {
+            for (java.awt.Component anak : wadah.getComponents()) {
+                kumpulkanKartu(anak, hasil);
+            }
+        }
     }
 
     private static UserBundle login(KonteksAplikasi konteks, String mode, String username,

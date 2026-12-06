@@ -266,4 +266,58 @@ class LaporanServiceTest {
         assertEquals(-1_200_000L, riwayat.get(0).selisih());
         assertEquals("kurang 12.000", riwayat.get(0).catatanSelisih());
     }
+
+    @Test
+    @DisplayName("Ringkasan inventaris: hanya aktif; hitung menipis/habis/dekat kedaluwarsa")
+    void ringkasanInventaris() throws SQLException {
+        long habis = buatProduk("Habis", 400_000, 250_000);
+        long tipis = buatProduk("Tipis", 400_000, 250_000);
+        long dekat = buatProduk("Dekat Expired", 400_000, 250_000);
+        long arsip = buatProduk("Arsip", 400_000, 250_000);
+        aturProduk(habis, 0, 10, null, true);
+        aturProduk(tipis, 5, 10, null, true);
+        aturProduk(dekat, 20, 10, LocalDate.now().plusDays(5).toString(), true);
+        aturProduk(arsip, 50, 10, null, false);
+
+        LaporanService.RingkasanInventaris r = service.ringkasanInventaris(7);
+        assertEquals(3, r.skuAktif());
+        assertEquals(25, r.totalPcs());
+        assertEquals(25 * 250_000L, r.valuasi());
+        assertEquals(1, r.menipis());
+        assertEquals(1, r.habis());
+        assertEquals(1, r.dekatKedaluwarsa());
+    }
+
+    @Test
+    @DisplayName("Jejak audit: terbaru dulu, username pelaku di-resolve, detail utuh")
+    void jejakAudit() {
+        auditOpname("2026-12-01 12:00:00", 750_000);
+        AuditLog backup = new AuditLog();
+        backup.setWaktu("2026-12-01 20:00:00");
+        backup.setUserId(2L);
+        backup.setAksi("BACKUP");
+        backup.setEntitas("database");
+        backup.setDetail("{\"file\":\"backup/sikasir-20261201.db\"}");
+        auditLogDao.insert(backup);
+
+        List<LaporanService.JejakAudit> hasil = service.jejakAudit(10);
+        assertEquals(2, hasil.size());
+        assertEquals("BACKUP", hasil.get(0).aksi());
+        assertEquals("syamsu", hasil.get(0).pengguna());
+        assertEquals("STOCK_OPNAME", hasil.get(1).aksi());
+        assertEquals("fulan", hasil.get(1).pengguna());
+        assertTrue(hasil.get(1).detail().contains("\"nilai_kerugian_sen\":750000"));
+    }
+
+    private void aturProduk(long id, int stok, int minimum, String expired, boolean aktif) throws SQLException {
+        try (var ps = conn.prepareStatement(
+                "UPDATE produk SET stok_pcs = ?, stok_minimum = ?, tanggal_expired = ?, aktif = ? WHERE id = ?")) {
+            ps.setInt(1, stok);
+            ps.setInt(2, minimum);
+            ps.setString(3, expired);
+            ps.setInt(4, aktif ? 1 : 0);
+            ps.setLong(5, id);
+            ps.executeUpdate();
+        }
+    }
 }

@@ -4,16 +4,24 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import com.sikasir.stok.dao.AuditLogDao;
 import com.sikasir.stok.dao.LaporanDao;
+import com.sikasir.stok.dao.ProdukDao;
 import com.sikasir.stok.dao.SesiKasirDao;
+import com.sikasir.stok.dao.UserDao;
 import com.sikasir.stok.db.DbException;
 import com.sikasir.stok.db.Koneksi;
+import com.sikasir.stok.model.AuditLog;
+import com.sikasir.stok.model.Produk;
 import com.sikasir.stok.model.SesiKasir;
+import com.sikasir.stok.model.User;
 
 /**
  * Laporan untuk pemilik (L08/L09). Semua nilai uang dalam sen.
@@ -137,6 +145,75 @@ public class LaporanService {
             return new LaporanDao(k).valuasiPersediaan();
         } catch (SQLException e) {
             throw new DbException("Gagal menghitung valuasi persediaan", e);
+        }
+    }
+
+    /** Ringkasan inventaris untuk KPI Dashboard kasir & layar Inventaris. */
+    public record RingkasanInventaris(int skuAktif, long totalPcs, long valuasi,
+                                      int menipis, int habis, int dekatKedaluwarsa) {
+    }
+
+    /** Satu baris jejak audit, lengkap dengan username pelaku (null bila sistem/anonymous). */
+    public record JejakAudit(long id, String waktu, Long userId, String pengguna, String aksi,
+                             String entitas, Long entitasId, String detail) {
+    }
+
+    /**
+     * Jejak audit terbaru (append-only). Username di-resolve sekali dari tabel users supaya
+     * tabel audit tidak perlu diubah dan tetap murni append-only.
+     */
+    public List<JejakAudit> jejakAudit(int batas) {
+        if (batas < 1) {
+            throw new ServiceException("Batas baris audit minimal 1.");
+        }
+        try (Connection k = bukaKoneksi.get()) {
+            Map<Long, String> namaPengguna = new HashMap<>();
+            for (User u : new UserDao(k).cari("")) {
+                namaPengguna.put(u.getId(), u.getUsername());
+            }
+            List<JejakAudit> hasil = new ArrayList<>();
+            for (AuditLog log : new AuditLogDao(k).terbaru(batas)) {
+                String pengguna = log.getUserId() == null ? null : namaPengguna.get(log.getUserId());
+                hasil.add(new JejakAudit(log.getId(), log.getWaktu(), log.getUserId(), pengguna,
+                        log.getAksi(), log.getEntitas(), log.getEntitasId(), log.getDetail()));
+            }
+            return hasil;
+        } catch (SQLException e) {
+            throw new DbException("Gagal membaca jejak audit", e);
+        }
+    }
+
+    /**
+     * Hitung ringkasan inventaris dari produk AKTIF. Stok tepat di ambang minimum dihitung
+     * menipis; stok 0 dihitung habis; kedaluwarsa mencakup yang sudah lewat maupun ≤ ambang hari.
+     */
+    public RingkasanInventaris ringkasanInventaris(int ambangKedaluwarsaHari) {
+        if (ambangKedaluwarsaHari < 0) {
+            throw new ServiceException("Ambang hari kedaluwarsa tidak boleh negatif.");
+        }
+        String batas = LocalDate.now().plusDays(ambangKedaluwarsaHari).toString();
+        try (Connection k = bukaKoneksi.get()) {
+            List<Produk> semua = new ProdukDao(k).cariAktif(null, null, Integer.MAX_VALUE, 0);
+            long totalPcs = 0;
+            long valuasi = 0;
+            int menipis = 0;
+            int habis = 0;
+            int dekat = 0;
+            for (Produk p : semua) {
+                totalPcs += p.getStokPcs();
+                valuasi += (long) p.getStokPcs() * p.getHppTerkini();
+                if (p.getStokPcs() == 0) {
+                    habis++;
+                } else if (p.getStokPcs() <= p.getStokMinimum()) {
+                    menipis++;
+                }
+                if (p.getTanggalExpired() != null && p.getTanggalExpired().compareTo(batas) <= 0) {
+                    dekat++;
+                }
+            }
+            return new RingkasanInventaris(semua.size(), totalPcs, valuasi, menipis, habis, dekat);
+        } catch (SQLException e) {
+            throw new DbException("Gagal menghitung ringkasan inventaris", e);
         }
     }
 
