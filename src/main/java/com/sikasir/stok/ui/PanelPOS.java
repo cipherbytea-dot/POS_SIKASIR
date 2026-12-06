@@ -80,7 +80,7 @@ public class PanelPOS extends JPanel implements Layar {
                 Tema.skala(12), Tema.skala(16)));
 
         tombolBayar = new TombolBulat("BAYAR / SELESAI", Ikon.KASIR.ikon(17, Color.WHITE),
-                Tema.AKSEN, Color.WHITE, null, 10, 48, 12f, 0.02f);
+                Tema.AKSEN, Color.WHITE, null, 10, 72, 12f, 0.02f);
         tombolBayar.addActionListener(e -> bayar());
         tombolCetak = new TombolBulat("Cetak Struk", Ikon.PRINTER.ikon(15, Tema.TEKS_LEMBUT),
                 Tema.PERMUKAAN, Tema.TEKS_LEMBUT, Tema.GARIS, 9, 34, 10f, 0f);
@@ -354,7 +354,7 @@ public class PanelPOS extends JPanel implements Layar {
             Color warna = k == null ? Tema.TEKS_REDUP : Ui.dariHex(k.getWarnaHex(), Tema.TEKS_REDUP);
             TileProdukButton tile = new TileProdukButton(p, warna);
             tile.setKategori(k == null ? "Tanpa kategori" : k.getNama(), warna);
-            tile.setPreferredSize(new Dimension(0, Tema.skala(130)));
+            tile.setPreferredSize(new Dimension(0, Tema.skala(176)));
             tile.addActionListener(e -> tambahKeKeranjang(p));
             panelGrid.add(tile);
         }

@@ -3,8 +3,10 @@ package com.sikasir.stok.util;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.Properties;
 import java.util.logging.Logger;
 
@@ -49,10 +51,19 @@ public final class Preferensi {
     }
 
     private void tulis() {
+        // Tulis ke berkas sementara lalu pindah atomik, agar crash di tengah tidak meninggalkan
+        // berkas properties terpotong (kalau tetap gagal, preferensi lenyap dengan aman + log).
+        Path sementara = BERKAS.resolveSibling(BERKAS.getFileName() + ".tmp");
         try {
             Files.createDirectories(BERKAS.getParent());
-            try (OutputStream keluar = Files.newOutputStream(BERKAS)) {
+            try (OutputStream keluar = Files.newOutputStream(sementara)) {
                 properti.store(keluar, "Preferensi SIKASIR-STOK (hanya username, tanpa kredensial)");
+            }
+            try {
+                Files.move(sementara, BERKAS,
+                        StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            } catch (AtomicMoveNotSupportedException e) {
+                Files.move(sementara, BERKAS, StandardCopyOption.REPLACE_EXISTING);
             }
         } catch (IOException e) {
             // Preferensi bersifat kenyamanan; kegagalan menulis tidak boleh menggagalkan login.
