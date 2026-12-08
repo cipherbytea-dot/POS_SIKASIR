@@ -13,10 +13,12 @@ import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JComponent;
+import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
+import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableCellRenderer;
@@ -82,8 +84,8 @@ public final class Ui {
         JPanel kiri = transparan(null);
         kiri.setLayout(new BoxLayout(kiri, BoxLayout.Y_AXIS));
         JLabel atas = kicker(teksKicker, Tema.TEKS_REDUP);
-        JLabel bawah = label(judul, true, 21f, Tema.TEKS);
-        bawah.setBorder(BorderFactory.createEmptyBorder(Tema.skala(3), 0, 0, 0));
+        JLabel bawah = label(judul, true, 18.75f, Tema.TEKS);
+        bawah.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 0));
         kiri.add(atas);
         kiri.add(bawah);
 
@@ -97,7 +99,7 @@ public final class Ui {
             JPanel bungkus = transparan(new BorderLayout());
             // Aksi menempel di tepi kanan namun tetap sejajar tengah terhadap blok judul.
             bungkus.add(kanan, BorderLayout.EAST);
-            bungkus.setBorder(BorderFactory.createEmptyBorder(Tema.skala(8), 0, 0, 0));
+            bungkus.setBorder(BorderFactory.createEmptyBorder(Tema.skala(5), 0, 0, 0));
             p.add(bungkus, BorderLayout.EAST);
         }
         return p;
@@ -110,8 +112,30 @@ public final class Ui {
         scroll.setOpaque(false);
         scroll.getViewport().setOpaque(false);
         scroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        // Foto acuan selalu menampilkan batang gulir tipis di tepi kanan.
+        scroll.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_ALWAYS);
         scroll.getVerticalScrollBar().setUnitIncrement(Tema.skala(26));
         return scroll;
+    }
+
+    /** Panel berlatar warna dengan sudut bawah membulat (kaki tabel di dalam kartu). */
+    public static JPanel panelBawahBulat(int radius, Color isi) {
+        JPanel panel = new JPanel() {
+            @Override
+            protected void paintComponent(java.awt.Graphics g) {
+                java.awt.Graphics2D g2 = (java.awt.Graphics2D) g.create();
+                g2.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING,
+                        java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setColor(isi);
+                int r = Math.max(1, Tema.skala(radius));
+                // Lengkungan atas berada di luar bidang lukis → hanya sudut bawah yang membulat.
+                g2.fillRoundRect(0, -r, getWidth(), getHeight() + r, r * 2, r * 2);
+                g2.dispose();
+                super.paintComponent(g);
+            }
+        };
+        panel.setOpaque(false);
+        return panel;
     }
 
     /** Bungkus konten agar tetap setinggi konten (tidak mulur mengisi viewport scroll). */
@@ -136,7 +160,7 @@ public final class Ui {
         tabel.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         tabel.setFillsViewportHeight(true);
         tabel.setAutoCreateRowSorter(false);
-        tabel.getTableHeader().setFont(Tema.huruf(Font.BOLD, 9.5f));
+        tabel.getTableHeader().setFont(Tema.huruf(Font.BOLD, 10.25f));
         tabel.getTableHeader().setForeground(Tema.TEKS_REDUP);
         tabel.getTableHeader().setBackground(Tema.PERMUKAAN);
         tabel.getTableHeader().setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Tema.GARIS));
@@ -151,17 +175,36 @@ public final class Ui {
     public static class RendererHeader extends DefaultTableCellRenderer {
 
         private final int perataan;
+        private final int jarakKiri;
+        private final int jarakKanan;
+        private final float ukuran;
+        private final Color latar;
 
         public RendererHeader() {
             this(SwingConstants.LEFT);
         }
 
         public RendererHeader(int perataan) {
+            this(perataan, 14, 8);
+        }
+
+        /** Padding kiri/kanan khusus tabel yang memakai jarak foto (mis. Inventaris 6 px). */
+        public RendererHeader(int perataan, int jarakKiri, int jarakKanan) {
+            this(perataan, jarakKiri, jarakKanan, 9.5f, Tema.PERMUKAAN);
+        }
+
+        /** Varian lengkap: ukuran huruf & warna latar kepala tabel. */
+        public RendererHeader(int perataan, int jarakKiri, int jarakKanan, float ukuran,
+                              Color latar) {
             this.perataan = perataan;
+            this.jarakKiri = jarakKiri;
+            this.jarakKanan = jarakKanan;
+            this.ukuran = ukuran;
+            this.latar = latar;
             setOpaque(true);
-            setBackground(Tema.PERMUKAAN);
+            setBackground(latar);
             setForeground(Tema.TEKS_REDUP);
-            setFont(Tema.huruf(Font.BOLD, 9.5f));
+            setFont(Tema.huruf(Font.BOLD, ukuran));
             setHorizontalAlignment(perataan);
         }
 
@@ -169,13 +212,14 @@ public final class Ui {
         public Component getTableCellRendererComponent(JTable tabel, Object nilai, boolean dipilih,
                                                        boolean fokus, int baris, int kolom) {
             super.getTableCellRendererComponent(tabel, nilai, dipilih, fokus, baris, kolom);
-            setBackground(Tema.PERMUKAAN);
+            setBackground(latar);
             setForeground(Tema.TEKS_REDUP);
-            setFont(Tema.huruf(Font.BOLD, 9.5f));
+            setFont(Tema.huruf(Font.BOLD, ukuran));
             setHorizontalAlignment(perataan);
             setBorder(BorderFactory.createCompoundBorder(
                     BorderFactory.createMatteBorder(0, 0, 1, 0, Tema.GARIS),
-                    BorderFactory.createEmptyBorder(0, Tema.skala(14), 0, Tema.skala(8))));
+                    BorderFactory.createEmptyBorder(0, Tema.skala(jarakKiri), 0,
+                            Tema.skala(jarakKanan))));
             return this;
         }
     }
@@ -190,9 +234,21 @@ public final class Ui {
 
     /** Renderer default: padding kiri + garis pemisah baris tipis. */
     public static class RendererBaris extends DefaultTableCellRenderer {
+
+        private final int jarakKiri;
+        private final int jarakKanan;
+
         public RendererBaris() {
+            this(14, 10);
+        }
+
+        /** Padding sel khusus tabel yang memakai jarak foto (mis. Inventaris 6 px). */
+        public RendererBaris(int jarakKiri, int jarakKanan) {
+            this.jarakKiri = jarakKiri;
+            this.jarakKanan = jarakKanan;
             setOpaque(true);
-            setBorder(BorderFactory.createEmptyBorder(0, Tema.skala(14), 0, Tema.skala(10)));
+            setBorder(BorderFactory.createEmptyBorder(0, Tema.skala(jarakKiri), 0,
+                    Tema.skala(jarakKanan)));
         }
 
         @Override
@@ -204,19 +260,36 @@ public final class Ui {
             }
             setBorder(BorderFactory.createCompoundBorder(
                     BorderFactory.createMatteBorder(0, 0, 1, 0, Tema.GARIS_TABEL),
-                    BorderFactory.createEmptyBorder(0, Tema.skala(14), 0, Tema.skala(10))));
+                    BorderFactory.createEmptyBorder(0, Tema.skala(jarakKiri), 0,
+                            Tema.skala(jarakKanan))));
             return c;
         }
     }
 
     /** Renderer angka rata kanan. */
     public static class RendererAngka extends RendererBaris {
+
+        private final float ukuran;
+
+        public RendererAngka() {
+            this(14, 10);
+        }
+
+        public RendererAngka(int jarakKiri, int jarakKanan) {
+            this(jarakKiri, jarakKanan, 10.25f);
+        }
+
+        public RendererAngka(int jarakKiri, int jarakKanan, float ukuran) {
+            super(jarakKiri, jarakKanan);
+            this.ukuran = ukuran;
+        }
+
         @Override
         public Component getTableCellRendererComponent(JTable tabel, Object nilai, boolean dipilih,
                                                        boolean fokus, int baris, int kolom) {
             Component c = super.getTableCellRendererComponent(tabel, nilai, dipilih, fokus, baris, kolom);
             setHorizontalAlignment(SwingConstants.RIGHT);
-            setFont(Tema.huruf(Font.BOLD, 10.25f));
+            setFont(Tema.huruf(Font.BOLD, ukuran));
             return c;
         }
     }
@@ -288,5 +361,54 @@ public final class Ui {
     /** Panel kecil sebagai pengisi jarak vertikal. */
     public static Component jarak(int px) {
         return Box.createVerticalStrut(Tema.skala(px));
+    }
+
+    /** Panel bulat berisi JTextField, dipakai baris isian formulir. */
+    public static JPanel bidangBulat(JTextField isian, int tinggi, int radius) {
+        PanelBulat kotak = new PanelBulat(radius, Tema.PERMUKAAN, Tema.GARIS);
+        kotak.setLayout(new BorderLayout());
+        kotak.setBorder(BorderFactory.createEmptyBorder(Tema.skala(6), Tema.skala(12),
+                Tema.skala(6), Tema.skala(10)));
+        isian.setOpaque(false);
+        isian.setBorder(BorderFactory.createEmptyBorder());
+        isian.setFont(Tema.huruf(Font.PLAIN, 9.75f));
+        isian.setForeground(Tema.TEKS);
+        kotak.add(isian, BorderLayout.CENTER);
+        kotak.setPreferredSize(new Dimension(0, Tema.skala(tinggi)));
+        return kotak;
+    }
+
+    /** Panel bulat berisi JComboBox tanpa panah (gaya formulir foto acuan). */
+    public static JPanel bidangPilihan(JComboBox<String> combo, int tinggi, int radius) {
+        PanelBulat kotak = new PanelBulat(radius, Tema.PERMUKAAN, Tema.GARIS);
+        kotak.setLayout(new BorderLayout());
+        kotak.setBorder(BorderFactory.createEmptyBorder(Tema.skala(5), Tema.skala(12),
+                Tema.skala(5), Tema.skala(8)));
+        combo.setOpaque(false);
+        combo.setBorder(BorderFactory.createEmptyBorder());
+        combo.setFont(Tema.huruf(Font.PLAIN, 9.75f));
+        combo.setForeground(Tema.TEKS);
+        sembunyikanPanahPilihan(combo);
+        kotak.add(combo, BorderLayout.CENTER);
+        kotak.setPreferredSize(new Dimension(0, Tema.skala(tinggi)));
+        return kotak;
+    }
+
+    /** Sembunyikan panah dropdown pada JComboBox tanpa mengubah gaya FlatLaf lain. */
+    private static void sembunyikanPanahPilihan(JComboBox<String> combo) {
+        if (!(combo.getUI() instanceof com.formdev.flatlaf.ui.FlatComboBoxUI)) {
+            return;
+        }
+        combo.setUI(new com.formdev.flatlaf.ui.FlatComboBoxUI() {
+            @Override
+            protected javax.swing.JButton createArrowButton() {
+                javax.swing.JButton tombol = super.createArrowButton();
+                tombol.setPreferredSize(new Dimension(0, 0));
+                tombol.setMinimumSize(new Dimension(0, 0));
+                tombol.setMaximumSize(new Dimension(0, 0));
+                tombol.setVisible(false);
+                return tombol;
+            }
+        });
     }
 }

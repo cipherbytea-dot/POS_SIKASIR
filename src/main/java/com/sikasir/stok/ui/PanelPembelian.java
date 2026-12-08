@@ -32,6 +32,9 @@ import com.sikasir.stok.model.Produk;
 import com.sikasir.stok.model.Supplier;
 import com.sikasir.stok.model.User;
 import com.sikasir.stok.service.PembelianService;
+import com.sikasir.stok.util.TanggalWaktu;
+import static com.sikasir.stok.ui.Ui.bidangBulat;
+import static com.sikasir.stok.ui.Ui.bidangPilihan;
 
 /** L05 Pembelian / Stok Masuk: nota grosir per dus, subtotal, lalu simpan dengan HPP moving average. */
 public class PanelPembelian extends JPanel implements Layar {
@@ -48,7 +51,7 @@ public class PanelPembelian extends JPanel implements Layar {
     private final JComboBox<String> pilihProduk = new JComboBox<>();
     private final JPanel panelBaris = Ui.transparan(null);
     private final JLabel infoKaki = Ui.label("0 SKU · 0 unit pcs", true, 9.5f, Tema.TEKS);
-    private final JLabel totalKaki = Ui.label("Rp 0", true, 18f, Tema.TEKS);
+    private final JLabel totalKaki = Ui.label("Rp 0", true, 17f, Tema.TEKS);
     private final JLabel pesan = Ui.label(" ", false, 8.75f, Tema.TEKS_REDUP);
     private final TombolBulat tombolSimpan;
 
@@ -72,8 +75,8 @@ public class PanelPembelian extends JPanel implements Layar {
     }
 
     private void isiTanggal() {
-        tanggal.setText(LocalDate.now().format(TANGGAL_TAMPIL));
-        String nomor = "INV-" + LocalDate.now().getYear() + "-"
+        tanggal.setText(TanggalWaktu.tanggalSekarang().format(TANGGAL_TAMPIL));
+        String nomor = "INV-" + TanggalWaktu.tanggalSekarang().getYear() + "-"
                 + String.format("%04d", (System.currentTimeMillis() / 1000) % 10000);
         nomorNota.setText(nomor);
     }
@@ -91,59 +94,62 @@ public class PanelPembelian extends JPanel implements Layar {
                 "Pembelian / Stok Masuk", aksi);
         kepala.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(64)));
         isi.add(kepala);
-        isi.add(Ui.jarak(14));
+        isi.add(Ui.jarak(16));
 
         isi.add(buatKepalaNota());
-        isi.add(Ui.jarak(12));
+        isi.add(Ui.jarak(20));
         isi.add(buatTabel());
-        isi.add(Ui.jarak(12));
+        isi.add(Ui.jarak(8));
         isi.add(buatKaki());
         return isi;
     }
 
     private JPanel buatKepalaNota() {
         PanelBulat kartu = Ui.kartu(14);
+        kartu.setBorder(BorderFactory.createEmptyBorder(Tema.skala(13), Tema.skala(18),
+                Tema.skala(16), Tema.skala(18)));
         kartu.setLayout(new GridBagLayout());
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.gridy = 0;
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.weightx = 1;
-        gbc.insets = new Insets(0, 0, Tema.skala(3), Tema.skala(14));
 
-        tambahIsian(kartu, gbc, 0, "Supplier", pilihSupplier, 34);
-        tambahIsian(kartu, gbc, 1, "Tanggal Nota", tanggal, 20);
-        tanggal.putClientProperty("JTextField.trailingComponent",
-                new JLabel(Ikon.KALENDER.ikon(14, Tema.TEKS_REDUP)));
-        tambahIsian(kartu, gbc, 2, "Nomor Nota Grosir", nomorNota, 24);
-        tambahIsian(kartu, gbc, 3, "Metode Bayar", metodeBayar, 22);
-        kartu.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(72)));
+        JPanel supplierCol = kolomIsian("Supplier", bidangPilihan(pilihSupplier, 30, 9), 1.42);
+        JPanel tanggalCol = kolomIsian("Tanggal Nota", bidangTanggal(), 1.0);
+        JPanel notaCol = kolomIsian("Nomor Nota Grosir", bidangBulat(nomorNota, 30, 9), 1.0);
+        JPanel metodeCol = kolomIsian("Metode Bayar", bidangPilihan(metodeBayar, 30, 9), 1.0);
+
+        JPanel[] kolom = {supplierCol, tanggalCol, notaCol, metodeCol};
+        for (int i = 0; i < kolom.length; i++) {
+            GridBagConstraints gbc = new GridBagConstraints();
+            gbc.gridx = i;
+            gbc.gridy = 0;
+            gbc.weightx = i == 0 ? 1.42 : 1.0;
+            gbc.fill = GridBagConstraints.HORIZONTAL;
+            gbc.anchor = GridBagConstraints.NORTHWEST;
+            gbc.insets = new Insets(0, 0, 0, i == kolom.length - 1 ? 0 : Tema.skala(16));
+            kartu.add(kolom[i], gbc);
+        }
+
+        kartu.setPreferredSize(new Dimension(0, Tema.skala(88)));
+        kartu.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(88)));
         return kartu;
     }
 
-    private void tambahIsian(JPanel kartu, GridBagConstraints gbc, int kolom, String label,
-                             Component isian, int bobot) {
-        gbc.gridx = kolom;
-        gbc.weightx = bobot;
+    /** Satu kolom formulir: label kecil di atas dan bidang isian di bawahnya. */
+    private JPanel kolomIsian(String label, JPanel isian, double bobot) {
+        JPanel kol = Ui.transparan(null);
+        kol.setLayout(new BorderLayout());
         JLabel l = Ui.label(label, true, 9f, Tema.TEKS);
-        l.setBorder(BorderFactory.createEmptyBorder(0, 0, Tema.skala(5), 0));
-        kartu.add(l, gbc);
-        gbc.gridy = 1;
-        if (isian instanceof JComboBox<?> combo) {
-            combo.setFont(Tema.huruf(Font.PLAIN, 9.75f));
-        } else if (isian instanceof JTextField teks) {
-            teks.setFont(Tema.huruf(Font.PLAIN, 9.75f));
-            teks.setForeground(Tema.TEKS);
-            teks.setPreferredSize(new Dimension(0, Tema.skala(34)));
-            teks.setBorder(BorderFactory.createCompoundBorder(
-                    BorderFactory.createLineBorder(Tema.GARIS, 1, true),
-                    BorderFactory.createEmptyBorder(Tema.skala(6), Tema.skala(10),
-                            Tema.skala(6), Tema.skala(10))));
-        }
-        if (isian instanceof JComboBox<?> || isian instanceof JTextField) {
-            isian.setPreferredSize(new Dimension(isian.getPreferredSize().width, Tema.skala(34)));
-        }
-        kartu.add(isian, gbc);
-        gbc.gridy = 0;
+        l.setBorder(BorderFactory.createEmptyBorder(0, 0, Tema.skala(7), 0));
+        kol.add(l, BorderLayout.NORTH);
+        kol.add(isian, BorderLayout.CENTER);
+        kol.putClientProperty("bobot", bobot);
+        return kol;
+    }
+
+    /** Bidang tanggal dengan ikon kalender di ujung kanan seperti foto acuan. */
+    private JPanel bidangTanggal() {
+        JPanel kotak = bidangBulat(tanggal, 30, 9);
+        JLabel ikon = new JLabel(Ikon.KALENDER.ikon(14, Tema.TEKS_REDUP));
+        kotak.add(ikon, BorderLayout.EAST);
+        return kotak;
     }
 
     private JPanel buatTabel() {
@@ -153,19 +159,21 @@ public class PanelPembelian extends JPanel implements Layar {
         JPanel kepala = Ui.transparan(new GridBagLayout());
         kepala.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(0, 0, 1, 0, Tema.GARIS),
-                BorderFactory.createEmptyBorder(Tema.skala(10), Tema.skala(14),
-                        Tema.skala(10), Tema.skala(14))));
+                BorderFactory.createEmptyBorder(Tema.skala(14), Tema.skala(14),
+                        Tema.skala(14), Tema.skala(14))));
         String[] judul = {"No", "Produk", "Satuan", "Qty", "Harga Beli", "Subtotal", "Hapus"};
-        int[] bobot = {2, 30, 9, 9, 12, 12, 4};
+        int[] bobot = {3, 32, 13, 10, 11, 12, 5};
         for (int i = 0; i < judul.length; i++) {
             GridBagConstraints gbc = new GridBagConstraints();
             gbc.gridx = i;
             gbc.weightx = bobot[i];
             gbc.fill = GridBagConstraints.HORIZONTAL;
+            gbc.insets = new Insets(0, 0, 0, Tema.skala(6));
             JLabel l = Ui.label(judul[i], true, 9f, Tema.TEKS_REDUP);
             if (i >= 3) {
                 l.setHorizontalAlignment(i == 6 ? SwingConstants.CENTER : SwingConstants.RIGHT);
             }
+            lebarkanNol(l);
             kepala.add(l, gbc);
         }
 
@@ -183,12 +191,12 @@ public class PanelPembelian extends JPanel implements Layar {
         bawah.setLayout(new BorderLayout());
         bawah.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(1, 0, 0, 0, Tema.GARIS),
-                BorderFactory.createEmptyBorder(Tema.skala(10), Tema.skala(14),
-                        Tema.skala(10), Tema.skala(14))));
+                BorderFactory.createEmptyBorder(Tema.skala(7), Tema.skala(14),
+                        Tema.skala(7), Tema.skala(14))));
         pilihProduk.setFont(Tema.huruf(Font.PLAIN, 9.5f));
-        pilihProduk.setPreferredSize(new Dimension(Tema.skala(360), Tema.skala(32)));
+        pilihProduk.setPreferredSize(new Dimension(Tema.skala(295), Tema.skala(30)));
         TombolBulat tambah = new TombolBulat("Tambah Baris", Ikon.TAMBAH.ikon(13, Tema.AKSEN),
-                Tema.PERMUKAAN, Tema.AKSEN, Tema.GARIS, 7, 32, 9.25f, 0f);
+                Tema.PERMUKAAN, Tema.AKSEN, Tema.GARIS, 7, 30, 9.25f, 0f);
         tambah.addActionListener(e -> tambahBaris());
         JPanel kiri = Ui.baris(pilihProduk, Box.createHorizontalStrut(Tema.skala(8)), tambah);
         bawah.add(kiri, BorderLayout.WEST);
@@ -197,15 +205,19 @@ public class PanelPembelian extends JPanel implements Layar {
 
         kartu.add(tengah, BorderLayout.CENTER);
         kartu.add(bawah, BorderLayout.SOUTH);
-        kartu.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(470)));
-        kartu.setPreferredSize(new Dimension(0, Tema.skala(430)));
+        // Tinggi lentur: kartu mengisi sisa ruang vertikal agar kaki tetap menempel di bawah.
+        kartu.setMaximumSize(new Dimension(Integer.MAX_VALUE, Integer.MAX_VALUE));
+        kartu.setPreferredSize(new Dimension(0, Tema.skala(461)));
         return kartu;
     }
 
     private JPanel buatKaki() {
         PanelBulat kartu = Ui.kartu(12);
         kartu.setLayout(new BorderLayout());
-        kartu.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(60)));
+        kartu.setBorder(BorderFactory.createEmptyBorder(Tema.skala(11), Tema.skala(16),
+                Tema.skala(11), Tema.skala(16)));
+        kartu.setPreferredSize(new Dimension(Tema.skala(100), Tema.skala(56)));
+        kartu.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(56)));
         JPanel kiri = Ui.transparan(null);
         kiri.setLayout(new BoxLayout(kiri, BoxLayout.Y_AXIS));
         kiri.add(infoKaki);
@@ -325,9 +337,9 @@ public class PanelPembelian extends JPanel implements Layar {
         JPanel barisPanel = Ui.transparan(new GridBagLayout());
         barisPanel.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(0, 0, 1, 0, Tema.GARIS_TABEL),
-                BorderFactory.createEmptyBorder(Tema.skala(8), Tema.skala(14),
-                        Tema.skala(8), Tema.skala(14))));
-        int[] bobot = {2, 30, 9, 9, 12, 12, 4};
+                BorderFactory.createEmptyBorder(Tema.skala(5), Tema.skala(14),
+                        Tema.skala(5), Tema.skala(14))));
+        int[] bobot = {3, 32, 13, 10, 11, 12, 5};
 
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.gridy = 0;
@@ -335,7 +347,9 @@ public class PanelPembelian extends JPanel implements Layar {
         gbc.insets = new Insets(0, 0, 0, Tema.skala(6));
 
         gbc.gridx = 0;        gbc.weightx = bobot[0];
-        barisPanel.add(Ui.label(String.valueOf(indeks + 1), false, 9f, Tema.TEKS_REDUP), gbc);
+        JLabel nomor = Ui.label(String.valueOf(indeks + 1), false, 9f, Tema.TEKS_REDUP);
+        lebarkanNol(nomor);
+        barisPanel.add(nomor, gbc);
 
         gbc.gridx = 1;
         gbc.weightx = bobot[1];
@@ -344,39 +358,42 @@ public class PanelPembelian extends JPanel implements Layar {
         teks.add(Ui.label(p.getNama(), true, 9.5f, Tema.TEKS));
         JLabel tambahan = Ui.label("+0 pcs ke stok", false, 8.25f, Tema.TEKS_REDUP);
         teks.add(tambahan);
+        lebarkanNol(teks);
         barisPanel.add(teks, gbc);
 
         gbc.gridx = 2;
         gbc.weightx = bobot[2];
-        JComboBox<String> satuan = new JComboBox<>(p.getRasioKonversi() != null && p.getRasioKonversi() > 1
-                ? new String[] {"Dus", "Pcs"} : new String[] {"Pcs"});
-        satuan.setFont(Tema.huruf(Font.PLAIN, 9f));
-        satuan.addActionListener(e -> {
-            b.satuan = "Pcs".equals(satuan.getSelectedItem()) ? "PCS" : "DUS";
-            perbaruiTambahan(b, tambahan);
-            perbaruiTotal();
-        });
-        b.satuan = "Pcs".equals(satuan.getSelectedItem()) ? "PCS" : "DUS";
+        JPanel satuan = bidangSatuan(b);
+        lebarkanNol(satuan);
         barisPanel.add(satuan, gbc);
 
         gbc.gridx = 3;
         gbc.weightx = bobot[3];
-        barisPanel.add(bidangAngka(b.qty, nilai -> {
+        JTextField qty = bidangAngka(b.qty, nilai -> {
             b.qty = nilai;
             perbaruiTambahan(b, tambahan);
             perbaruiTotal();
-        }, SwingConstants.RIGHT), gbc);
+        }, SwingConstants.CENTER);
+        qty.setPreferredSize(new Dimension(Tema.skala(78), Tema.skala(26)));
+        JPanel wadahQty = bidangTengah(qty);
+        lebarkanNol(wadahQty);
+        barisPanel.add(wadahQty, gbc);
 
         gbc.gridx = 4;
         gbc.weightx = bobot[4];
-        barisPanel.add(bidangAngka(b.harga, nilai -> {
+        JTextField harga = bidangAngka(b.harga, nilai -> {
             b.harga = nilai;
             perbaruiTotal();
-        }, SwingConstants.RIGHT), gbc);
+        }, SwingConstants.RIGHT);
+        harga.setPreferredSize(new Dimension(Tema.skala(78), Tema.skala(26)));
+        JPanel wadahHarga = bidangTengah(harga);
+        lebarkanNol(wadahHarga);
+        barisPanel.add(wadahHarga, gbc);
 
         gbc.gridx = 5;
         gbc.weightx = bobot[5];
         b.labelSubtotal.setHorizontalAlignment(SwingConstants.RIGHT);
+        lebarkanNol(b.labelSubtotal);
         barisPanel.add(b.labelSubtotal, gbc);
 
         gbc.gridx = 6;
@@ -389,12 +406,47 @@ public class PanelPembelian extends JPanel implements Layar {
             baris.remove(b);
             renderBaris();
         });
-        JPanel wadahHapus = Ui.transparan(new BorderLayout());
-        wadahHapus.add(hapus, BorderLayout.CENTER);
+        JPanel wadahHapus = Ui.transparan(new java.awt.FlowLayout(java.awt.FlowLayout.CENTER, 0, 0));
+        wadahHapus.add(hapus);
+        lebarkanNol(wadahHapus);
         barisPanel.add(wadahHapus, gbc);
 
         perbaruiTambahan(b, tambahan);
         return barisPanel;
+    }
+
+    /**
+     * Nol-kan lebar pilihan/minimum sel agar kolom tabel dibagi murni menurut bobot.
+     *
+     * <p>Dipakai bersama pada baris judul dan baris data sehingga posisi kolom selalu sama
+     * berapa pun panjang nama produknya (foto acuan: judul "Satuan" sejajar pil "Dus · 24").
+     */
+    private static void lebarkanNol(javax.swing.JComponent komponen) {
+        Dimension pref = komponen.getPreferredSize();
+        komponen.setPreferredSize(new Dimension(0, pref.height));
+        komponen.setMinimumSize(new Dimension(0, 0));
+    }
+
+    /** Wadah transparan yang memusatkan satu komponen (kotak qty/harga yang tidak melebar). */
+    private static JPanel bidangTengah(javax.swing.JComponent isi) {
+        JPanel wadah = Ui.transparan(new java.awt.FlowLayout(java.awt.FlowLayout.CENTER, 0, 0));
+        wadah.add(isi);
+        return wadah;
+    }
+
+    /** Pil satuan seperti "Dus · 24" pada kolom Satuan foto acuan. */
+    private JPanel bidangSatuan(Baris b) {
+        int rasio = b.produk.getRasioKonversi() == null ? 1 : b.produk.getRasioKonversi();
+        String teks = "DUS".equals(b.satuan) && rasio > 1 ? "Dus · " + rasio : "Pcs";
+        PanelBulat pil = new PanelBulat(8, Tema.PERMUKAAN, Tema.GARIS);
+        pil.setLayout(new BorderLayout());
+        pil.setBorder(BorderFactory.createEmptyBorder(Tema.skala(3), Tema.skala(10),
+                Tema.skala(3), Tema.skala(10)));
+        pil.add(Ui.label(teks, true, 8.75f, Tema.TEKS), BorderLayout.CENTER);
+        pil.setPreferredSize(new Dimension(Tema.skala(72), Tema.skala(26)));
+        JPanel wadah = Ui.transparan(new BorderLayout());
+        wadah.add(pil, BorderLayout.WEST);
+        return wadah;
     }
 
     private JTextField bidangAngka(String awal, java.util.function.Consumer<String> saatUbah,
@@ -403,11 +455,11 @@ public class PanelPembelian extends JPanel implements Layar {
         bidang.setFont(Tema.huruf(Font.BOLD, 9.5f));
         bidang.setForeground(Tema.TEKS);
         bidang.setHorizontalAlignment(perataan);
-        bidang.setPreferredSize(new Dimension(0, Tema.skala(30)));
+        bidang.setPreferredSize(new Dimension(0, Tema.skala(26)));
         bidang.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(Tema.GARIS, 1, true),
-                BorderFactory.createEmptyBorder(Tema.skala(4), Tema.skala(7),
-                        Tema.skala(4), Tema.skala(7))));
+                BorderFactory.createEmptyBorder(Tema.skala(3), Tema.skala(7),
+                        Tema.skala(3), Tema.skala(7))));
         bidang.getDocument().addDocumentListener(new DocumentListener() {
             @Override
             public void insertUpdate(DocumentEvent e) {

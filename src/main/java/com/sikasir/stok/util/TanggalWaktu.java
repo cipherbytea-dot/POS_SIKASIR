@@ -2,6 +2,7 @@ package com.sikasir.stok.util;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.Locale;
@@ -26,14 +27,35 @@ public final class TanggalWaktu {
         // kelas utilitas — tidak diinstansiasi
     }
 
+    /**
+     * Sumber tanggal tunggal aplikasi. Properti sistem {@code sikasir.tanggal} hanya dipakai
+     * harness tangkapan layar/test agar pratinjau memakai tanggal foto acuan; produksi tidak
+     * pernah menyetelnya sehingga selalu memakai tanggal sistem.
+     */
+    public static LocalDate tanggalSekarang() {
+        String uji = System.getProperty("sikasir.tanggal");
+        return uji == null || uji.isBlank() ? LocalDate.now() : LocalDate.parse(uji);
+    }
+
+    /** Sumber jam tunggal aplikasi; override {@code sikasir.jam} hanya untuk harness/test. */
+    public static LocalTime waktuSekarang() {
+        String uji = System.getProperty("sikasir.jam");
+        return uji == null || uji.isBlank() ? LocalTime.now() : LocalTime.parse(uji);
+    }
+
+    /** Tanggal + jam saat ini (mengikuti override harness bila ada). */
+    public static LocalDateTime sekarangLengkap() {
+        return LocalDateTime.of(tanggalSekarang(), waktuSekarang());
+    }
+
     /** Tanggal hari ini, format {@code YYYY-MM-DD}. */
     public static String hariIni() {
-        return LocalDate.now().format(FORMAT_TANGGAL_DB);
+        return tanggalSekarang().format(FORMAT_TANGGAL_DB);
     }
 
     /** Timestamp saat ini, format {@code YYYY-MM-DD HH:MM:SS}. */
     public static String sekarang() {
-        return LocalDateTime.now().format(FORMAT_WAKTU_DB);
+        return sekarangLengkap().format(FORMAT_WAKTU_DB);
     }
 
     /** "2026-11-10" -> "10 Nov 2026"; input tidak valid dikembalikan apa adanya. */

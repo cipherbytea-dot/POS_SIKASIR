@@ -22,6 +22,7 @@ import com.sikasir.stok.model.AuditLog;
 import com.sikasir.stok.model.Produk;
 import com.sikasir.stok.model.SesiKasir;
 import com.sikasir.stok.model.User;
+import com.sikasir.stok.util.TanggalWaktu;
 
 /**
  * Laporan untuk pemilik (L08/L09). Semua nilai uang dalam sen.
@@ -129,7 +130,7 @@ public class LaporanService {
         if (dalamHari < 0) {
             throw new ServiceException("Ambang hari kedaluwarsa tidak boleh negatif.");
         }
-        String batas = LocalDate.now().plusDays(dalamHari).toString();
+        String batas = TanggalWaktu.tanggalSekarang().plusDays(dalamHari).toString();
         try (Connection k = bukaKoneksi.get()) {
             return new LaporanDao(k).stokKedaluwarsa(batas).stream()
                     .map(r -> new StokKedaluwarsa(r.produkId(), r.nama(), r.tanggalExpired(),
@@ -191,7 +192,7 @@ public class LaporanService {
         if (ambangKedaluwarsaHari < 0) {
             throw new ServiceException("Ambang hari kedaluwarsa tidak boleh negatif.");
         }
-        String batas = LocalDate.now().plusDays(ambangKedaluwarsaHari).toString();
+        String batas = TanggalWaktu.tanggalSekarang().plusDays(ambangKedaluwarsaHari).toString();
         try (Connection k = bukaKoneksi.get()) {
             List<Produk> semua = new ProdukDao(k).cariAktif(null, null, Integer.MAX_VALUE, 0);
             long totalPcs = 0;

@@ -69,6 +69,15 @@ public class PenjualanService {
         }
     }
 
+    /** Baris item satu transaksi (snapshot nama/harga/HPP saat transaksi). Read-only. */
+    public List<PenjualanDetail> detail(long penjualanId) {
+        try (Connection k = bukaKoneksi.get()) {
+            return new PenjualanDao(k).detailUntuk(penjualanId);
+        } catch (SQLException e) {
+            throw new DbException("Gagal membaca detail penjualan", e);
+        }
+    }
+
     /** Nomor transaksi berikutnya untuk judul keranjang POS (mis. #TRX-0049). */
     public long nomorBerikutnya() {
         try (Connection k = bukaKoneksi.get()) {

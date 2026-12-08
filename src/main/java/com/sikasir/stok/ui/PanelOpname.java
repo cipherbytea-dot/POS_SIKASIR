@@ -45,8 +45,8 @@ public class PanelOpname extends JPanel implements Layar {
 
     private final JComboBox<String> pilihProduk = new JComboBox<>();
     private final JTextField stokFisik = new JTextField();
-    private final JLabel labelSelisih = Ui.label("Selisih belum dihitung", true, 10f, Tema.TEKS_REDUP);
-    private final JLabel labelKerugian = Ui.label("Isi stok fisik untuk melihat dampak", false, 8.75f,
+    private final JLabel labelSelisih = Ui.label("Selisih belum dihitung", true, 8.75f, Tema.TEKS_REDUP);
+    private final JLabel labelKerugian = Ui.label("Isi stok fisik untuk melihat dampak", true, 13f,
             Tema.TEKS_REDUP);
     private final PanelBulat kotakSelisih = new PanelBulat(8, Tema.ABU_LEMBUT, Tema.GARIS);
     private final JLabel pesan = Ui.label(" ", false, 8.75f, Tema.TEKS_REDUP);
@@ -78,7 +78,7 @@ public class PanelOpname extends JPanel implements Layar {
                 tombolSimpan);
         kepala.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(62)));
         isi.add(kepala);
-        isi.add(Ui.jarak(12));
+        isi.add(Ui.jarak(4));
         isi.add(buatForm());
         isi.add(Ui.jarak(14));
         isi.add(buatAudit());
@@ -95,34 +95,35 @@ public class PanelOpname extends JPanel implements Layar {
         gbc.insets = new Insets(0, 0, Tema.skala(4), Tema.skala(14));
 
         gbc.gridx = 0;
-        gbc.weightx = 60;
+        gbc.weightx = 50;
         kartu.add(Ui.label("Pilih Produk", true, 9f, Tema.TEKS), gbc);
         gbc.gridx = 1;
-        gbc.weightx = 28;
+        gbc.weightx = 25;
         kartu.add(Ui.label("Stok Fisik (Pcs)", true, 9f, Tema.TEKS), gbc);
         gbc.gridx = 2;
-        gbc.weightx = 12;
+        gbc.weightx = 25;
         kartu.add(Ui.label("Dampak", true, 9f, Tema.TEKS), gbc);
 
         gbc.gridy = 1;
         gbc.gridx = 0;
-        gbc.weightx = 60;
+        gbc.weightx = 50;
+        gbc.anchor = GridBagConstraints.NORTHWEST;
         pilihProduk.setFont(Tema.huruf(Font.PLAIN, 9.5f));
-        pilihProduk.setPreferredSize(new Dimension(0, Tema.skala(34)));
+        pilihProduk.setPreferredSize(new Dimension(0, Tema.skala(30)));
         pilihProduk.addActionListener(e -> perbaruiSelisih());
         kartu.add(pilihProduk, gbc);
 
         gbc.gridx = 1;
-        gbc.weightx = 28;
+        gbc.weightx = 25;
         stokFisik.setFont(Tema.huruf(Font.BOLD, 13f));
         stokFisik.setForeground(Tema.TEKS);
         stokFisik.setHorizontalAlignment(JTextField.RIGHT);
         stokFisik.putClientProperty("JTextField.placeholderText", "0");
-        stokFisik.setPreferredSize(new Dimension(0, Tema.skala(38)));
+        stokFisik.setPreferredSize(new Dimension(0, Tema.skala(30)));
         stokFisik.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(Tema.AKSEN, 1, true),
-                BorderFactory.createEmptyBorder(Tema.skala(5), Tema.skala(10),
-                        Tema.skala(5), Tema.skala(10))));
+                BorderFactory.createEmptyBorder(Tema.skala(4), Tema.skala(10),
+                        Tema.skala(4), Tema.skala(10))));
         stokFisik.getDocument().addDocumentListener(new DocumentListener() {
             @Override
             public void insertUpdate(DocumentEvent e) {
@@ -142,15 +143,16 @@ public class PanelOpname extends JPanel implements Layar {
         kartu.add(stokFisik, gbc);
 
         gbc.gridx = 2;
-        gbc.weightx = 12;
+        gbc.weightx = 25;
         kotakSelisih.setLayout(new BoxLayout(kotakSelisih, BoxLayout.Y_AXIS));
-        kotakSelisih.setBorder(BorderFactory.createEmptyBorder(Tema.skala(7), Tema.skala(10),
-                Tema.skala(7), Tema.skala(10)));
+        kotakSelisih.setBorder(BorderFactory.createEmptyBorder(Tema.skala(8), Tema.skala(12),
+                Tema.skala(8), Tema.skala(12)));
         labelSelisih.setAlignmentX(LEFT_ALIGNMENT);
         labelKerugian.setAlignmentX(LEFT_ALIGNMENT);
         kotakSelisih.add(labelSelisih);
+        kotakSelisih.add(Box.createVerticalStrut(Tema.skala(3)));
         kotakSelisih.add(labelKerugian);
-        kotakSelisih.setPreferredSize(new Dimension(0, Tema.skala(44)));
+        kotakSelisih.setPreferredSize(new Dimension(0, Tema.skala(58)));
         kartu.add(kotakSelisih, gbc);
 
         gbc.gridy = 2;
@@ -168,7 +170,8 @@ public class PanelOpname extends JPanel implements Layar {
         bungkusPesan.add(pesan, BorderLayout.WEST);
         kartu.add(bungkusPesan, gbc);
 
-        kartu.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(100)));
+        kartu.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(120)));
+        kartu.setPreferredSize(new Dimension(0, Tema.skala(120)));
         return kartu;
     }
 
@@ -182,8 +185,8 @@ public class PanelOpname extends JPanel implements Layar {
                 BorderLayout.EAST);
         kepala.setBorder(BorderFactory.createEmptyBorder(0, 0, Tema.skala(8), 0));
 
-        Ui.gayaTabel(tabelAudit, 40);
-        tabelAudit.getTableHeader().setPreferredSize(new Dimension(0, Tema.skala(34)));
+        Ui.gayaTabel(tabelAudit, 30);
+        tabelAudit.getTableHeader().setPreferredSize(new Dimension(0, Tema.skala(30)));
         tabelAudit.getColumnModel().getColumn(0).setPreferredWidth(Tema.skala(130));
         tabelAudit.getColumnModel().getColumn(1).setPreferredWidth(Tema.skala(100));
         tabelAudit.getColumnModel().getColumn(2).setPreferredWidth(Tema.skala(140));
@@ -197,8 +200,8 @@ public class PanelOpname extends JPanel implements Layar {
 
         kartu.add(kepala, BorderLayout.NORTH);
         kartu.add(scroll, BorderLayout.CENTER);
-        kartu.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(220)));
-        kartu.setPreferredSize(new Dimension(0, Tema.skala(216)));
+        kartu.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(200)));
+        kartu.setPreferredSize(new Dimension(0, Tema.skala(196)));
         return kartu;
     }
 
@@ -261,6 +264,7 @@ public class PanelOpname extends JPanel implements Layar {
             labelSelisih.setText("Pilih produk terlebih dahulu");
             labelSelisih.setForeground(Tema.TEKS_REDUP);
             labelKerugian.setText("—");
+            labelKerugian.setForeground(Tema.TEKS_REDUP);
             kotakSelisih.setIsi(Tema.ABU_LEMBUT);
             kotakSelisih.setGaris(Tema.GARIS);
             return;
@@ -270,6 +274,7 @@ public class PanelOpname extends JPanel implements Layar {
             labelSelisih.setText("Stok fisik belum diisi");
             labelSelisih.setForeground(Tema.TEKS_REDUP);
             labelKerugian.setText("Sistem " + p.getStokPcs() + " pcs");
+            labelKerugian.setForeground(Tema.TEKS_REDUP);
             kotakSelisih.setIsi(Tema.ABU_LEMBUT);
             kotakSelisih.setGaris(Tema.GARIS);
             return;
@@ -278,20 +283,23 @@ public class PanelOpname extends JPanel implements Layar {
         if (selisih == 0) {
             labelSelisih.setText("Cocok · tidak ada selisih");
             labelSelisih.setForeground(Tema.SUKSES_TERANG);
-            labelKerugian.setText("Sistem " + p.getStokPcs() + " pcs · fisik " + fisik + " pcs");
+            labelKerugian.setText("—");
+            labelKerugian.setForeground(Tema.SUKSES_TERANG);
             kotakSelisih.setIsi(Tema.HIJAU_LEMBUT);
             kotakSelisih.setGaris(Tema.HIJAU_GARIS);
         } else if (selisih < 0) {
             long kerugian = (long) -selisih * p.getHppTerkini();
-            labelSelisih.setText("Selisih " + selisih + " pcs · Kerugian Susut " + Ui.rupiah(kerugian));
+            labelSelisih.setText("Selisih " + selisih + " pcs · Kerugian Susut");
             labelSelisih.setForeground(Tema.BAHAYA);
-            labelKerugian.setText("Sistem " + p.getStokPcs() + " pcs ke fisik " + fisik + " pcs");
+            labelKerugian.setText(Ui.rupiah(kerugian));
+            labelKerugian.setForeground(Tema.BAHAYA);
             kotakSelisih.setIsi(Tema.MERAH_LEMBUT);
             kotakSelisih.setGaris(Tema.MERAH_GARIS);
         } else {
             labelSelisih.setText("Selisih +" + selisih + " pcs · surplus");
             labelSelisih.setForeground(Tema.KUNING);
-            labelKerugian.setText("Surplus hanya dicatat di audit log");
+            labelKerugian.setText("Hanya dicatat di audit log");
+            labelKerugian.setForeground(Tema.KUNING);
             kotakSelisih.setIsi(Tema.KUNING_LEMBUT);
             kotakSelisih.setGaris(Tema.KUNING_GARIS);
         }

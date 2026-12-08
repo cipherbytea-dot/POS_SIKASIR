@@ -19,6 +19,9 @@ public class ChipKategori extends JButton {
 
     private final Color warnaTitik;
     private boolean aktif;
+    private int tinggi = 30;
+    private int jarakKiri = 13;
+    private int jarakTitik = 13;
 
     public ChipKategori(String teks, Color warnaTitik) {
         super(teks);
@@ -32,15 +35,31 @@ public class ChipKategori extends JButton {
         setRolloverEnabled(true);
         setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 0, 0));
-        setPreferredSize(new Dimension(lebar(), Tema.skala(30)));
-        setMaximumSize(new Dimension(lebar(), Tema.skala(30)));
+        terapkanUkuran();
+    }
+
+    /**
+     * Ukuran chip per layar: foto POS memakai pil 26 px, filter Inventaris 32 px.
+     * {@code tinggi} dalam satuan kanvas foto; jarak kiri mengatur padding teks/titik.
+     */
+    public void setUkuran(int tinggiBaru, float ukuranHuruf, int paddingKiri, int lebarTitik) {
+        this.tinggi = tinggiBaru;
+        this.jarakKiri = paddingKiri;
+        this.jarakTitik = lebarTitik;
+        setFont(Tema.huruf(Font.BOLD, ukuranHuruf));
+        terapkanUkuran();
+    }
+
+    private void terapkanUkuran() {
+        setPreferredSize(new Dimension(lebar(), Tema.skala(tinggi)));
+        setMaximumSize(new Dimension(lebar(), Tema.skala(tinggi)));
     }
 
     private int lebar() {
         FontMetrics fm = getFontMetrics(getFont());
-        int isi = fm.stringWidth(getText()) + Tema.skala(26);
+        int isi = fm.stringWidth(getText()) + Tema.skala(jarakKiri * 2);
         if (warnaTitik != null) {
-            isi += Tema.skala(13);
+            isi += Tema.skala(jarakTitik);
         }
         return isi;
     }
@@ -48,8 +67,7 @@ public class ChipKategori extends JButton {
     public void setAktif(boolean aktif) {
         this.aktif = aktif;
         setForeground(aktif ? Color.WHITE : Tema.TEKS);
-        setPreferredSize(new Dimension(lebar(), Tema.skala(30)));
-        setMaximumSize(new Dimension(lebar(), Tema.skala(30)));
+        terapkanUkuran();
         repaint();
     }
 
@@ -75,12 +93,12 @@ public class ChipKategori extends JButton {
         }
 
         FontMetrics fm = g2.getFontMetrics(getFont());
-        int x = Tema.skala(13);
+        int x = Tema.skala(jarakKiri);
         if (warnaTitik != null) {
             double d = Tema.skala(7);
             g2.setColor(aktif ? Color.WHITE : warnaTitik);
             g2.fill(new Ellipse2D.Double(x, (h - d) / 2.0 + 0.5, d, d));
-            x += Tema.skala(13);
+            x += Tema.skala(jarakTitik);
         }
         g2.setFont(getFont());
         g2.setColor(getForeground());

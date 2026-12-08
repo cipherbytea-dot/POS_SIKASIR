@@ -47,7 +47,7 @@ public class BackupService {
         }
         try (Connection koneksi = bukaKoneksi.get()) {
             Files.createDirectories(direktoriBackup);
-            String nama = "sikasir-" + LocalDate.now().format(DateTimeFormatter.BASIC_ISO_DATE) + ".db";
+            String nama = "sikasir-" + TanggalWaktu.tanggalSekarang().format(DateTimeFormatter.BASIC_ISO_DATE) + ".db";
             Path tujuan = direktoriBackup.resolve(nama);
             Files.deleteIfExists(tujuan); // VACUUM INTO menolak menimpa berkas yang sudah ada
             new BackupDao(koneksi).vacuumInto(tujuan.toAbsolutePath().toString());

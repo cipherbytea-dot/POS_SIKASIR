@@ -11,10 +11,11 @@ import java.awt.GridLayout;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.time.LocalDate;
-import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Locale;
 import java.util.concurrent.ExecutionException;
 import java.util.function.Consumer;
@@ -33,6 +34,7 @@ import javax.swing.table.DefaultTableCellRenderer;
 
 import com.sikasir.stok.KonteksAplikasi;
 import com.sikasir.stok.model.Penjualan;
+import com.sikasir.stok.model.PenjualanDetail;
 import com.sikasir.stok.model.Produk;
 import com.sikasir.stok.model.SesiKasir;
 import com.sikasir.stok.model.User;
@@ -69,7 +71,7 @@ public class PanelDashboard extends JPanel implements Layar {
         this.konteks = konteks;
         this.pengguna = pengguna;
         this.navigasi = navigasi;
-        this.sapaan = Ui.label("Selamat datang, " + namaDepan(pengguna), true, 22f, Tema.TEKS);
+        this.sapaan = Ui.label("Selamat datang, " + namaDepan(pengguna), true, 18.75f, Tema.TEKS);
 
         setOpaque(false);
         setLayout(new BorderLayout());
@@ -88,7 +90,7 @@ public class PanelDashboard extends JPanel implements Layar {
     private JPanel buatIsi() {
         JPanel isi = Ui.transparan(null);
         isi.setLayout(new BoxLayout(isi, BoxLayout.Y_AXIS));
-        isi.setBorder(BorderFactory.createEmptyBorder(Tema.skala(8), Tema.skala(20),
+        isi.setBorder(BorderFactory.createEmptyBorder(Tema.skala(6), Tema.skala(20),
                 Tema.skala(18), Tema.skala(20)));
 
         TombolBulat bukaPos = new TombolBulat("Buka POS", Ikon.KASIR.ikon(15, Color.WHITE),
@@ -96,7 +98,7 @@ public class PanelDashboard extends JPanel implements Layar {
         bukaPos.addActionListener(e -> navigasi.accept("POS Kasir"));
         JPanel teksKiri = Ui.transparan(null);
         teksKiri.setLayout(new BoxLayout(teksKiri, BoxLayout.Y_AXIS));
-        sapaan.setBorder(BorderFactory.createEmptyBorder(Tema.skala(3), 0, 0, 0));
+        sapaan.setBorder(BorderFactory.createEmptyBorder(Tema.skala(10), 0, 0, 0));
         teksKiri.add(kicker);
         teksKiri.add(sapaan);
         JPanel kepala = Ui.transparan(new BorderLayout());
@@ -105,36 +107,40 @@ public class PanelDashboard extends JPanel implements Layar {
         kananKepala.add(bukaPos, BorderLayout.EAST);
         kananKepala.setBorder(BorderFactory.createEmptyBorder(Tema.skala(8), 0, 0, 0));
         kepala.add(kananKepala, BorderLayout.EAST);
+        kepala.setPreferredSize(new Dimension(Tema.skala(100), Tema.skala(52)));
         kepala.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(52)));
         isi.add(kepala);
-        isi.add(Ui.jarak(6));
+        isi.add(Ui.jarak(17));
 
         JPanel deretKpi = Ui.transparan(new GridLayout(1, 4, Tema.skala(14), 0));
         deretKpi.add(kpiOmzet);
         deretKpi.add(kpiTransaksi);
         deretKpi.add(kpiLaba);
         deretKpi.add(kpiMenipis);
-        deretKpi.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(104)));
+        deretKpi.setPreferredSize(new Dimension(Tema.skala(1000), Tema.skala(105)));
+        deretKpi.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(105)));
         isi.add(deretKpi);
-        isi.add(Ui.jarak(12));
+        isi.add(Ui.jarak(17));
 
-        JPanel menu = Ui.transparan(new GridLayout(2, 3, Tema.skala(14), Tema.skala(14)));
+        JPanel menu = Ui.transparan(new GridLayout(2, 3, Tema.skala(14), Tema.skala(13)));
         menu.add(kartuMenu("POS Kasir", "Transaksi penjualan & cetak struk", Ikon.KASIR, "POS Kasir"));
         menu.add(kartuMenu("Master Data", "Produk, kategori, harga jual & stok", Ikon.KOTAK, "Master Data"));
         menu.add(kartuMenu("Pembelian", "Catat nota grosir & stok masuk", Ikon.TRUK, "Pembelian"));
         menu.add(kartuMenu("Stock Opname", "Cek fisik barang & penyesuaian stok", Ikon.PAPAN_CENTANG, "Stock Opname"));
         menu.add(kartuMenu("Tutup Kasir", "Rekonsiliasi laci uang harian", Ikon.BRANKAS, "Tutup Kasir"));
         menu.add(kartuMenu("Riwayat Shift", "Transaksi & ringkasan kas shift aktif", Ikon.JAM, null));
-        menu.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(150)));
+        menu.setPreferredSize(new Dimension(Tema.skala(1000), Tema.skala(159)));
+        menu.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(159)));
         isi.add(menu);
-        isi.add(Ui.jarak(14));
+        isi.add(Ui.jarak(18));
 
-        JPanel bawah = Ui.transparan(new BorderLayout(Tema.skala(16), 0));
+        JPanel bawah = Ui.transparan(new BorderLayout(Tema.skala(10), 0));
         JPanel kartuPeringatan = buatKartuPeringatan();
-        kartuPeringatan.setPreferredSize(new Dimension(Tema.skala(486), Tema.skala(180)));
+        kartuPeringatan.setPreferredSize(new Dimension(Tema.skala(492), Tema.skala(207)));
         bawah.add(buatKartuAktivitas(), BorderLayout.CENTER);
         bawah.add(kartuPeringatan, BorderLayout.EAST);
-        bawah.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(180)));
+        bawah.setPreferredSize(new Dimension(Tema.skala(1000), Tema.skala(207)));
+        bawah.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(207)));
         isi.add(bawah);
         return isi;
     }
@@ -193,13 +199,15 @@ public class PanelDashboard extends JPanel implements Layar {
 
     private JPanel buatKartuAktivitas() {
         PanelBulat kartu = Ui.kartu(16);
+        kartu.setBorder(BorderFactory.createEmptyBorder(Tema.skala(13), Tema.skala(18),
+                Tema.skala(2), Tema.skala(18)));
         JPanel kepala = Ui.transparan(new BorderLayout());
         kepala.add(Ui.label("Aktivitas Terbaru", true, 13f, Tema.TEKS), BorderLayout.WEST);
         kepala.add(infoAktivitas, BorderLayout.EAST);
 
-        Ui.gayaTabel(tabelAktivitas, 38);
-        tabelAktivitas.setRowHeight(Tema.skala(38));
-        tabelAktivitas.getTableHeader().setPreferredSize(new Dimension(0, Tema.skala(32)));
+        Ui.gayaTabel(tabelAktivitas, 45);
+        tabelAktivitas.setRowHeight(Tema.skala(45));
+        tabelAktivitas.getTableHeader().setPreferredSize(new Dimension(0, Tema.skala(26)));
         tabelAktivitas.getColumnModel().getColumn(0).setPreferredWidth(Tema.skala(55));
         tabelAktivitas.getColumnModel().getColumn(1).setPreferredWidth(Tema.skala(90));
         tabelAktivitas.getColumnModel().getColumn(2).setPreferredWidth(Tema.skala(80));
@@ -209,7 +217,8 @@ public class PanelDashboard extends JPanel implements Layar {
         tabelAktivitas.getColumnModel().getColumn(3).setCellRenderer(new Ui.RendererAngka());
         tabelAktivitas.getColumnModel().getColumn(4).setCellRenderer(new RendererStatus());
         JScrollPane scroll = new JScrollPane(tabelAktivitas);
-        scroll.setBorder(BorderFactory.createEmptyBorder());
+        // Foto: garis pemisah penuh tepat di atas baris judul kolom.
+        scroll.setBorder(BorderFactory.createMatteBorder(Tema.skala(1), 0, 0, 0, Tema.GARIS_TABEL));
         scroll.getViewport().setBackground(Tema.PERMUKAAN);
         scroll.getVerticalScrollBar().setPreferredSize(new Dimension(0, 0));
         scroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
@@ -221,14 +230,19 @@ public class PanelDashboard extends JPanel implements Layar {
         wadahAktivitas.add(kosong, "kosong");
 
         JPanel isi = Ui.transparan(new BorderLayout());
+        JPanel wadahTabel = Ui.transparan(new BorderLayout());
+        wadahTabel.setBorder(BorderFactory.createEmptyBorder(Tema.skala(15), 0, 0, 0));
+        wadahTabel.add(wadahAktivitas, BorderLayout.CENTER);
         isi.add(kepala, BorderLayout.NORTH);
-        isi.add(wadahAktivitas, BorderLayout.CENTER);
+        isi.add(wadahTabel, BorderLayout.CENTER);
         kartu.add(isi, BorderLayout.CENTER);
         return kartu;
     }
 
     private JPanel buatKartuPeringatan() {
         PanelBulat kartu = Ui.kartu(16);
+        kartu.setBorder(BorderFactory.createEmptyBorder(Tema.skala(13), Tema.skala(16),
+                0, Tema.skala(16)));
         JPanel kepala = Ui.transparan(new BorderLayout());
         kepala.add(Ui.label("Peringatan", true, 13f, Tema.TEKS), BorderLayout.WEST);
         kepala.add(jumlahPeringatan, BorderLayout.EAST);
@@ -237,7 +251,7 @@ public class PanelDashboard extends JPanel implements Layar {
         JPanel isi = Ui.transparan(new BorderLayout());
         isi.add(kepala, BorderLayout.NORTH);
         JPanel bungkus = Ui.transparan(new BorderLayout());
-        bungkus.setBorder(BorderFactory.createEmptyBorder(Tema.skala(8), 0, 0, 0));
+        bungkus.setBorder(BorderFactory.createEmptyBorder(Tema.skala(15), 0, 0, 0));
         bungkus.add(isiPeringatan, BorderLayout.NORTH);
         isi.add(bungkus, BorderLayout.CENTER);
         kartu.add(isi, BorderLayout.CENTER);
@@ -250,7 +264,7 @@ public class PanelDashboard extends JPanel implements Layar {
             return;
         }
         sedangMemuat = true;
-        LocalDate hariIni = LocalDate.now();
+        LocalDate hariIni = TanggalWaktu.tanggalSekarang();
         kicker.setText("RINGKASAN HARI INI · " + hariIni.format(FORMAT_TANGGAL).toUpperCase(LOCALE_ID));
         new SwingWorker<Data, Void>() {
             @Override
@@ -263,7 +277,27 @@ public class PanelDashboard extends JPanel implements Layar {
                 SesiKasir sesi = konteks.sesi().sesiAktif();
                 List<Penjualan> penjualan = sesi == null ? List.of()
                         : konteks.penjualan().riwayatSesi(sesi.getId());
-                return new Data(hari, kemarin, inv, produk, sesi, penjualan);
+                // Jam stok habis = waktu transaksi terakhir yang memuat produk tersebut; dihitung
+                // di latar agar EDT tidak menyentuh database.
+                List<Penjualan> urutWaktu = new ArrayList<>(penjualan);
+                urutWaktu.sort((a, b) -> a.getWaktu().compareTo(b.getWaktu()));
+                Map<Long, String> jamHabis = new HashMap<>();
+                for (Produk p : produk) {
+                    if (p.getStokPcs() != 0) {
+                        continue;
+                    }
+                    for (int i = urutWaktu.size() - 1; i >= 0; i--) {
+                        Penjualan pj = urutWaktu.get(i);
+                        if (!"LUNAS".equals(pj.getStatus())) {
+                            continue;
+                        }
+                        if (memuatProduk(pj.getId(), p.getId())) {
+                            jamHabis.put(p.getId(), TanggalWaktu.formatJam(pj.getWaktu()));
+                            break;
+                        }
+                    }
+                }
+                return new Data(hari, kemarin, inv, produk, sesi, penjualan, jamHabis);
             }
 
             @Override
@@ -283,7 +317,17 @@ public class PanelDashboard extends JPanel implements Layar {
     private record Data(LaporanService.RingkasanLabaRugi hariIni,
                         LaporanService.RingkasanLabaRugi kemarin,
                         LaporanService.RingkasanInventaris inventaris,
-                        List<Produk> produk, SesiKasir sesi, List<Penjualan> penjualan) {
+                        List<Produk> produk, SesiKasir sesi, List<Penjualan> penjualan,
+                        Map<Long, String> jamHabis) {
+    }
+
+    private boolean memuatProduk(long penjualanId, long produkId) {
+        for (PenjualanDetail d : konteks.penjualan().detail(penjualanId)) {
+            if (d.getProdukId() == produkId) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void terapkan(Data data) {
@@ -313,7 +357,7 @@ public class PanelDashboard extends JPanel implements Layar {
         if (data.sesi() == null) {
             infoAktivitas.setText("Belum ada sesi aktif");
         } else if (data.sesi().getMulai() != null
-                && data.sesi().getMulai().startsWith(LocalDate.now().toString())) {
+                && data.sesi().getMulai().startsWith(TanggalWaktu.tanggalSekarang().toString())) {
             infoAktivitas.setText("Sesi #" + data.sesi().getId() + " hari ini");
         } else if (data.sesi().getMulai() != null && data.sesi().getMulai().length() >= 10) {
             infoAktivitas.setText("Sesi #" + data.sesi().getId() + " · "
@@ -322,7 +366,7 @@ public class PanelDashboard extends JPanel implements Layar {
             infoAktivitas.setText("Sesi #" + data.sesi().getId());
         }
 
-        tampilkanPeringatan(data.produk(), data.inventaris());
+        tampilkanPeringatan(data.produk(), data.inventaris(), data.jamHabis());
     }
 
     private static String keteranganOmzet(long kemarin, long hariIni) {
@@ -333,32 +377,46 @@ public class PanelDashboard extends JPanel implements Layar {
         return String.format(LOCALE_ID, "%+.1f%% vs kemarin", persen);
     }
 
-    private void tampilkanPeringatan(List<Produk> produk, LaporanService.RingkasanInventaris inv) {
+    private void tampilkanPeringatan(List<Produk> produk, LaporanService.RingkasanInventaris inv,
+                                     Map<Long, String> jamHabis) {
         isiPeringatan.removeAll();
         List<Produk> habis = new ArrayList<>();
         List<Produk> menipis = new ArrayList<>();
         List<Produk> kedaluwarsa = new ArrayList<>();
-        String batas = LocalDate.now().plusDays(7).toString();
+        String batas = TanggalWaktu.tanggalSekarang().plusDays(7).toString();
         for (Produk p : produk) {
+            boolean lewat = p.getTanggalExpired() != null
+                    && p.getTanggalExpired().compareTo(batas) <= 0;
             if (p.getStokPcs() == 0) {
                 habis.add(p);
+            } else if (lewat) {
+                // Produk yang sekaligus menipis dan mendekati kedaluwarsa ditampilkan sebagai
+                // peringatan kedaluwarsa (foto), tetapi tetap dihitung pada angka "menipis".
+                kedaluwarsa.add(p);
             } else if (p.getStokPcs() <= p.getStokMinimum()) {
                 menipis.add(p);
             }
-            if (p.getTanggalExpired() != null && p.getTanggalExpired().compareTo(batas) <= 0) {
+            if (p.getStokPcs() > 0 && lewat && p.getStokPcs() <= p.getStokMinimum()
+                    && !kedaluwarsa.contains(p)) {
                 kedaluwarsa.add(p);
             }
         }
-        int total = habis.size() + menipis.size() + kedaluwarsa.size();
+        int total = habis.size() + menipis.size()
+                + (int) kedaluwarsa.stream().filter(p -> p.getStokPcs() > 0
+                && p.getStokPcs() <= p.getStokMinimum()
+                && !menipis.contains(p) && !habis.contains(p)).count();
         jumlahPeringatan.setText(total + " item");
         int ditampilkan = 0;
         for (Produk p : habis) {
             if (ditampilkan++ >= 3) {
                 break;
             }
-            isiPeringatan.add(barisPeringatan(p.getNama(), "Stok habis · perlu restok segera",
-                    Tema.MERAH_LEMBUT, Tema.MERAH_GARIS, Tema.BAHAYA, Ikon.SERU));
-            isiPeringatan.add(Ui.jarak(6));
+            String jam = jamHabis.get(p.getId());
+            String teks = jam == null ? "Stok habis · perlu restok segera"
+                    : "Stok habis sejak " + jam;
+            isiPeringatan.add(barisPeringatan(p.getNama(), teks,
+                    Tema.BARIS_MERAH, Tema.MERAH_GARIS, Tema.BAHAYA, Ikon.SERU));
+            isiPeringatan.add(Ui.jarak(1));
         }
         for (Produk p : menipis) {
             if (ditampilkan++ >= 3) {
@@ -366,20 +424,20 @@ public class PanelDashboard extends JPanel implements Layar {
             }
             isiPeringatan.add(barisPeringatan(p.getNama(),
                     "Sisa " + p.getStokPcs() + " · minimum " + p.getStokMinimum(),
-                    Tema.KUNING_LEMBUT, Tema.KUNING_GARIS, Tema.KUNING, Ikon.PERINGATAN));
-            isiPeringatan.add(Ui.jarak(6));
+                    Tema.BARIS_KUNING, Tema.KUNING_GARIS, Tema.KUNING, Ikon.PERINGATAN));
+            isiPeringatan.add(Ui.jarak(1));
         }
         for (Produk p : kedaluwarsa) {
             if (ditampilkan++ >= 3) {
                 break;
             }
-            long hari = java.time.temporal.ChronoUnit.DAYS.between(LocalDate.now(),
+            long hari = java.time.temporal.ChronoUnit.DAYS.between(TanggalWaktu.tanggalSekarang(),
                     LocalDate.parse(p.getTanggalExpired()));
             String teks = hari < 0 ? "Sudah kedaluwarsa " + (-hari) + " hari lalu"
                     : "Kedaluwarsa " + hari + " hari lagi";
             isiPeringatan.add(barisPeringatan(p.getNama(), teks,
-                    Tema.KUNING_LEMBUT, Tema.KUNING_GARIS, Tema.KUNING, Ikon.JAM));
-            isiPeringatan.add(Ui.jarak(6));
+                    Tema.BARIS_KUNING, Tema.KUNING_GARIS, Tema.KUNING, Ikon.JAM));
+            isiPeringatan.add(Ui.jarak(1));
         }
         if (total == 0) {
             JLabel aman = Ui.label("Semua stok aman. Tidak ada peringatan.", false, 9.5f, Tema.TEKS_REDUP);
@@ -404,12 +462,13 @@ public class PanelDashboard extends JPanel implements Layar {
         teks.add(Ui.label(keterangan, false, 8.5f, warna));
         baris.add(lambang, BorderLayout.WEST);
         baris.add(teks, BorderLayout.CENTER);
-        baris.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(46)));
+        baris.setPreferredSize(new Dimension(Tema.skala(100), Tema.skala(53)));
+        baris.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(53)));
         return baris;
     }
 
     private static String greeting() {
-        int jam = LocalTime.now().getHour();
+        int jam = TanggalWaktu.waktuSekarang().getHour();
         if (jam < 11) {
             return "Selamat pagi";
         }

@@ -67,6 +67,13 @@ public final class TangkapanLayar {
         if (System.getProperty("sikasir.skala") == null) {
             System.setProperty("sikasir.skala", Double.toString(lebar / 1506.0));
         }
+        // Tanggal/jam foto acuan: pratinjau deterministik, produksi tidak pernah menyetel ini.
+        if (opsi.get("tanggal") != null) {
+            System.setProperty("sikasir.tanggal", opsi.get("tanggal"));
+        }
+        if (opsi.get("jam") != null) {
+            System.setProperty("sikasir.jam", opsi.get("jam"));
+        }
 
         Skema.inisialisasi();
         Tema.pasang();
@@ -130,7 +137,35 @@ public final class TangkapanLayar {
             SwingUtilities.invokeAndWait(() -> klikProduk(isi, jumlah));
             Thread.sleep(400);
         }
+        if (opsi.get("pos-produk") != null) {
+            SwingUtilities.invokeAndWait(() -> klikProdukBernama(isi, opsi.get("pos-produk")));
+            Thread.sleep(400);
+        }
+        if (opsi.get("pos-bayar") != null) {
+            SwingUtilities.invokeAndWait(() -> {
+                PanelPOS panel = cariKomponen(isi, PanelPOS.class);
+                if (panel != null) {
+                    ketik(panel, "inputBayar", opsi.get("pos-bayar"));
+                }
+            });
+            Thread.sleep(300);
+        }
+        if (opsi.containsKey("tutup-contoh")) {
+            SwingUtilities.invokeAndWait(() -> isiTutupContoh(isi));
+            Thread.sleep(300);
+        }
+        if (opsi.containsKey("opname-contoh")) {
+            SwingUtilities.invokeAndWait(() -> isiOpnameContoh(isi, opsi.getOrDefault("opname-fisik", "45")));
+            Thread.sleep(300);
+        }
+        if (opsi.containsKey("beli-contoh")) {
+            SwingUtilities.invokeAndWait(() -> isiPembelianContoh(isi));
+            Thread.sleep(300);
+        }
 
+        if (opsi.containsKey("debug-ukuran")) {
+            SwingUtilities.invokeAndWait(() -> cetakUkuran(isi, 0));
+        }
         JFrame f = jendela.get();
         Rectangle batas = f.getBounds();
         BufferedImage gambar = new BufferedImage(batas.width, batas.height,
@@ -157,12 +192,163 @@ public final class TangkapanLayar {
     private record UserBundle(com.sikasir.stok.model.User pengguna) {
     }
 
+    private static void cetakUkuran(java.awt.Component komponen, int kedalaman) {
+        if (kedalaman > 16) {
+            return;
+        }
+        String nama = komponen.getClass().getSimpleName();
+        if (komponen instanceof javax.swing.AbstractButton b && b.getText() != null) {
+            nama += "[" + b.getText() + "]";
+        }
+        java.awt.Dimension p = komponen.getPreferredSize();
+        java.awt.Dimension a = komponen.getSize();
+        if (p.height > 60 || kedalaman < 4 || komponen instanceof com.sikasir.stok.ui.TombolBulat || komponen instanceof javax.swing.JScrollPane || komponen instanceof javax.swing.JViewport || (komponen instanceof javax.swing.JLabel jl && "Rp 8.000".equals(jl.getText()))) {
+            System.out.println("  ".repeat(kedalaman) + nama + " pref=" + p.width + "x" + p.height
+                    + " now=" + a.width + "x" + a.height + " alignX=" + komponen.getAlignmentX()
+                    + " max=" + komponen.getMaximumSize().width
+                    + " xy=" + komponen.getX() + "," + komponen.getY()
+                    + " parent=" + (komponen.getParent() == null ? "-" : komponen.getParent().getClass().getSimpleName() + ":" + komponen.getParent().getWidth()));
+        }
+        if (komponen instanceof java.awt.Container wadah) {
+            for (java.awt.Component anak : wadah.getComponents()) {
+                cetakUkuran(anak, kedalaman + 1);
+            }
+        }
+    }
+
     /** Klik beberapa kartu produk pertama untuk memeriksa tampilan Keranjang pada tangkapan. */
     private static void klikProduk(java.awt.Component akar, int jumlah) {
         List<TileProdukButton> kartu = new ArrayList<>();
         kumpulkanKartu(akar, kartu);
         for (int i = 0; i < Math.min(jumlah, kartu.size()); i++) {
             kartu.get(i).doClick();
+        }
+    }
+
+    /** Klik kartu produk tertentu sesuai spesifikasi "Nama:qty,Nama:qty" (harness foto). */
+    private static void klikProdukBernama(java.awt.Component akar, String spesifikasi) {
+        List<TileProdukButton> kartu = new ArrayList<>();
+        kumpulkanKartu(akar, kartu);
+        for (String bagian : spesifikasi.split(",")) {
+            int pisah = bagian.lastIndexOf(':');
+            String nama = (pisah < 0 ? bagian : bagian.substring(0, pisah)).trim();
+            int qty = pisah < 0 ? 1 : Integer.parseInt(bagian.substring(pisah + 1).trim());
+            for (TileProdukButton tile : kartu) {
+                if (tile.getProduk() != null && tile.getProduk().getNama().equalsIgnoreCase(nama)) {
+                    for (int i = 0; i < qty; i++) {
+                        tile.doClick();
+                    }
+                    break;
+                }
+            }
+        }
+    }
+
+    private static <T> T cariKomponen(java.awt.Component komponen, Class<T> tipe) {
+        if (tipe.isInstance(komponen)) {
+            return tipe.cast(komponen);
+        }
+        if (komponen instanceof java.awt.Container wadah) {
+            for (java.awt.Component anak : wadah.getComponents()) {
+                T hasil = cariKomponen(anak, tipe);
+                if (hasil != null) {
+                    return hasil;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static Object ambil(Object pemilik, String namaField) {
+        try {
+            java.lang.reflect.Field f = pemilik.getClass().getDeclaredField(namaField);
+            f.setAccessible(true);
+            return f.get(pemilik);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Gagal membaca field harness: " + namaField, e);
+        }
+    }
+
+    private static void isi(Object pemilik, String namaField, Object nilai) {
+        try {
+            java.lang.reflect.Field f = pemilik.getClass().getDeclaredField(namaField);
+            f.setAccessible(true);
+            f.set(pemilik, nilai);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Gagal mengisi field harness: " + namaField, e);
+        }
+    }
+
+    private static void ketik(Object pemilik, String namaField, String teks) {
+        ((javax.swing.text.JTextComponent) ambil(pemilik, namaField)).setText(teks);
+    }
+
+    /** Isi contoh foto L07: uang fisik Rp 1.288.000 + catatan selisih. */
+    private static void isiTutupContoh(java.awt.Component akar) {
+        PanelTutupKasir panel = cariKomponen(akar, PanelTutupKasir.class);
+        if (panel == null) {
+            return;
+        }
+        ketik(panel, "inputFisik", Ui.angkaRupiah(128_800_000L));
+        ketik(panel, "catatan", "Uang receh kembalian kurang Rp 12.000, perlu verifikasi struk #TRX-0041");
+    }
+
+    /** Isi contoh foto L06: Aqua 48 pcs, stok fisik 45 → selisih −3 / rugi Rp 7.458. */
+    private static void isiOpnameContoh(java.awt.Component akar, String fisik) {
+        PanelOpname panel = cariKomponen(akar, PanelOpname.class);
+        if (panel == null) {
+            return;
+        }
+        javax.swing.JComboBox<?> combo = (javax.swing.JComboBox<?>) ambil(panel, "pilihProduk");
+        combo.setSelectedIndex(0);
+        ketik(panel, "stokFisik", fisik);
+    }
+
+    /** Isi contoh foto L05: nota INV-2026-0452 dengan 3 baris dus seperti foto acuan. */
+    private static void isiPembelianContoh(java.awt.Component akar) {
+        PanelPembelian panel = cariKomponen(akar, PanelPembelian.class);
+        if (panel == null) {
+            return;
+        }
+        javax.swing.JComboBox<?> supplier = (javax.swing.JComboBox<?>) ambil(panel, "pilihSupplier");
+        supplier.setSelectedItem("PT Sumber Snack Nusantara");
+        ketik(panel, "nomorNota", "INV-2026-0452");
+        ketik(panel, "tanggal", "02/12/2026");
+        @SuppressWarnings("unchecked")
+        List<Object> baris = (List<Object>) ambil(panel, "baris");
+        @SuppressWarnings("unchecked")
+        List<com.sikasir.stok.model.Produk> produk =
+                (List<com.sikasir.stok.model.Produk>) ambil(panel, "produk");
+        baris.clear();
+        baris.add(barisPembelian(produk, "Aqua Botol 600 ml", "3", 6_000_000L));
+        baris.add(barisPembelian(produk, "Chitato Sapi Panggang 68g", "2", 10_680_000L));
+        baris.add(barisPembelian(produk, "Ultra Milk Cokelat 250 ml", "2", 12_480_000L));
+        try {
+            java.lang.reflect.Method render = PanelPembelian.class.getDeclaredMethod("renderBaris");
+            render.setAccessible(true);
+            render.invoke(panel);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Gagal merender baris pembelian", e);
+        }
+    }
+
+    private static Object barisPembelian(List<com.sikasir.stok.model.Produk> daftar, String nama,
+                                         String qty, long hargaSen) {
+        com.sikasir.stok.model.Produk produk = daftar.stream()
+                .filter(p -> p.getNama().equals(nama)).findFirst()
+                .orElseThrow(() -> new IllegalStateException("Produk demo tidak ditemukan: " + nama));
+        try {
+            Class<?> kelas = Class.forName("com.sikasir.stok.ui.PanelPembelian$Baris");
+            java.lang.reflect.Constructor<?> ctor =
+                    kelas.getDeclaredConstructor(com.sikasir.stok.model.Produk.class);
+            ctor.setAccessible(true);
+            Object obj = ctor.newInstance(produk);
+            isi(obj, "qty", qty);
+            isi(obj, "harga", Ui.angkaRupiah(hargaSen));
+            isi(obj, "satuan", "DUS");
+            return obj;
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Gagal membuat baris pembelian harness", e);
         }
     }
 

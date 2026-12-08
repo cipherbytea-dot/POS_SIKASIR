@@ -23,7 +23,7 @@ public enum Ikon {
     LOGO, MATA, MATA_TUTUP, PENGGUNA, PERISAI_CENTANG, JAM, PRINTER, MASUK, KELUAR,
     DASBOR, KASIR, KOTAK, TRUK, PAPAN_CENTANG, BRANKAS, GRAFIK, GEAR,
     CARI, TAMBAH, PENSIL, PANAH_KIRI, PANAH_KANAN, PANAH_BAWAH, KALENDER, PERINGATAN,
-    INFO, CENTANG, SILANG, STRUK, HAPUS, SERU;
+    INFO, CENTANG, SILANG, STRUK, UANG, HAPUS, SERU;
 
     /**
      * Satu piksel pada ukuran ikon menu (17 px) expressed dalam satuan kanvas 24.
@@ -110,6 +110,7 @@ public enum Ikon {
             case CENTANG -> lukisCentang(g);
             case SILANG -> lukisSilang(g);
             case STRUK -> lukisStruk(g);
+            case UANG -> lukisUang(g);
             case HAPUS -> lukisHapus(g);
             case SERU -> lukisSeru(g);
             default -> throw new IllegalStateException("Ikon tidak dikenal: " + jenis);
@@ -497,6 +498,12 @@ public enum Ikon {
         isi.moveTo(8.2, 14.8);
         isi.lineTo(13.4, 14.8);
         g.draw(isi);
+    }
+
+    /** Uang kertas: persegi panjang dengan lingkaran nominal di tengah (foto kembalian). */
+    private static void lukisUang(Graphics2D g) {
+        g.draw(new RoundRectangle2D.Double(2.6, 6, 18.8, 12, 2, 2));
+        g.draw(new Ellipse2D.Double(9, 9.4, 6, 5.2));
     }
 
     private static void lukisHapus(Graphics2D g) {

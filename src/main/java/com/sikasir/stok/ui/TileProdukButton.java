@@ -22,11 +22,11 @@ import com.sikasir.stok.model.Produk;
 /** Kartu produk POS: kategori, stok, nama, harga per pcs; seluruh kartu dapat diklik. */
 public class TileProdukButton extends JButton {
 
-    private final JLabel labelKategori = Ui.label("", false, 9.25f, Tema.TEKS_LEMBUT);
+    private final JLabel labelKategori = Ui.label("", true, 9.75f, Tema.TEKS_LEMBUT);
     private final JPanel wadahChip = Ui.transparan(new BorderLayout());
     private final JLabel labelNama;
     private final JLabel labelHarga;
-    private final JLabel labelSatuan = Ui.label("per pcs", false, 9f, Tema.TEKS_REDUP);
+    private final JLabel labelSatuan = Ui.label("per pcs", false, 9f, Tema.TEKS_LEMBUT);
     private Produk produk;
 
     public TileProdukButton(Produk produk, Color warnaIkatan) {
@@ -35,13 +35,16 @@ public class TileProdukButton extends JButton {
         setContentAreaFilled(false);
         setBorderPainted(false);
         setFocusPainted(false);
+        // Foto acuan tidak menampilkan cincin fokus; FlatLaf tetap menggambarnya walau
+        // setFocusPainted(false), jadi lebar fokus dinolkan.
+        putClientProperty("JComponent.focusWidth", 0);
         setOpaque(false);
         setRolloverEnabled(true);
         setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        setBorder(BorderFactory.createEmptyBorder(Tema.skala(12), Tema.skala(14), Tema.skala(11), Tema.skala(14)));
+        setBorder(BorderFactory.createEmptyBorder(Tema.skala(12), Tema.skala(16), Tema.skala(11), Tema.skala(16)));
 
         labelKategori.setText("");
-        labelKategori.setIcon(KartuKPI.titik(warnaIkatan, 7));
+        labelKategori.setIcon(KartuKPI.titik(warnaIkatan, 8));
         labelKategori.setIconTextGap(Tema.skala(6));
         JPanel kiriAtas = Ui.transparan(null);
         kiriAtas.setLayout(new BoxLayout(kiriAtas, BoxLayout.X_AXIS));
@@ -50,9 +53,13 @@ public class TileProdukButton extends JButton {
         atas.add(kiriAtas, BorderLayout.WEST);
         atas.add(wadahChip, BorderLayout.EAST);
 
-        labelNama = Ui.label(produk == null ? "" : produk.getNama(), true, 11.5f, Tema.TEKS);
-        labelHarga = Ui.label(produk == null ? "" : Ui.rupiah(produk.getHargaJual()), true, 12.25f, Tema.TEKS);
+        labelNama = Ui.label(produk == null ? "" : produk.getNama(), true, 11.25f, Tema.TEKS);
+        labelHarga = Ui.label(produk == null ? "" : Ui.rupiah(produk.getHargaJual()), true, 13.5f, Tema.TEKS);
         JPanel bawah = Ui.transparan(new BorderLayout());
+        // Foto: garis pemisah tipis antara nama produk dan baris harga.
+        bawah.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(1, 0, 0, 0, Tema.GARIS_TABEL),
+                BorderFactory.createEmptyBorder(Tema.skala(8), 0, 0, 0)));
         bawah.add(labelSatuan, BorderLayout.WEST);
         bawah.add(labelHarga, BorderLayout.EAST);
 
@@ -66,7 +73,7 @@ public class TileProdukButton extends JButton {
     /** Tetapkan label kategori (nama &amp; warna sudah di-resolve layar dari MasterService). */
     public void setKategori(String nama, Color warna) {
         labelKategori.setText(nama);
-        labelKategori.setIcon(KartuKPI.titik(warna, 7));
+        labelKategori.setIcon(KartuKPI.titik(warna, 8));
         labelKategori.setIconTextGap(Tema.skala(6));
     }
 
@@ -93,13 +100,13 @@ public class TileProdukButton extends JButton {
         Chip chip;
         if (stok <= 0) {
             chip = new Chip("Habis", Ikon.SERU, Tema.MERAH_LEMBUT, Tema.BAHAYA, Tema.MERAH_GARIS,
-                    Tema.BAHAYA, 19, 8.25f, 7, 3);
+                    Tema.BAHAYA, 21, 9.25f, 8, 5);
         } else if (stok <= produk.getStokMinimum()) {
             chip = new Chip("Sisa " + stok, Ikon.PERINGATAN, Tema.KUNING_LEMBUT, Tema.KUNING,
-                    Tema.KUNING_GARIS, Tema.KUNING, 19, 8.25f, 7, 3);
+                    Tema.KUNING_GARIS, Tema.KUNING, 21, 9.25f, 8, 5);
         } else {
             chip = new Chip("Stok " + stok, Ikon.KOTAK, Tema.PERMUKAAN, Tema.TEKS_LEMBUT, Tema.GARIS,
-                    Tema.TEKS_LEMBUT, 19, 8.25f, 7, 3);
+                    Tema.TEKS_LEMBUT, 21, 9.25f, 8, 5);
         }
         wadahChip.add(chip, BorderLayout.EAST);
         wadahChip.revalidate();

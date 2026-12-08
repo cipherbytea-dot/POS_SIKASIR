@@ -126,7 +126,7 @@ public class PanelTutupKasir extends JPanel implements Layar {
         JPanel duaKolom = Ui.transparan(new GridLayout(1, 2, Tema.skala(16), 0));
         duaKolom.add(buatRingkasan());
         duaKolom.add(buatUangFisik());
-        duaKolom.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(420)));
+        duaKolom.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(430)));
         isi.add(duaKolom);
         isi.add(Ui.jarak(16));
         isi.add(buatCatatan());
@@ -168,7 +168,12 @@ public class PanelTutupKasir extends JPanel implements Layar {
         isi.add(baris("Penjualan Tunai (LUNAS sesi ini)", nilaiTunai));
         isi.add(Ui.jarak(6));
         isi.add(baris("Penjualan Non-Tunai", nilaiNonTunai));
-        isi.add(Ui.jarak(6));
+        isi.add(Ui.jarak(8));
+        JPanel garis = Ui.transparan(null);
+        garis.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, Tema.GARIS));
+        garis.setMaximumSize(new Dimension(Integer.MAX_VALUE, 1));
+        isi.add(garis);
+        isi.add(Ui.jarak(8));
         isi.add(baris("Total Penjualan Sesi Ini", nilaiTotal));
         isi.add(Ui.jarak(6));
         isi.add(baris("Pengeluaran / Petty Cash", nilaiKeluar));
@@ -178,15 +183,16 @@ public class PanelTutupKasir extends JPanel implements Layar {
         isi.add(Box.createVerticalGlue());
         PanelBulat saldo = new PanelBulat(10, Tema.BIRU_LEMBUT, null);
         saldo.setLayout(new BorderLayout());
-        saldo.setBorder(BorderFactory.createEmptyBorder(Tema.skala(12), Tema.skala(14),
-                Tema.skala(12), Tema.skala(14)));
+        saldo.setBorder(BorderFactory.createEmptyBorder(Tema.skala(18), Tema.skala(14),
+                Tema.skala(18), Tema.skala(14)));
         JPanel teks = Ui.transparan(null);
         teks.setLayout(new BoxLayout(teks, BoxLayout.Y_AXIS));
         teks.add(Ui.label("Saldo Seharusnya", true, 9.5f, Tema.TEKS));
         teks.add(Ui.label("Modal + Tunai LUNAS − Pengeluaran − Void", false, 8.5f, Tema.TEKS_REDUP));
         saldo.add(teks, BorderLayout.WEST);
         saldo.add(nilaiSaldo, BorderLayout.EAST);
-        saldo.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(56)));
+        saldo.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(80)));
+        saldo.setPreferredSize(new Dimension(0, Tema.skala(80)));
         isi.add(saldo);
 
         kartu.add(isi, BorderLayout.CENTER);
@@ -239,8 +245,8 @@ public class PanelTutupKasir extends JPanel implements Layar {
             }
         });
         wadahInput.add(inputFisik, BorderLayout.CENTER);
-        wadahInput.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(44)));
-        wadahInput.setPreferredSize(new Dimension(Tema.skala(300), Tema.skala(44)));
+        wadahInput.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(48)));
+        wadahInput.setPreferredSize(new Dimension(Tema.skala(300), Tema.skala(48)));
         isi.add(wadahInput);
         isi.add(Ui.jarak(12));
 

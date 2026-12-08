@@ -81,7 +81,9 @@ public class ProdukDao {
         StringBuilder sql = new StringBuilder("SELECT * FROM produk WHERE 1 = 1");
         List<Object> parameter = new ArrayList<>();
         tambahFilter(sql, parameter, kata, kategoriId, hanyaAktif);
-        sql.append(" ORDER BY nama LIMIT ? OFFSET ?");
+        // Urutan id = urutan input produk (foto acuan POS & Inventaris menampilkan urutan input,
+        // bukan alfabetis); stok opname juga menelusuri produk sesuai urutan ini.
+        sql.append(" ORDER BY id LIMIT ? OFFSET ?");
         parameter.add(batas);
         parameter.add(offset);
         return Sqls.query(koneksi, sql.toString(), ps -> {

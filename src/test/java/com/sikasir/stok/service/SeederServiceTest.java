@@ -65,7 +65,7 @@ class SeederServiceTest {
         assertEquals(4, hasil.supplier());
         assertEquals(12, hasil.produk());
         assertEquals(9, hasil.nota());
-        assertEquals(11, hasil.penjualan());
+        assertEquals(47, hasil.penjualan());
         assertEquals(5, hasil.sesi());
     }
 
@@ -77,20 +77,21 @@ class SeederServiceTest {
     }
 
     @Test
-    @DisplayName("Foto L03/L11: transaksi terakhir berisi Aqua 2 + Indomie 3 + Teh Pucuk 1 = Rp 23.000, tunai Rp 50.000, kembali Rp 27.000")
+    @DisplayName("Foto L02: aktivitas terakhir #0047 = Roma 2 + SilverQueen 1 = Rp 42.500 (POS berikutnya #0048)")
     void transaksiTerakhirSesuaiFoto() throws SQLException {
         seeder.muatDataDemo();
 
         List<Penjualan> semua = penjualanDao.terbaru(1);
         assertEquals(1, semua.size());
         Penjualan terakhir = semua.get(0);
-        assertEquals(2_300_000, terakhir.getTotal());
+        assertEquals(4_250_000, terakhir.getTotal());
         assertEquals(5_000_000, terakhir.getBayarTunai());
-        assertEquals(2_700_000, terakhir.getKembalian());
+        assertEquals(750_000, terakhir.getKembalian());
+        assertEquals(47L, terakhir.getId());
 
         long item = penjualanDao.detailUntuk(terakhir.getId()).stream()
                 .mapToInt(d -> d.getQtyPcs()).sum();
-        assertEquals(6, item);
+        assertEquals(3, item);
     }
 
     @Test

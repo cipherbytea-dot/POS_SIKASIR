@@ -7,6 +7,7 @@ import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
+import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -66,10 +67,10 @@ public class PanelInventaris extends JPanel implements Layar {
     private final JTable tabel = new JTable(model);
     private final JLabel infoJumlah = Ui.label("Menampilkan 0 produk", false, 8.75f, Tema.TEKS_REDUP);
     private final JPanel deretHalaman = Ui.transparan(null);
-    private final TombolBulat tombolSebelum = new TombolBulat("Sebelumnya", null, Tema.PERMUKAAN,
-            Tema.TEKS_LEMBUT, Tema.GARIS, 7, 28, 8.75f, 0f);
-    private final TombolBulat tombolBerikut = new TombolBulat("Berikutnya", null, Tema.PERMUKAAN,
-            Tema.TEKS_LEMBUT, Tema.GARIS, 7, 28, 8.75f, 0f);
+    private final TombolBulat tombolSebelum = new TombolBulat("‹  Sebelumnya", null, Tema.ABU_LEMBUT,
+            Tema.TEKS_REDUP, null, 7, 25, 8.75f, 0f);
+    private final TombolBulat tombolBerikut = new TombolBulat("Berikutnya  ›", null, Tema.PERMUKAAN,
+            Tema.TEKS, Tema.GARIS, 7, 25, 8.75f, 0f);
 
     private String kataCari = "";
     private String filter = "semua";
@@ -88,38 +89,52 @@ public class PanelInventaris extends JPanel implements Layar {
         this.navigasi = navigasi;
         setOpaque(false);
         setLayout(new BorderLayout());
-        add(Ui.gulung(buatIsi()), BorderLayout.CENTER);
+        add(Ui.gulung(Ui.bungkusAtas(buatIsi())), BorderLayout.CENTER);
     }
 
     private JPanel buatIsi() {
         JPanel isi = Ui.transparan(null);
         isi.setLayout(new BoxLayout(isi, BoxLayout.Y_AXIS));
         isi.setBorder(BorderFactory.createEmptyBorder(Tema.skala(16), Tema.skala(20),
-                Tema.skala(18), Tema.skala(20)));
+                Tema.skala(18), Tema.skala(14)));
 
         TombolBulat opname = new TombolBulat("Stock Opname", Ikon.PAPAN_CENTANG.ikon(14, Tema.TEKS),
-                Tema.PERMUKAAN, Tema.TEKS, Tema.GARIS, 8, 32, 10f, 0f);
+                Tema.PERMUKAAN, Tema.TEKS, Tema.GARIS, 10, 32, 10.5f, 0f);
         opname.addActionListener(e -> navigasi.accept("Stock Opname"));
         TombolBulat tambah = new TombolBulat("Tambah Produk", Ikon.TAMBAH.ikon(14, Color.WHITE),
-                Tema.AKSEN, Color.WHITE, null, 8, 32, 10f, 0f);
+                Tema.AKSEN, Color.WHITE, null, 10, 32, 10.5f, 0f);
+        // Tombol utama pada foto lebih lapang daripada tombol sekunder.
+        tambah.setPreferredSize(new Dimension(tambah.getPreferredSize().width + Tema.skala(18),
+                tambah.getPreferredSize().height));
+        tambah.setMaximumSize(tambah.getPreferredSize());
         tambah.addActionListener(e -> bukaForm(null));
         JPanel aksi = Ui.baris(opname, Box.createHorizontalStrut(Tema.skala(10)), tambah);
         JPanel kepala = Ui.judulLayar("Master data · satuan pcs", "Manajemen Inventori Stok Barang", aksi);
+        kepala.setPreferredSize(new Dimension(Tema.skala(100), Tema.skala(40)));
         kepala.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(64)));
         isi.add(kepala);
-        isi.add(Ui.jarak(14));
+        isi.add(Ui.jarak(17));
+        kpiSku.aturJarakAtas(20);
+        kpiNilai.aturJarakAtas(20);
+        kpiMenipis.aturJarakAtas(20);
+        kpiHabis.aturJarakAtas(20);
+        kpiSku.aturJarakKeterangan(2);
+        kpiNilai.aturJarakKeterangan(2);
+        kpiMenipis.aturJarakKeterangan(2);
+        kpiHabis.aturJarakKeterangan(2);
 
         JPanel deret = Ui.transparan(new GridLayout(1, 4, Tema.skala(14), 0));
         deret.add(kpiSku);
         deret.add(kpiNilai);
         deret.add(kpiMenipis);
         deret.add(kpiHabis);
-        deret.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(100)));
+        deret.setPreferredSize(new Dimension(Tema.skala(1000), Tema.skala(102)));
+        deret.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(102)));
         isi.add(deret);
-        isi.add(Ui.jarak(14));
+        isi.add(Ui.jarak(20));
 
         isi.add(buatFilter());
-        isi.add(Ui.jarak(12));
+        isi.add(Ui.jarak(19));
         isi.add(buatTabel());
         return isi;
     }
@@ -127,17 +142,20 @@ public class PanelInventaris extends JPanel implements Layar {
     private JPanel buatFilter() {
         PanelBulat kartu = Ui.kartu(8);
         kartu.setLayout(new BorderLayout());
-        kartu.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(56)));
+        kartu.setPreferredSize(new Dimension(Tema.skala(1000), Tema.skala(60)));
+        kartu.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(60)));
 
         JPanel kiri = Ui.transparan(null);
         kiri.setLayout(new BoxLayout(kiri, BoxLayout.X_AXIS));
-        cari.setPreferredSize(new Dimension(Tema.skala(320), Tema.skala(36)));
-        cari.setMaximumSize(new Dimension(Tema.skala(380), Tema.skala(36)));
+        cari.setPreferredSize(new Dimension(Tema.skala(348), Tema.skala(36)));
+        cari.setMaximumSize(new Dimension(Tema.skala(348), Tema.skala(36)));
+        kiri.add(Box.createHorizontalStrut(Tema.skala(5)));
         kiri.add(cari);
-        kiri.add(Box.createHorizontalStrut(Tema.skala(12)));
+        kiri.add(Box.createHorizontalStrut(Tema.skala(6)));
 
         panelChip.setOpaque(false);
-        panelChip.setLayout(new FlowLayout(FlowLayout.LEFT, Tema.skala(6), 0));
+        // BoxLayout X memusatkan chip secara vertikal terhadap kolom pencarian (foto).
+        panelChip.setLayout(new BoxLayout(panelChip, BoxLayout.X_AXIS));
         kiri.add(panelChip);
 
         JPanel kanan = Ui.transparan(null);
@@ -173,26 +191,35 @@ public class PanelInventaris extends JPanel implements Layar {
     private JPanel buatTabel() {
         PanelBulat kartu = new PanelBulat(12, Tema.PERMUKAAN, Tema.GARIS_KARTU);
         kartu.setLayout(new BorderLayout());
-        Ui.gayaTabel(tabel, 52);
-        tabel.getTableHeader().setPreferredSize(new Dimension(0, Tema.skala(36)));
+        Ui.gayaTabel(tabel, 41);
+        tabel.setFont(Tema.huruf(Font.PLAIN, 10.5f));
+        tabel.getTableHeader().setPreferredSize(new Dimension(0, Tema.skala(40)));
+        tabel.getTableHeader().setBackground(Tema.PERMUKAAN_LEMBUT);
         String[] kolom = {"Produk & Barcode", "Kategori", "Harga Jual", "HPP Terkini", "Stok (Pcs)",
             "Kedaluwarsa", "Status", "Aksi"};
         model.setKolom(kolom);
-        tabel.getColumnModel().getColumn(0).setPreferredWidth(Tema.skala(290));
-        tabel.getColumnModel().getColumn(1).setPreferredWidth(Tema.skala(120));
-        tabel.getColumnModel().getColumn(2).setPreferredWidth(Tema.skala(100));
-        tabel.getColumnModel().getColumn(3).setPreferredWidth(Tema.skala(100));
-        tabel.getColumnModel().getColumn(4).setPreferredWidth(Tema.skala(110));
-        tabel.getColumnModel().getColumn(5).setPreferredWidth(Tema.skala(120));
-        tabel.getColumnModel().getColumn(6).setPreferredWidth(Tema.skala(90));
-        tabel.getColumnModel().getColumn(7).setPreferredWidth(Tema.skala(48));
-        Ui.rataKananHeader(tabel, 2, 3, 4);
+        // Lebar kolom mengikuti posisi teks pada foto (padding sel 6 px, bukan 14).
+        int[] lebar = {309, 160, 98, 129, 216, 144, 186, 33};
+        for (int i = 0; i < lebar.length; i++) {
+            tabel.getColumnModel().getColumn(i).setPreferredWidth(Tema.skala(lebar[i]));
+        }
+        tabel.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
+        Ui.RendererHeader headerKiri = new Ui.RendererHeader(SwingConstants.LEFT, 6, 6, 10.25f,
+                Tema.PERMUKAAN_LEMBUT);
+        for (int k : new int[]{0, 1, 5, 6, 7}) {
+            tabel.getColumnModel().getColumn(k).setHeaderRenderer(headerKiri);
+        }
+        Ui.RendererHeader headerKanan = new Ui.RendererHeader(SwingConstants.RIGHT, 6, 8, 10.25f,
+                Tema.PERMUKAAN_LEMBUT);
+        for (int k : new int[]{2, 3, 4}) {
+            tabel.getColumnModel().getColumn(k).setHeaderRenderer(headerKanan);
+        }
         tabel.getColumnModel().getColumn(0).setCellRenderer(new RendererProduk());
         tabel.getColumnModel().getColumn(1).setCellRenderer(new RendererKategori());
-        tabel.getColumnModel().getColumn(2).setCellRenderer(new Ui.RendererAngka());
-        tabel.getColumnModel().getColumn(3).setCellRenderer(new Ui.RendererAngka());
+        tabel.getColumnModel().getColumn(2).setCellRenderer(new Ui.RendererAngka(6, 8, 10.5f));
+        tabel.getColumnModel().getColumn(3).setCellRenderer(new Ui.RendererAngka(6, 8, 10.5f));
         tabel.getColumnModel().getColumn(4).setCellRenderer(new RendererStok());
-        tabel.getColumnModel().getColumn(5).setCellRenderer(new Ui.RendererBaris());
+        tabel.getColumnModel().getColumn(5).setCellRenderer(new Ui.RendererBaris(6, 8));
         tabel.getColumnModel().getColumn(6).setCellRenderer(new RendererStatus());
         tabel.getColumnModel().getColumn(7).setCellRenderer(new RendererAksi());
         tabel.addMouseListener(new MouseAdapter() {
@@ -212,16 +239,28 @@ public class PanelInventaris extends JPanel implements Layar {
         scroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
         kartu.add(scroll, BorderLayout.CENTER);
         kartu.add(buatKaki(), BorderLayout.SOUTH);
-        kartu.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(502)));
-        kartu.setPreferredSize(new Dimension(0, Tema.skala(498)));
+        kartu.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(406)));
+        kartu.setPreferredSize(new Dimension(0, Tema.skala(406)));
         return kartu;
     }
 
     private JPanel buatKaki() {
-        JPanel kaki = Ui.transparan(new BorderLayout());
-        kaki.setBorder(BorderFactory.createEmptyBorder(Tema.skala(8), Tema.skala(14),
-                Tema.skala(9), Tema.skala(14)));
-        JPanel kiri = Ui.baris(infoJumlah);
+        JPanel kaki = Ui.panelBawahBulat(12, Tema.PERMUKAAN_LEMBUT);
+        kaki.setLayout(new BorderLayout());
+        kaki.setBorder(BorderFactory.createEmptyBorder(Tema.skala(6), Tema.skala(14),
+                Tema.skala(6), Tema.skala(18)));
+        JComboBox<String> perHalaman = new JComboBox<>(new String[]{"8"});
+        perHalaman.setFont(Tema.huruf(Font.PLAIN, 9.5f));
+        perHalaman.setBackground(Tema.PERMUKAAN);
+        perHalaman.setPreferredSize(new Dimension(Tema.skala(46), Tema.skala(26)));
+        perHalaman.setMaximumSize(new Dimension(Tema.skala(46), Tema.skala(26)));
+        JPanel kiri = Ui.transparan(null);
+        kiri.setLayout(new BoxLayout(kiri, BoxLayout.X_AXIS));
+        kiri.add(infoJumlah);
+        kiri.add(Box.createHorizontalStrut(Tema.skala(18)));
+        kiri.add(Ui.label("Per halaman:", false, 8.75f, Tema.TEKS_REDUP));
+        kiri.add(Box.createHorizontalStrut(Tema.skala(7)));
+        kiri.add(perHalaman);
         JPanel kanan = Ui.transparan(null);
         kanan.setLayout(new BoxLayout(kanan, BoxLayout.X_AXIS));
         tombolSebelum.addActionListener(e -> {
@@ -258,9 +297,9 @@ public class PanelInventaris extends JPanel implements Layar {
             PanelBulat kotak = new PanelBulat(7, aktif ? Tema.AKSEN : Tema.PERMUKAAN,
                     aktif ? null : Tema.GARIS);
             kotak.setLayout(new BorderLayout());
-            kotak.setPreferredSize(new Dimension(Tema.skala(28), Tema.skala(28)));
-            kotak.setMaximumSize(new Dimension(Tema.skala(28), Tema.skala(28)));
-            kotak.setMinimumSize(new Dimension(Tema.skala(28), Tema.skala(28)));
+            kotak.setPreferredSize(new Dimension(Tema.skala(25), Tema.skala(25)));
+            kotak.setMaximumSize(new Dimension(Tema.skala(25), Tema.skala(25)));
+            kotak.setMinimumSize(new Dimension(Tema.skala(25), Tema.skala(25)));
             JLabel angka = Ui.label(String.valueOf(i + 1), aktif, 9f,
                     aktif ? Color.WHITE : Tema.TEKS_LEMBUT);
             angka.setHorizontalAlignment(SwingConstants.CENTER);
@@ -356,8 +395,14 @@ public class PanelInventaris extends JPanel implements Layar {
         panelChip.removeAll();
         String[][] opsi = {{"semua", "Semua"}, {"menipis", "Menipis / Habis"},
             {"kedaluwarsa", "Kedaluwarsa ≤ 14 hr"}};
+        boolean pertama = true;
         for (String[] o : opsi) {
+            if (!pertama) {
+                panelChip.add(Box.createHorizontalStrut(Tema.skala(4)));
+            }
+            pertama = false;
             ChipKategori chip = new ChipKategori(o[1], null);
+            chip.setUkuran(23, 10f, 13, 13);
             chip.setAktif(filter.equals(o[0]));
             chip.addActionListener(e -> {
                 filter = o[0];
@@ -388,7 +433,7 @@ public class PanelInventaris extends JPanel implements Layar {
                 try {
                     List<Produk> semua = get();
                     List<Produk> saring = new ArrayList<>();
-                    String batas = LocalDate.now().plusDays(14).toString();
+                    String batas = com.sikasir.stok.util.TanggalWaktu.tanggalSekarang().plusDays(14).toString();
                     for (Produk p : semua) {
                         if (kategoriId != null && p.getKategoriId() != kategoriId) {
                             continue;
@@ -423,7 +468,7 @@ public class PanelInventaris extends JPanel implements Layar {
                     int sampai = Math.min(produk.size(), dari + PER_HALAMAN);
                     model.setData(produk.subList(dari, sampai));
                     infoJumlah.setText("Menampilkan " + (produk.isEmpty() ? 0 : dari + 1) + "–" + sampai
-                            + " dari " + produk.size() + " produk aktif · Per halaman: " + PER_HALAMAN);
+                            + " dari " + produk.size() + " produk aktif");
                     renderHalaman();
                     tombolSebelum.setEnabled(halaman > 0);
                     tombolBerikut.setEnabled(halaman + 1 < totalHalaman());
@@ -507,13 +552,16 @@ public class PanelInventaris extends JPanel implements Layar {
                                                        boolean fokus, int baris, int kolom) {
             Produk p = (Produk) nilai;
             JPanel panel = Ui.transparan(new BorderLayout());
-            JLabel nama = Ui.label(p.getNama(), true, 9.5f, Tema.TEKS);
+            JLabel nama = Ui.label(p.getNama(), true, 10.75f, Tema.TEKS);
             String barcode = p.getBarcode() == null || p.getBarcode().isBlank() ? "—" : p.getBarcode();
-            JLabel kode = Ui.label(barcode, false, 8.25f, Tema.TEKS_REDUP);
+            JLabel kode = Ui.label(barcode, false, 9.5f, Tema.TEKS_REDUP);
             JPanel isi = Ui.transparan(null);
             isi.setLayout(new BoxLayout(isi, BoxLayout.Y_AXIS));
+            // Blok dua baris dipusatkan vertikal seperti foto (BoxLayout tidak memusatkan sendiri).
+            isi.add(Box.createVerticalGlue());
             isi.add(nama);
             isi.add(kode);
+            isi.add(Box.createVerticalGlue());
             panel.add(isi, BorderLayout.CENTER);
             if (dipilih) {
                 panel.setOpaque(true);
@@ -521,7 +569,7 @@ public class PanelInventaris extends JPanel implements Layar {
             }
             panel.setBorder(BorderFactory.createCompoundBorder(
                     BorderFactory.createMatteBorder(0, 0, 1, 0, Tema.GARIS_TABEL),
-                    BorderFactory.createEmptyBorder(0, Tema.skala(14), 0, Tema.skala(8))));
+                    BorderFactory.createEmptyBorder(0, Tema.skala(6), 0, Tema.skala(8))));
             return panel;
         }
     }
@@ -533,14 +581,14 @@ public class PanelInventaris extends JPanel implements Layar {
             Kategori k = nilai == null ? null : kategoriPerId.get((Long) nilai);
             Color warna = k == null ? Tema.TEKS_REDUP : Ui.dariHex(k.getWarnaHex(), Tema.TEKS_REDUP);
             String nama = k == null ? "Tanpa kategori" : k.getNama();
-            JLabel label = Ui.label(nama, false, 9.5f, Tema.TEKS);
-            label.setIcon(KartuKPI.titik(warna, 7));
-            label.setIconTextGap(Tema.skala(6));
+            JLabel label = Ui.label(nama, false, 10.5f, Tema.TEKS);
+            label.setIcon(KartuKPI.titik(warna, 8));
+            label.setIconTextGap(Tema.skala(4));
             label.setOpaque(true);
             label.setBackground(dipilih ? Tema.BIRU_LEMBUT : Tema.PERMUKAAN);
             label.setBorder(BorderFactory.createCompoundBorder(
                     BorderFactory.createMatteBorder(0, 0, 1, 0, Tema.GARIS_TABEL),
-                    BorderFactory.createEmptyBorder(0, Tema.skala(14), 0, Tema.skala(8))));
+                    BorderFactory.createEmptyBorder(0, Tema.skala(4), 0, Tema.skala(8))));
             return label;
         }
     }
@@ -558,19 +606,25 @@ public class PanelInventaris extends JPanel implements Layar {
                 rincian.append("1 dus = ").append(p.getRasioKonversi()).append(" pcs · ");
             }
             rincian.append("min ").append(p == null ? 0 : p.getStokMinimum());
-            JLabel satuan = Ui.label(rincian.toString(), false, 8f, Tema.TEKS_REDUP);
+            JLabel satuan = Ui.label(rincian.toString(), false, 9f, Tema.TEKS_REDUP);
             JPanel isi = Ui.transparan(null);
             isi.setLayout(new BoxLayout(isi, BoxLayout.Y_AXIS));
+            angka.setAlignmentX(Component.RIGHT_ALIGNMENT);
+            satuan.setAlignmentX(Component.RIGHT_ALIGNMENT);
+            isi.add(Box.createVerticalGlue());
             isi.add(angka);
             isi.add(satuan);
-            panel.add(isi, BorderLayout.CENTER);
+            isi.add(Box.createVerticalGlue());
+            JPanel rataKanan = Ui.transparan(new BorderLayout());
+            rataKanan.add(isi, BorderLayout.EAST);
+            panel.add(rataKanan, BorderLayout.CENTER);
             if (dipilih) {
                 panel.setOpaque(true);
                 panel.setBackground(Tema.BIRU_LEMBUT);
             }
             panel.setBorder(BorderFactory.createCompoundBorder(
                     BorderFactory.createMatteBorder(0, 0, 1, 0, Tema.GARIS_TABEL),
-                    BorderFactory.createEmptyBorder(0, Tema.skala(14), 0, Tema.skala(8))));
+                    BorderFactory.createEmptyBorder(0, Tema.skala(6), 0, Tema.skala(8))));
             return panel;
         }
     }
@@ -604,20 +658,22 @@ public class PanelInventaris extends JPanel implements Layar {
                 warna = Tema.SUKSES_TERANG;
                 garis = Tema.HIJAU_GARIS;
             }
-            Chip chip = new Chip(teks, ikon, isi, warna, garis, warna, 22, 8.5f, 8, 4);
-            JPanel deret = Ui.transparan(null);
-            deret.setLayout(new BoxLayout(deret, BoxLayout.X_AXIS));
-            deret.add(chip);
-            deret.add(Box.createHorizontalGlue());
-            JPanel panel = Ui.transparan(new BorderLayout());
-            panel.add(deret, BorderLayout.CENTER);
+            Chip chip = new Chip(teks, ikon, isi, warna, garis, warna, 19, 9f, 7, 4);
+            JPanel panel = Ui.transparan(new GridBagLayout());
+            // Sel melebar penuh; chip menempel kiri dan dipusatkan vertikal seperti foto.
+            java.awt.GridBagConstraints kendala = new java.awt.GridBagConstraints();
+            kendala.gridx = 0;
+            kendala.weightx = 1;
+            kendala.weighty = 1;
+            kendala.anchor = java.awt.GridBagConstraints.WEST;
+            panel.add(chip, kendala);
             if (dipilih) {
                 panel.setOpaque(true);
                 panel.setBackground(Tema.BIRU_LEMBUT);
             }
             panel.setBorder(BorderFactory.createCompoundBorder(
                     BorderFactory.createMatteBorder(0, 0, 1, 0, Tema.GARIS_TABEL),
-                    BorderFactory.createEmptyBorder(0, Tema.skala(14), 0, Tema.skala(8))));
+                    BorderFactory.createEmptyBorder(0, Tema.skala(6), 0, Tema.skala(8))));
             return panel;
         }
     }

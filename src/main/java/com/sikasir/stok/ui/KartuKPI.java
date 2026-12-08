@@ -21,7 +21,7 @@ public class KartuKPI extends PanelBulat {
         super(14, isi, garis);
         this.warnaNilai = warnaNilai;
         setLayout(new BorderLayout());
-        setBorder(BorderFactory.createEmptyBorder(Tema.skala(14), Tema.skala(16), Tema.skala(13), Tema.skala(15)));
+        setBorder(BorderFactory.createEmptyBorder(Tema.skala(22), Tema.skala(19), Tema.skala(13), Tema.skala(15)));
 
         JPanel atas = Ui.transparan(null);
         atas.setLayout(new BoxLayout(atas, BoxLayout.X_AXIS));
@@ -33,10 +33,10 @@ public class KartuKPI extends PanelBulat {
             atas.add(lambang);
         }
 
-        nilai = Ui.label("—", true, 20f, warnaNilai);
-        nilai.setBorder(BorderFactory.createEmptyBorder(Tema.skala(7), 0, 0, 0));
-        keterangan = Ui.label(" ", false, 9f, Tema.TEKS_REDUP);
-        keterangan.setBorder(BorderFactory.createEmptyBorder(Tema.skala(2), 0, 0, 0));
+        nilai = Ui.label("—", true, 19.25f, warnaNilai);
+        nilai.setBorder(BorderFactory.createEmptyBorder(Tema.skala(5), 0, 0, 0));
+        keterangan = Ui.label(" ", false, 9.25f, Tema.TEKS_REDUP);
+        keterangan.setBorder(BorderFactory.createEmptyBorder(Tema.skala(4), 0, 0, 0));
 
         JPanel bawah = Ui.transparan(null);
         bawah.setLayout(new BoxLayout(bawah, BoxLayout.Y_AXIS));
@@ -85,6 +85,17 @@ public class KartuKPI extends PanelBulat {
                 return ukuran;
             }
         };
+    }
+
+    /** Geser blok isi dari tepi atas (foto Inventaris memakai jarak 2 px lebih rapat). */
+    public void aturJarakAtas(int px) {
+        setBorder(BorderFactory.createEmptyBorder(Tema.skala(px), Tema.skala(19),
+                Tema.skala(13), Tema.skala(15)));
+    }
+
+    /** Geser keterangan kecil terhadap nilai (jarak foto per layar). */
+    public void aturJarakKeterangan(int px) {
+        keterangan.setBorder(BorderFactory.createEmptyBorder(Tema.skala(px), 0, 0, 0));
     }
 
     /** Font nilai saat layar butuh ukuran berbeda (mis. KPI besar di Inventaris). */

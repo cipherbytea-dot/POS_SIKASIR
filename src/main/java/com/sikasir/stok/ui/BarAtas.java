@@ -6,7 +6,6 @@ import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
-import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.concurrent.ExecutionException;
 import java.util.logging.Logger;
@@ -23,6 +22,7 @@ import javax.swing.Timer;
 
 import com.sikasir.stok.model.SesiKasir;
 import com.sikasir.stok.model.User;
+import com.sikasir.stok.util.TanggalWaktu;
 
 /**
  * Bar atas aplikasi: lambang, merek, chip peran; jam nyata, chip sesi AKTIF, dan tombol Keluar.
@@ -59,14 +59,14 @@ public class BarAtas extends JPanel {
         kanan.setOpaque(false);
         labelJam.setFont(Tema.huruf(Font.PLAIN, 10f));
         labelJam.setForeground(Tema.TEKS_LEMBUT);
-        labelJam.setText(LocalTime.now().format(FORMAT_JAM));
+        labelJam.setText(TanggalWaktu.waktuSekarang().format(FORMAT_JAM));
 
         add(kiri, BorderLayout.WEST);
         add(kanan, BorderLayout.EAST);
         bangunUlang();
 
         // Jam pada foto adalah waktu nyata, bukan angka statis.
-        pewaktu = new Timer(1000, e -> labelJam.setText(LocalTime.now().format(FORMAT_JAM)));
+        pewaktu = new Timer(1000, e -> labelJam.setText(TanggalWaktu.waktuSekarang().format(FORMAT_JAM)));
         pewaktu.start();
     }
 
