@@ -129,7 +129,12 @@ public class PanelDashboard extends JPanel implements Layar {
         menu.add(kartuMenu("Pembelian", "Catat nota grosir & stok masuk", Ikon.TRUK, "Pembelian"));
         menu.add(kartuMenu("Stock Opname", "Cek fisik barang & penyesuaian stok", Ikon.PAPAN_CENTANG, "Stock Opname"));
         menu.add(kartuMenu("Tutup Kasir", "Rekonsiliasi laci uang harian", Ikon.BRANKAS, "Tutup Kasir"));
-        menu.add(kartuMenu("Riwayat Shift", "Transaksi & ringkasan kas shift aktif", Ikon.JAM, null));
+        JPanel kartuRiwayat = kartuMenu("Riwayat Shift",
+                "Transaksi & ringkasan kas shift aktif", Ikon.JAM, null);
+        // Keputusan K1 (F4.4): kartu membuka ringkasan sesi AKTIF + daftar struknya.
+        pasangKlik(kartuRiwayat, this::bukaRiwayatShift);
+        kartuRiwayat.setToolTipText("Ringkasan sesi kas aktif dan struk terbaru.");
+        menu.add(kartuRiwayat);
         menu.setPreferredSize(new Dimension(Tema.skala(1000), Tema.skala(159)));
         menu.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(159)));
         isi.add(menu);
@@ -293,6 +298,11 @@ public class PanelDashboard extends JPanel implements Layar {
 
     private void bukaStruk(long penjualanId) {
         new DialogStruk(this, konteks, pengguna, penjualanId, this::muatUlang).setVisible(true);
+    }
+
+    /** Kartu "Riwayat Shift" (K1): ringkasan sesi aktif + daftar struk sesi tersebut. */
+    private void bukaRiwayatShift() {
+        new DialogRiwayatShift(this, konteks, pengguna, this::muatUlang).setVisible(true);
     }
 
     private JPanel buatKartuPeringatan() {

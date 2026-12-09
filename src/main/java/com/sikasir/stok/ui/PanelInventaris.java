@@ -102,6 +102,13 @@ public class PanelInventaris extends JPanel implements Layar {
         TombolBulat opname = new TombolBulat("Stock Opname", Ikon.PAPAN_CENTANG.ikon(14, Tema.TEKS),
                 Tema.PERMUKAAN, Tema.TEKS, Tema.GARIS, 10, 32, 10.5f, 0f);
         opname.addActionListener(e -> navigasi.accept("Stock Opname"));
+        // Rubrik #2: Supplier & Kategori punya layar CRUD+cari sendiri, dijangkau dari sini.
+        TombolBulat kategori = new TombolBulat("Kategori", Ikon.KOTAK.ikon(14, Tema.TEKS),
+                Tema.PERMUKAAN, Tema.TEKS, Tema.GARIS, 10, 32, 10.5f, 0f);
+        kategori.addActionListener(e -> navigasi.accept("Kategori"));
+        TombolBulat supplier = new TombolBulat("Supplier", Ikon.TRUK.ikon(14, Tema.TEKS),
+                Tema.PERMUKAAN, Tema.TEKS, Tema.GARIS, 10, 32, 10.5f, 0f);
+        supplier.addActionListener(e -> navigasi.accept("Supplier"));
         TombolBulat tambah = new TombolBulat("Tambah Produk", Ikon.TAMBAH.ikon(14, Color.WHITE),
                 Tema.AKSEN, Color.WHITE, null, 10, 32, 10.5f, 0f);
         // Tombol utama pada foto lebih lapang daripada tombol sekunder.
@@ -109,7 +116,9 @@ public class PanelInventaris extends JPanel implements Layar {
                 tambah.getPreferredSize().height));
         tambah.setMaximumSize(tambah.getPreferredSize());
         tambah.addActionListener(e -> bukaForm(null));
-        JPanel aksi = Ui.baris(opname, Box.createHorizontalStrut(Tema.skala(10)), tambah);
+        JPanel aksi = Ui.baris(kategori, Box.createHorizontalStrut(Tema.skala(8)), supplier,
+                Box.createHorizontalStrut(Tema.skala(8)), opname,
+                Box.createHorizontalStrut(Tema.skala(10)), tambah);
         JPanel kepala = Ui.judulLayar("Master data · satuan pcs", "Manajemen Inventori Stok Barang", aksi);
         kepala.setPreferredSize(new Dimension(Tema.skala(100), Tema.skala(40)));
         kepala.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(64)));

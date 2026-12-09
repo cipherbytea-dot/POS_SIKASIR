@@ -85,15 +85,17 @@ public class BarSamping extends JPanel {
     }
 
     private void pilih(String label, Consumer<String> saatPilih) {
-        if (label.equals(menuAktif)) {
-            return;
-        }
+        // Sengaja tidak berhenti saat label = menu aktif: sub-layar Master Data (Supplier/
+        // Kategori) memakai sorotan induk yang sama, jadi klik ulang harus tetap berpindah.
         ItemMenu sebelumnya = daftarMenu.get(menuAktif);
         if (sebelumnya != null) {
             sebelumnya.setAktif(false);
         }
         menuAktif = label;
-        daftarMenu.get(label).setAktif(true);
+        ItemMenu baru = daftarMenu.get(label);
+        if (baru != null) {
+            baru.setAktif(true);
+        }
         saatPilih.accept(label);
     }
 

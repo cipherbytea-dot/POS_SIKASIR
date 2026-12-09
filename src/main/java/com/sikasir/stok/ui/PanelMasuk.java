@@ -18,6 +18,7 @@ import java.awt.event.KeyEvent;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Path2D;
 import java.util.Arrays;
+import java.util.List;
 import java.util.concurrent.ExecutionException;
 import java.util.function.Consumer;
 import java.util.logging.Logger;
@@ -544,12 +545,41 @@ public class PanelMasuk extends JPanel {
         repaint();
     }
 
+    /**
+     * Keputusan K2 (F4.4): info kontak pemilik. Reset kredensial hanya lewat Kelola Pengguna,
+     * jadi dialog menampilkan nama pemilik aktif sebagai kontak tanpa membocorkan kredensial.
+     */
     private void tampilkanBantuanAkses() {
-        JOptionPane.showMessageDialog(this,
-                "Lupa kata sandi atau PIN?\n"
-                        + "Hubungi pemilik kantin untuk reset kredensial.\n"
-                        + "Reset hanya dapat dilakukan pemilik lewat menu Kelola Pengguna.",
-                "Bantuan akses", JOptionPane.INFORMATION_MESSAGE);
+        new SwingWorker<List<String>, Void>() {
+            @Override
+            protected List<String> doInBackground() {
+                return konteks.master().cariPengguna("").stream()
+                        .filter(u -> "PEMILIK".equals(u.role()) && u.aktif())
+                        .map(u -> u.namaLengkap() + " (" + u.username() + ")")
+                        .toList();
+            }
+
+            @Override
+            protected void done() {
+                String kontak;
+                try {
+                    List<String> pemilik = get();
+                    kontak = pemilik.isEmpty()
+                            ? "Belum ada akun Owner (Pemilik) aktif."
+                            : "Kontak Owner (Pemilik): " + String.join(", ", pemilik) + ".";
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    kontak = "Hubungi Owner (Pemilik) kantin secara langsung.";
+                } catch (ExecutionException e) {
+                    kontak = "Hubungi Owner (Pemilik) kantin secara langsung.";
+                }
+                JOptionPane.showMessageDialog(PanelMasuk.this,
+                        "Lupa kata sandi atau PIN?\n" + kontak
+                                + "\nReset kredensial hanya dapat dilakukan Owner (Pemilik)"
+                                + "\nlewat menu Pengaturan → Kelola Pengguna.",
+                        "Bantuan akses", JOptionPane.INFORMATION_MESSAGE);
+            }
+        }.execute();
     }
 
     private void deteksiPrinter() {

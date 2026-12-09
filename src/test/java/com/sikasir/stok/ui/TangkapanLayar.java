@@ -237,6 +237,12 @@ public final class TangkapanLayar {
                     bundle.pengguna(), penjualan)));
             case "buka-sesi" -> SwingUtilities.invokeAndWait(() -> ref.set(new DialogBukaSesi(null,
                     konteks, bundle.pengguna(), () -> { })));
+            case "riwayat" -> SwingUtilities.invokeAndWait(() -> ref.set(new DialogRiwayatShift(
+                    null, konteks, bundle.pengguna(), () -> { })));
+            case "supplier" -> SwingUtilities.invokeAndWait(() -> ref.set(new DialogSupplier(null,
+                    konteks, bundle.pengguna(), null, () -> { })));
+            case "kategori" -> SwingUtilities.invokeAndWait(() -> ref.set(new DialogKategori(null,
+                    konteks, bundle.pengguna(), null, 7, () -> { })));
             case "pin" -> {
                 Long uang = Ui.parseRupiah(opsi.getOrDefault("uang", "1.288.000"));
                 SwingUtilities.invokeAndWait(() -> ref.set(new DialogPINKonfirmasi(null, konteks,

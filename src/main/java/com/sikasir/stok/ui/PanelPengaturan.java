@@ -48,9 +48,14 @@ public class PanelPengaturan extends JPanel implements Layar {
     private final ModelPengguna model = new ModelPengguna();
     private final JTable tabel = new JTable(model);
     private final JLabel infoPengguna = Ui.label("", false, 8.75f, Tema.TEKS_REDUP);
+    private final KolomCari cariPengguna = new KolomCari("Cari username atau nama…", teks -> {
+        kataPengguna = teks == null ? "" : teks.trim();
+        muatPengguna();
+    });
     private final JLabel statusPrinter = Ui.label("Memeriksa printer…", false, 9.5f, Tema.TEKS_LEMBUT);
     private final JLabel infoBackup = Ui.label("Belum pernah backup", false, 8.75f, Tema.TEKS_REDUP);
-    private boolean sedangMemuat;
+    private String kataPengguna = "";
+    private int versiPengguna;
 
     public PanelPengaturan(KonteksAplikasi konteks, User pengguna) {
         this.konteks = konteks;
@@ -101,8 +106,13 @@ public class PanelPengaturan extends JPanel implements Layar {
         TombolBulat tambah = new TombolBulat("Tambah Pengguna", Ikon.TAMBAH.ikon(14, Color.WHITE),
                 Tema.AKSEN, Color.WHITE, null, 9, 32, 10f, 0f);
         tambah.addActionListener(e -> dialogTambahPengguna());
-        JPanel kanan = Ui.transparan(new BorderLayout());
-        kanan.add(tambah, BorderLayout.EAST);
+        cariPengguna.setPreferredSize(new Dimension(Tema.skala(214), Tema.skala(32)));
+        cariPengguna.setMaximumSize(new Dimension(Tema.skala(214), Tema.skala(32)));
+        JPanel kanan = Ui.transparan(null);
+        kanan.setLayout(new BoxLayout(kanan, BoxLayout.X_AXIS));
+        kanan.add(cariPengguna);
+        kanan.add(Box.createHorizontalStrut(Tema.skala(9)));
+        kanan.add(tambah);
         kepala.add(teks, BorderLayout.WEST);
         kepala.add(kanan, BorderLayout.EAST);
 
@@ -126,12 +136,34 @@ public class PanelPengaturan extends JPanel implements Layar {
         tabel.getColumnModel().getColumn(5).setCellRenderer(new RendererAksi());
         tabel.addMouseListener(new MouseAdapter() {
             @Override
+            public void mousePressed(MouseEvent e) {
+                popover(e);
+            }
+
+            @Override
+            public void mouseReleased(MouseEvent e) {
+                popover(e);
+            }
+
+            @Override
             public void mouseClicked(MouseEvent e) {
                 int baris = tabel.rowAtPoint(e.getPoint());
                 int kolom = tabel.columnAtPoint(e.getPoint());
                 if (baris >= 0 && kolom == 5) {
                     bukaAksi(model.penggunaDi(baris));
                 }
+            }
+
+            private void popover(MouseEvent e) {
+                if (!e.isPopupTrigger()) {
+                    return;
+                }
+                int baris = tabel.rowAtPoint(e.getPoint());
+                if (baris < 0) {
+                    return;
+                }
+                tabel.setRowSelectionInterval(baris, baris);
+                popoverPengguna(model.penggunaDi(baris)).show(tabel, e.getX(), e.getY());
             }
         });
 
@@ -265,36 +297,30 @@ public class PanelPengaturan extends JPanel implements Layar {
 
     @Override
     public void muatUlang() {
-        if (sedangMemuat) {
-            return;
-        }
-        sedangMemuat = true;
-        new SwingWorker<Data, Void>() {
+        muatPengguna();
+        muatBackup();
+        deteksiPrinter();
+    }
+
+    /** Daftar pengguna mengikuti kolom cari (rubrik #2: modul Pengguna punya pencarian). */
+    private void muatPengguna() {
+        int versi = ++versiPengguna;
+        new SwingWorker<List<MasterService.PenggunaRingkas>, Void>() {
             @Override
-            protected Data doInBackground() {
-                List<LaporanService.JejakAudit> audit = konteks.laporan().jejakAudit(50);
-                LaporanService.JejakAudit backup = audit.stream()
-                        .filter(a -> "BACKUP".equals(a.aksi())).findFirst().orElse(null);
-                return new Data(konteks.master().cariPengguna(""), backup);
+            protected List<MasterService.PenggunaRingkas> doInBackground() {
+                return konteks.master().cariPengguna(kataPengguna);
             }
 
             @Override
             protected void done() {
-                sedangMemuat = false;
+                if (versi != versiPengguna) {
+                    return;
+                }
                 try {
-                    Data data = get();
-                    model.setData(data.pengguna());
-                    infoPengguna.setText("Menampilkan " + data.pengguna().size()
+                    List<MasterService.PenggunaRingkas> pengguna = get();
+                    model.setData(pengguna);
+                    infoPengguna.setText("Menampilkan " + pengguna.size()
                             + " pengguna · ubah sandi/PIN per akun lewat kolom Aksi");
-                    if (data.backup() == null) {
-                        infoBackup.setText("Backup terakhir: belum pernah");
-                    } else {
-                        String waktu = data.backup().waktu();
-                        String teks = waktu == null ? data.backup().waktu()
-                                : TanggalWaktu.formatTanggalIndonesia(waktu.substring(0, 10))
-                                + " · " + waktu.substring(11, Math.min(16, waktu.length()));
-                        infoBackup.setText("Backup terakhir: " + teks);
-                    }
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                 } catch (ExecutionException e) {
@@ -302,10 +328,36 @@ public class PanelPengaturan extends JPanel implements Layar {
                 }
             }
         }.execute();
-        deteksiPrinter();
     }
 
-    private record Data(List<MasterService.PenggunaRingkas> pengguna, LaporanService.JejakAudit backup) {
+    private void muatBackup() {
+        new SwingWorker<LaporanService.JejakAudit, Void>() {
+            @Override
+            protected LaporanService.JejakAudit doInBackground() {
+                return konteks.laporan().jejakAudit(50).stream()
+                        .filter(a -> "BACKUP".equals(a.aksi())).findFirst().orElse(null);
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    LaporanService.JejakAudit backup = get();
+                    if (backup == null) {
+                        infoBackup.setText("Backup terakhir: belum pernah");
+                    } else {
+                        String waktu = backup.waktu();
+                        String teks = waktu == null ? "—"
+                                : TanggalWaktu.formatTanggalIndonesia(waktu.substring(0, 10))
+                                + " · " + waktu.substring(11, Math.min(16, waktu.length()));
+                        infoBackup.setText("Backup terakhir: " + teks);
+                    }
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                } catch (ExecutionException e) {
+                    infoBackup.setText("Backup terakhir: gagal dibaca");
+                }
+            }
+        }.execute();
     }
 
     private void deteksiPrinter() {
@@ -349,6 +401,94 @@ public class PanelPengaturan extends JPanel implements Layar {
         } else {
             dialogResetPin(target);
         }
+    }
+
+    /** Aksi baris pengguna lewat popover (foto tidak menambah kolom baru). */
+    private BarisPopoverAksi popoverPengguna(MasterService.PenggunaRingkas target) {
+        BarisPopoverAksi popover = new BarisPopoverAksi();
+        popover.tambah("Ubah Nama Lengkap", Ikon.PENSIL, null, () -> dialogUbahNama(target));
+        if ("PEMILIK".equals(target.role())) {
+            popover.tambah("Ganti Sandi (PBKDF2)", Ikon.PERISAI_CENTANG, null,
+                    () -> dialogGantiSandi(target));
+        } else {
+            popover.tambah("Reset PIN (PBKDF2)", Ikon.PERISAI_CENTANG, null,
+                    () -> dialogResetPin(target));
+        }
+        if (target.aktif()) {
+            popover.tambah("Nonaktifkan Pengguna (Arsip)", Ikon.HAPUS, Tema.BAHAYA,
+                    () -> ubahStatusPengguna(target, false));
+        } else {
+            popover.tambah("Aktifkan Pengguna Kembali", Ikon.CENTANG, null,
+                    () -> ubahStatusPengguna(target, true));
+        }
+        return popover;
+    }
+
+    private void dialogUbahNama(MasterService.PenggunaRingkas target) {
+        JTextField nama = new JTextField(target.namaLengkap());
+        JPanel form = Ui.transparan(null);
+        form.setLayout(new BoxLayout(form, BoxLayout.Y_AXIS));
+        form.add(Ui.label("Nama lengkap", false, 9.5f, Tema.TEKS_LEMBUT));
+        form.add(nama);
+        form.add(Ui.jarak(4));
+        form.add(Ui.label("Username dan peran tidak dapat diubah setelah akun dibuat.",
+                false, 8.5f, Tema.TEKS_REDUP));
+        if (JOptionPane.showConfirmDialog(this, form, "Ubah Nama · " + target.username(),
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) {
+            return;
+        }
+        new SwingWorker<MasterService.PenggunaRingkas, Void>() {
+            @Override
+            protected MasterService.PenggunaRingkas doInBackground() {
+                return konteks.master().ubahPengguna(pengguna.getId(), target.id(), nama.getText());
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    get();
+                    Toast.sukses(PanelPengaturan.this, "Nama pengguna diperbarui");
+                    muatPengguna();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                } catch (ExecutionException e) {
+                    Toast.galat(PanelPengaturan.this, pesan(e.getCause()));
+                }
+            }
+        }.execute();
+    }
+
+    private void ubahStatusPengguna(MasterService.PenggunaRingkas target, boolean aktif) {
+        String judul = aktif ? "Aktifkan Pengguna" : "Nonaktifkan Pengguna";
+        String pesan = aktif
+                ? "Aktifkan kembali akun \"" + target.username() + "\"?"
+                : "Nonaktifkan akun \"" + target.username() + "\"?\nRiwayat transaksi tetap tersimpan.";
+        int jawab = JOptionPane.showConfirmDialog(this, pesan, judul,
+                JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+        if (jawab != JOptionPane.YES_OPTION) {
+            return;
+        }
+        new SwingWorker<Void, Void>() {
+            @Override
+            protected Void doInBackground() {
+                konteks.master().setPenggunaAktif(pengguna.getId(), target.id(), aktif);
+                return null;
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    get();
+                    Toast.sukses(PanelPengaturan.this, "Akun " + target.username()
+                            + (aktif ? " diaktifkan." : " dinonaktifkan (arsip)."));
+                    muatPengguna();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                } catch (ExecutionException e) {
+                    Toast.galat(PanelPengaturan.this, pesan(e.getCause()));
+                }
+            }
+        }.execute();
     }
 
     private void dialogTambahPengguna() {

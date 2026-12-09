@@ -64,18 +64,24 @@ public class PanelShell extends JPanel {
             PanelDashboard dashboard = new PanelDashboard(konteks, pengguna, this::tampilkan);
             PanelPOS pos = new PanelPOS(konteks, pengguna);
             PanelInventaris inventaris = new PanelInventaris(konteks, pengguna, this::tampilkan);
+            PanelSupplier supplier = new PanelSupplier(konteks, pengguna, this::tampilkan);
+            PanelKategori kategori = new PanelKategori(konteks, pengguna, this::tampilkan);
             PanelPembelian pembelian = new PanelPembelian(konteks, pengguna);
             PanelOpname opname = new PanelOpname(konteks, pengguna);
 
             daftarLayar.put("Dashboard", dashboard);
             daftarLayar.put("POS Kasir", pos);
             daftarLayar.put("Master Data", inventaris);
+            daftarLayar.put("Supplier", supplier);
+            daftarLayar.put("Kategori", kategori);
             daftarLayar.put("Pembelian", pembelian);
             daftarLayar.put("Stock Opname", opname);
 
             isi.add(dashboard, "Dashboard");
             isi.add(pos, "POS Kasir");
             isi.add(inventaris, "Master Data");
+            isi.add(supplier, "Supplier");
+            isi.add(kategori, "Kategori");
             isi.add(pembelian, "Pembelian");
             isi.add(opname, "Stock Opname");
         }
@@ -126,7 +132,11 @@ public class PanelShell extends JPanel {
         }
         barAtas.setModePos("POS Kasir".equals(nama));
         kartu.show(isi, nama);
-        samping.setMenuAktif(nama);
+        // Supplier & Kategori adalah sub-layar Master Data: sorotan sidebar tetap di induknya.
+        samping.setMenuAktif(switch (nama) {
+            case "Supplier", "Kategori" -> "Master Data";
+            default -> nama;
+        });
         akarKartu.show(akar, "beranda");
     }
 
