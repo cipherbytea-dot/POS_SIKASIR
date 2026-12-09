@@ -71,6 +71,7 @@ mvn -q dependency:resolve-plugins
 mvn compile exec:java -Dexec.mainClass=com.sikasir.stok.Main   # run mode development
 mvn clean package                                              # build produksi → target/sikasir-stok-1.0.0.jar
 java -jar target/sikasir-stok-1.0.0.jar                        # run hasil build
+./packaging/buat-deb.sh                                        # paket .deb → target/dist/sikasir-stok_1.0.0_amd64.deb
 rm -f data/sikasir.db                                          # reset DB dev (skema + akun seed dibuat ulang; seed hanya saat DB baru)
 sqlite3 data/sikasir.db ".tables"                              # inspeksi cepat isi DB (opsional)
 ```
@@ -178,6 +179,7 @@ Bila ada temuan: perbaiki sebelum klaim selesai. **Definisi "beres":** `mvn clea
 | `PLAN.md` | Deskripsi proyek, arsitektur modul, rencana teknis & status milestone (root) |
 | `ui-referensi/` | **14 foto acuan UI di root proyek** - acuan mutlak tampilan; nama berkas persis |
 | `pom.xml` | Maven; dependency §1.2 + 5 plugin terkunci §1.3 |
+| `packaging/` | Skrip `buat-deb.sh` untuk paket `.deb` via `jpackage` (F4.5) |
 | `src/main/java/com/sikasir/stok/db/` | `Koneksi` (dua PRAGMA wajib), `Skema` (bootstrap DDL + seed akun), `Tx` (commit/rollback) |
 | `src/main/java/com/sikasir/stok/model/` | POJO murni tanpa logika |
 | `src/main/java/com/sikasir/stok/dao/` | Satu-satunya SQL CRUD; 100% PreparedStatement |
@@ -189,6 +191,7 @@ Bila ada temuan: perbaiki sebelum klaim selesai. **Definisi "beres":** `mvn clea
 | `data/` (gitignore) | `sikasir.db`, `preferensi.properties` (username terakhir) |
 | `backup/` (gitignore) | `sikasir-YYYYMMDD.db` hasil backup |
 | `docs/arsip/` | Berkas .md lama yang tidak mengikat (docs.md, Deskripsi.md, DESIGN.md, PRD.md bila ada) |
+| `docs/snapshot/` | Tangkapan layar hasil eksekusi F4.5 (1506×808; bukan bagian fat-jar/paket) |
 | `README.md` | Cara build/run, kredensial awal + peringatan wajib ganti, prosedur restore backup |
 
 - `.gitignore` sejak F1.0: `target/`, `data/*.db`, `data/preferensi.properties`, `backup/`, `*.log`.
