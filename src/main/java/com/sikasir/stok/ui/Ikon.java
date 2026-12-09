@@ -23,7 +23,7 @@ public enum Ikon {
     LOGO, MATA, MATA_TUTUP, PENGGUNA, PERISAI_CENTANG, JAM, PRINTER, MASUK, KELUAR,
     DASBOR, KASIR, KOTAK, TRUK, PAPAN_CENTANG, BRANKAS, GRAFIK, GEAR,
     CARI, TAMBAH, PENSIL, PANAH_KIRI, PANAH_KANAN, PANAH_BAWAH, KALENDER, PERINGATAN,
-    INFO, CENTANG, SILANG, STRUK, UANG, HAPUS, SERU;
+    INFO, CENTANG, SILANG, STRUK, UANG, HAPUS, SERU, PERSEN, TREN_NAIK, AWAN_NAIK;
 
     /**
      * Satu piksel pada ukuran ikon menu (17 px) expressed dalam satuan kanvas 24.
@@ -113,6 +113,9 @@ public enum Ikon {
             case UANG -> lukisUang(g);
             case HAPUS -> lukisHapus(g);
             case SERU -> lukisSeru(g);
+            case PERSEN -> lukisPersen(g);
+            case TREN_NAIK -> lukisTrenNaik(g);
+            case AWAN_NAIK -> lukisAwanNaik(g);
             default -> throw new IllegalStateException("Ikon tidak dikenal: " + jenis);
         }
     }
@@ -527,5 +530,52 @@ public enum Ikon {
         seru.lineTo(12, 13.4);
         g.draw(seru);
         g.fill(new Ellipse2D.Double(11.3, 16.2, 1.4, 1.4));
+    }
+
+    /** Tanda persen: dua bulatan kecil dan garis diagonal (KPI Margin Kotor). */
+    private static void lukisPersen(Graphics2D g) {
+        g.translate(0, -1 * SATUAN);
+        g.draw(new Ellipse2D.Double(5.2, 5.2, 4.8, 4.8));
+        g.draw(new Ellipse2D.Double(14, 14, 4.8, 4.8));
+        Path2D garis = new Path2D.Double();
+        garis.moveTo(18, 5.6);
+        garis.lineTo(6, 18.4);
+        g.draw(garis);
+    }
+
+    /** Panah tren naik untuk keterangan KPI Omzet (foto L08). */
+    private static void lukisTrenNaik(Graphics2D g) {
+        g.translate(0, 1.4 * SATUAN);
+        Path2D garis = new Path2D.Double();
+        garis.moveTo(3.6, 16.2);
+        garis.lineTo(8.6, 11.2);
+        garis.lineTo(12.4, 14.4);
+        garis.lineTo(19.6, 7.2);
+        g.draw(garis);
+        Path2D panah = new Path2D.Double();
+        panah.moveTo(14.6, 7.2);
+        panah.lineTo(19.6, 7.2);
+        panah.lineTo(19.6, 12.2);
+        g.draw(panah);
+    }
+
+    /** Awan dengan panah naik untuk kartu Backup (foto L10). */
+    private static void lukisAwanNaik(Graphics2D g) {
+        Path2D awan = new Path2D.Double();
+        awan.moveTo(6.2, 18);
+        awan.curveTo(3, 18, 2.4, 14, 5.4, 12.8);
+        awan.curveTo(5.2, 8, 11.6, 6.4, 14.6, 10.2);
+        awan.curveTo(19.4, 8.8, 22.2, 14.6, 18.4, 18);
+        awan.closePath();
+        g.draw(awan);
+        Path2D panah = new Path2D.Double();
+        panah.moveTo(12, 16.2);
+        panah.lineTo(12, 10.8);
+        g.draw(panah);
+        Path2D ujung = new Path2D.Double();
+        ujung.moveTo(9.4, 13.2);
+        ujung.lineTo(12, 10.6);
+        ujung.lineTo(14.6, 13.2);
+        g.draw(ujung);
     }
 }

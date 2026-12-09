@@ -28,6 +28,7 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
 import javax.swing.table.AbstractTableModel;
 import javax.swing.table.DefaultTableCellRenderer;
@@ -216,6 +217,38 @@ public class PanelDashboard extends JPanel implements Layar {
         Ui.rataKananHeader(tabelAktivitas, 3);
         tabelAktivitas.getColumnModel().getColumn(3).setCellRenderer(new Ui.RendererAngka());
         tabelAktivitas.getColumnModel().getColumn(4).setCellRenderer(new RendererStatus());
+        tabelAktivitas.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent e) {
+                tampilkanPopover(e);
+            }
+
+            @Override
+            public void mouseReleased(MouseEvent e) {
+                tampilkanPopover(e);
+            }
+
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                int baris = tabelAktivitas.rowAtPoint(e.getPoint());
+                if (baris >= 0 && e.getClickCount() == 2 && SwingUtilities.isLeftMouseButton(e)) {
+                    tabelAktivitas.setRowSelectionInterval(baris, baris);
+                    bukaStruk(modelAktivitas.get(baris).getId());
+                }
+            }
+
+            private void tampilkanPopover(MouseEvent e) {
+                if (!e.isPopupTrigger()) {
+                    return;
+                }
+                int baris = tabelAktivitas.rowAtPoint(e.getPoint());
+                if (baris < 0) {
+                    return;
+                }
+                tabelAktivitas.setRowSelectionInterval(baris, baris);
+                popoverAktivitas(modelAktivitas.get(baris)).show(tabelAktivitas, e.getX(), e.getY());
+            }
+        });
         JScrollPane scroll = new JScrollPane(tabelAktivitas);
         // Foto: garis pemisah penuh tepat di atas baris judul kolom.
         scroll.setBorder(BorderFactory.createMatteBorder(Tema.skala(1), 0, 0, 0, Tema.GARIS_TABEL));
@@ -237,6 +270,29 @@ public class PanelDashboard extends JPanel implements Layar {
         isi.add(wadahTabel, BorderLayout.CENTER);
         kartu.add(isi, BorderLayout.CENTER);
         return kartu;
+    }
+
+    /** Popover aksi baris transaksi (foto Interaksi Kecil) — tanpa menambah kolom. */
+    private BarisPopoverAksi popoverAktivitas(Penjualan p) {
+        BarisPopoverAksi popover = new BarisPopoverAksi();
+        popover.tambah("Lihat Detail Struk", Ikon.STRUK, null, () -> bukaStruk(p.getId()));
+        popover.tambah("Cetak Ulang Struk", Ikon.PRINTER, null, () -> bukaStruk(p.getId()));
+        boolean pemilik = pengguna != null && "PEMILIK".equals(pengguna.getRole());
+        if (pemilik) {
+            popover.tambah("Void Transaksi (PIN Pemilik)", Ikon.HAPUS, Tema.BAHAYA, () -> {
+                if (!"LUNAS".equals(p.getStatus())) {
+                    Toast.peringatan(this, "Transaksi " + Ui.nomorTrx(p.getId()) + " sudah VOID.");
+                    return;
+                }
+                new DialogVoidPIN(this, konteks, pengguna, p).setVisible(true);
+                muatUlang();
+            });
+        }
+        return popover;
+    }
+
+    private void bukaStruk(long penjualanId) {
+        new DialogStruk(this, konteks, pengguna, penjualanId, this::muatUlang).setVisible(true);
     }
 
     private JPanel buatKartuPeringatan() {
@@ -498,6 +554,10 @@ public class PanelDashboard extends JPanel implements Layar {
         void setData(List<Penjualan> dataBaru) {
             data = dataBaru;
             fireTableDataChanged();
+        }
+
+        Penjualan get(int baris) {
+            return data.get(baris);
         }
 
         @Override

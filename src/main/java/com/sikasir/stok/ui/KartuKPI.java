@@ -55,6 +55,23 @@ public class KartuKPI extends PanelBulat {
     public void setNilai(String teksNilai, String teksKeterangan, Color warna) {
         nilai.setForeground(warna);
         setNilai(teksNilai, teksKeterangan);
+        keterangan.setForeground(Tema.TEKS_REDUP);
+        keterangan.setIcon(null);
+    }
+
+    /**
+     * Keterangan berwarna + ikon kecil (mis. tren naik hijau pada KPI Omzet foto L08).
+     * Status tetap dibawa teks, bukan warna semata.
+     */
+    public void setKeterangan(String teks, Color warna, Ikon ikon) {
+        keterangan.setText(teks == null || teks.isBlank() ? " " : teks);
+        keterangan.setForeground(warna);
+        if (ikon == null) {
+            keterangan.setIcon(null);
+        } else {
+            keterangan.setIcon(ikon.ikon(11, warna));
+            keterangan.setIconTextGap(Tema.skala(4));
+        }
     }
 
     public Color getWarnaNilai() {

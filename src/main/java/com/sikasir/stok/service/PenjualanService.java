@@ -57,6 +57,28 @@ public class PenjualanService {
     public record HasilPenjualan(long penjualanId, long sesiId, long total, long kembalian) {
     }
 
+    /** Data lengkap pratinjau struk (L11): transaksi + item + nama kasir. Read-only. */
+    public record StrukPenjualan(Penjualan penjualan, List<PenjualanDetail> detail, String kasir) {
+    }
+
+    /**
+     * Baca satu transaksi beserta detail & nama kasir untuk pratinjau struk.
+     * Melempar ServiceException bila transaksi tidak ditemukan.
+     */
+    public StrukPenjualan struk(long penjualanId) {
+        try (Connection k = bukaKoneksi.get()) {
+            PenjualanDao dao = new PenjualanDao(k);
+            Penjualan penjualan = dao.cariId(penjualanId)
+                    .orElseThrow(() -> new ServiceException(
+                            "Transaksi " + String.format("#TRX-%04d", penjualanId)
+                                    + " tidak ditemukan."));
+            String kasir = dao.namaKasir(penjualanId).orElse("—");
+            return new StrukPenjualan(penjualan, dao.detailUntuk(penjualanId), kasir);
+        } catch (SQLException e) {
+            throw new DbException("Gagal membaca data struk", e);
+        }
+    }
+
     /**
      * Daftar transaksi sebuah sesi (termasuk VOID) untuk Aktivitas Terbaru dan rekap Tutup Kasir.
      * Read-only; tidak mengubah angka sesi yang sudah beku.

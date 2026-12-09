@@ -76,6 +76,13 @@ public class SesiKasirDao {
     }
 
     /** Sesi TUTUP terakhir — sumber default modal awal sesi berikutnya. */
+    /** Nomor sesi berikutnya (id terakhir + 1) untuk judul dialog Buka Sesi. */
+    public long nomorBerikutnya() {
+        return Sqls.queryOne(koneksi,
+                "SELECT COALESCE(MAX(id), 0) + 1 FROM sesi_kasir",
+                ps -> { }, rs -> rs.getLong(1), "menghitung nomor sesi berikutnya").orElse(1L);
+    }
+
     public Optional<SesiKasir> sesiTutupTerakhir() {
         return Sqls.queryOne(koneksi,
                 "SELECT * FROM sesi_kasir WHERE status = 'TUTUP' ORDER BY id DESC LIMIT 1",

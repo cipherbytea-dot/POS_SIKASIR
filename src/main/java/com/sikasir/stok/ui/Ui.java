@@ -12,6 +12,7 @@ import java.util.Locale;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
+import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
@@ -57,6 +58,21 @@ public final class Ui {
         return p;
     }
 
+    /**
+     * Ratakan seluruh anak wadah {@link BoxLayout} vertikal ke kiri.
+     *
+     * <p>BoxLayout menghitung titik rata dari gabungan alignment semua anak; satu anak yang
+     * masih memakai alignment tengah (mis. strut atau kolom isian) membuat label ikut bergeser
+     * ke tengah. Dipanggil sebelum wadah dipasang agar judul dan label form selalu rata kiri.
+     */
+    public static void rataKiri(java.awt.Container wadah) {
+        for (Component anak : wadah.getComponents()) {
+            if (anak instanceof javax.swing.JComponent komponen) {
+                komponen.setAlignmentX(Component.LEFT_ALIGNMENT);
+            }
+        }
+    }
+
     /** Deretan komponen horizontal (BoxLayout X) tanpa latar. */
     public static JPanel baris(Component... anak) {
         JPanel p = transparan(null);
@@ -74,6 +90,36 @@ public final class Ui {
         kartu.setBorder(BorderFactory.createEmptyBorder(Tema.skala(padding), Tema.skala(padding),
                 Tema.skala(padding), Tema.skala(padding)));
         return kartu;
+    }
+
+    /** Bungkus chip agar tinggi pil tetap kecil dan rata tengah vertikal di dalam sel tabel. */
+    public static JPanel selChip(Chip chip) {
+        JPanel wadah = new JPanel(null) {
+            @Override
+            public void doLayout() {
+                Dimension d = chip.getPreferredSize();
+                chip.setBounds(Tema.skala(8), Math.max(0, (getHeight() - d.height) / 2),
+                        d.width, d.height);
+            }
+        };
+        wadah.setOpaque(false);
+        wadah.add(chip);
+        return wadah;
+    }
+
+    /** Bungkus tombol kecil rata kanan &amp; tengah vertikal di dalam sel tabel. */
+    public static JPanel selKanan(JComponent komponen) {
+        JPanel wadah = new JPanel(null) {
+            @Override
+            public void doLayout() {
+                Dimension d = komponen.getPreferredSize();
+                komponen.setBounds(Math.max(0, getWidth() - d.width - Tema.skala(8)),
+                        Math.max(0, (getHeight() - d.height) / 2), d.width, d.height);
+            }
+        };
+        wadah.setOpaque(false);
+        wadah.add(komponen);
+        return wadah;
     }
 
     /**
@@ -266,6 +312,87 @@ public final class Ui {
         }
     }
 
+    /**
+     * Kaki tabel berpaginasi gaya foto pemilik: info jumlah di kiri, tombol
+     * Sebelumnya / nomor halaman / Berikutnya di kanan. Latar lembut bersudut bawah.
+     */
+    public static JPanel kakiTabel(String info, int halaman, int totalHalaman,
+                                   java.util.function.IntConsumer pindah) {
+        JPanel kaki = panelBawahBulat(12, Tema.PERMUKAAN_LEMBUT);
+        kaki.setLayout(new BorderLayout());
+        kaki.setBorder(BorderFactory.createEmptyBorder(Tema.skala(6), Tema.skala(18),
+                Tema.skala(6), Tema.skala(14)));
+
+        JPanel kiri = transparan(new BorderLayout());
+        kiri.add(label(info, false, 8.75f, Tema.TEKS_REDUP), BorderLayout.WEST);
+
+        JPanel kanan = transparan(null);
+        kanan.setLayout(new BoxLayout(kanan, BoxLayout.X_AXIS));
+        JButton sebelumnya = tombolHalaman("‹  Sebelumnya", false);
+        sebelumnya.setEnabled(halaman > 0);
+        sebelumnya.addActionListener(e -> {
+            if (halaman > 0) {
+                pindah.accept(halaman - 1);
+            }
+        });
+        JButton berikutnya = tombolHalaman("Berikutnya  ›", false);
+        berikutnya.setEnabled(halaman + 1 < totalHalaman);
+        berikutnya.addActionListener(e -> {
+            if (halaman + 1 < totalHalaman) {
+                pindah.accept(halaman + 1);
+            }
+        });
+        kanan.add(sebelumnya);
+        kanan.add(Box.createHorizontalStrut(Tema.skala(6)));
+        for (int i = 0; i < totalHalaman; i++) {
+            boolean aktif = i == halaman;
+            JButton nomor = tombolHalaman(String.valueOf(i + 1), aktif);
+            final int tujuan = i;
+            nomor.addActionListener(e -> pindah.accept(tujuan));
+            kanan.add(nomor);
+            if (i < totalHalaman - 1) {
+                kanan.add(Box.createHorizontalStrut(Tema.skala(6)));
+            }
+        }
+        kanan.add(Box.createHorizontalStrut(Tema.skala(6)));
+        kanan.add(berikutnya);
+        kaki.add(kiri, BorderLayout.WEST);
+        kaki.add(kanan, BorderLayout.EAST);
+        return kaki;
+    }
+
+    private static JButton tombolHalaman(String teks, boolean aktif) {
+        JButton tombol = new JButton(teks) {
+            @Override
+            protected void paintComponent(java.awt.Graphics g) {
+                java.awt.Graphics2D g2 = (java.awt.Graphics2D) g.create();
+                g2.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING,
+                        java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setColor(getBackground());
+                g2.fill(new java.awt.geom.RoundRectangle2D.Double(0, 0, getWidth(), getHeight(),
+                        Tema.skala(7), Tema.skala(7)));
+                g2.dispose();
+                super.paintComponent(g);
+            }
+        };
+        tombol.setFont(Tema.huruf(aktif ? Font.BOLD : Font.PLAIN, 8.75f));
+        tombol.setForeground(aktif ? Color.WHITE : Tema.TEKS_LEMBUT);
+        tombol.setBackground(aktif ? Tema.AKSEN : Tema.PERMUKAAN);
+        tombol.setFocusPainted(false);
+        tombol.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(aktif ? Tema.AKSEN : Tema.GARIS, 1, true),
+                BorderFactory.createEmptyBorder(Tema.skala(2), Tema.skala(9),
+                        Tema.skala(2), Tema.skala(9))));
+        tombol.setContentAreaFilled(false);
+        tombol.setOpaque(false);
+        tombol.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
+        int tinggi = Tema.skala(24);
+        tombol.setPreferredSize(new Dimension(tombol.getPreferredSize().width, tinggi));
+        tombol.setMaximumSize(new Dimension(tombol.getPreferredSize().width, tinggi));
+        tombol.setMinimumSize(new Dimension(tombol.getPreferredSize().width, tinggi));
+        return tombol;
+    }
+
     /** Renderer angka rata kanan. */
     public static class RendererAngka extends RendererBaris {
 
@@ -314,8 +441,7 @@ public final class Ui {
         }
     }
 
-    /** Angka rupiah tanpa awalan "Rp" untuk isian (mis. 6000000 sen -> "60.000"). */
-    public static String angkaRupiah(long sen) {
+    /** Angka rupiah tanpa awalan "Rp" untuk isian (mis. 6000000 sen -> "60.000"). */    public static String angkaRupiah(long sen) {
         boolean negatif = sen < 0;
         long abs = Math.abs(sen);
         long rupiah = abs / 100;

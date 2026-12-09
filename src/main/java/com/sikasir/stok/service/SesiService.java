@@ -60,6 +60,29 @@ public class SesiService {
         }
     }
 
+    /** Nomor sesi berikutnya untuk judul tombol "Mulai Sesi #N" (foto L12). */
+    public long nomorBerikutnya() {
+        try (Connection koneksi = bukaKoneksi.get()) {
+            return new SesiKasirDao(koneksi).nomorBerikutnya();
+        } catch (SQLException e) {
+            throw new DbException("Gagal menghitung nomor sesi berikutnya", e);
+        }
+    }
+
+    /**
+     * Modal awal yang disarankan: uang fisik sesi TUTUP terakhir (PLAN §3.4 butir 4).
+     * Dialog Buka Sesi menampilkannya sebagai nilai awal yang boleh diubah.
+     */
+    public long modalAwalDisarankan() {
+        try (Connection koneksi = bukaKoneksi.get()) {
+            return new SesiKasirDao(koneksi).sesiTutupTerakhir()
+                    .map(s -> s.getUangFisik() == null ? 0L : s.getUangFisik())
+                    .orElse(0L);
+        } catch (SQLException e) {
+            throw new DbException("Gagal membaca modal awal sesi sebelumnya", e);
+        }
+    }
+
     /** Pratinjau rekonsiliasi tanpa menutup sesi. uangFisik boleh null (belum diisi). */
     public RingkasanRekonsiliasi pratinjau(Long uangFisik) {
         try (Connection k = bukaKoneksi.get()) {

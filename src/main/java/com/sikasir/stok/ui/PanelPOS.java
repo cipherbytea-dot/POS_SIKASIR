@@ -47,6 +47,7 @@ public class PanelPOS extends JPanel implements Layar {
     private Long kategoriTerpilih;
     private String kataCari = "";
     private long nomorTrx = 1;
+    private long idStrukTerakhir;
     private boolean adaSesi;
 
     private final JLabel labelJumlahProduk = Ui.label("0 produk ditampilkan", false, 8.75f, Tema.TEKS_REDUP);
@@ -87,7 +88,8 @@ public class PanelPOS extends JPanel implements Layar {
         tombolCetak = new TombolBulat("Cetak Struk", Ikon.PRINTER.ikon(14, Tema.TEKS_LEMBUT),
                 Tema.PERMUKAAN, Tema.TEKS_LEMBUT, Tema.GARIS, 9, 35, 10f, 0f);
         tombolCetak.setEnabled(false);
-        tombolCetak.setToolTipText("Pratinjau struk dibangun pada F4.3.");
+        tombolCetak.setToolTipText("Belum ada transaksi selesai pada sesi ini.");
+        tombolCetak.addActionListener(e -> pratinjauStruk());
 
         JPanel duaKolom = Ui.transparan(new BorderLayout(Tema.skala(18), 0));
         duaKolom.add(buatKiri(), BorderLayout.CENTER);
@@ -640,6 +642,9 @@ public class PanelPOS extends JPanel implements Layar {
                             + " tersimpan · Kembalian " + Ui.rupiah(hasil.kembalian()), false);
                     nomorTrx = hasil.penjualanId() + 1;
                     labelNomor.setText(Ui.nomorTrx(nomorTrx));
+                    idStrukTerakhir = hasil.penjualanId();
+                    tombolCetak.setEnabled(true);
+                    tombolCetak.setToolTipText("Pratinjau struk " + Ui.nomorTrx(idStrukTerakhir));
                     renderKeranjang();
                     muatUlang();
                 } catch (InterruptedException e) {
@@ -650,6 +655,14 @@ public class PanelPOS extends JPanel implements Layar {
                 }
             }
         }.execute();
+    }
+
+    /** Pratinjau struk transaksi terakhir yang selesai pada sesi ini (foto L11). */
+    private void pratinjauStruk() {
+        if (idStrukTerakhir <= 0) {
+            return;
+        }
+        new DialogStruk(this, konteks, pengguna, idStrukTerakhir, this::muatUlang).setVisible(true);
     }
 
     private void tampilkanPesan(String teks, boolean galat) {

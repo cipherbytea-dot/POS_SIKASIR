@@ -102,6 +102,20 @@ class SesiServiceTest {
     }
 
     @Test
+    @DisplayName("Nomor sesi berikutnya dan modal awal disarankan membaca sesi TUTUP terakhir")
+    void nomorDanModalDisarankan() {
+        assertEquals(1, sesiService.nomorBerikutnya());
+        assertEquals(0, sesiService.modalAwalDisarankan());
+
+        sesiService.bukaSesi(SYAMSU, 500_000L);
+        assertEquals(2, sesiService.nomorBerikutnya());
+        sesiService.tutupSesi(SYAMSU, "123456".toCharArray(), 420_000L, "kurang Rp 800");
+
+        assertEquals(2, sesiService.nomorBerikutnya());
+        assertEquals(420_000L, sesiService.modalAwalDisarankan());
+    }
+
+    @Test
     @DisplayName("Patokan rekonsiliasi: 300.000 + 1.045.000 − 45.000 = 1.300.000; fisik 1.288.000 → kurang 12.000, catatan wajib")
     void rekonsiliasiPatokan() throws SQLException {
         long p = buatProduk("Beras Patokan", 100, 10_450_000, 8_000_000); // Rp 104.500/pcs

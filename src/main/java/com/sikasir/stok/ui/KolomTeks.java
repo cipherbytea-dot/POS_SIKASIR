@@ -114,6 +114,14 @@ public class KolomTeks extends JPanel {
         bidang.requestFocusInWindow();
     }
 
+    /** Isi kolom rata kanan — dipakai nominal uang seperti Modal Awal Laci (foto L12). */
+    public KolomTeks rataKanan() {
+        if (bidang instanceof JTextField teks) {
+            teks.setHorizontalAlignment(JTextField.RIGHT);
+        }
+        return this;
+    }
+
     /** Komponen isian di dalam (untuk pemasangan aksi Enter). */
     public JComponent komponen() {
         return bidang;

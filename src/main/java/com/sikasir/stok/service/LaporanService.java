@@ -59,7 +59,7 @@ public class LaporanService {
     }
 
     public record RekapNota(long id, String tanggal, String nomorNota, String supplier,
-                            int jumlahItem, int totalPcs, long totalBayar) {
+                            int jumlahItem, int totalPcs, long totalBayar, String petugas) {
     }
 
     public record RekapPembelian(List<RekapNota> nota, long totalPembelian, int jumlahNota, int totalPcs) {
@@ -70,7 +70,8 @@ public class LaporanService {
     }
 
     public record RingkasanSesi(long sesiId, String mulai, String selesai, String status,
-                                long modalAwal, Long uangFisik, Long selisih, String catatanSelisih) {
+                                long modalAwal, long tunai, long pengeluaran, long penyesuaianVoid,
+                                Long uangFisik, Long selisih, String catatanSelisih) {
     }
 
     private static final Pattern NILAI_RUGI = Pattern.compile("\"nilai_kerugian_sen\":(\\d+)");
@@ -116,7 +117,7 @@ public class LaporanService {
         try (Connection k = bukaKoneksi.get()) {
             List<RekapNota> nota = new LaporanDao(k).rekapPembelian(dari.toString(), sampai.toString()).stream()
                     .map(r -> new RekapNota(r.id(), r.tanggal(), r.nomorNota(), r.supplier(),
-                            r.jumlahItem(), r.totalPcs(), r.totalBayar()))
+                            r.jumlahItem(), r.totalPcs(), r.totalBayar(), r.petugas()))
                     .toList();
             long total = nota.stream().mapToLong(RekapNota::totalBayar).sum();
             int pcs = nota.stream().mapToInt(RekapNota::totalPcs).sum();
@@ -226,8 +227,13 @@ public class LaporanService {
         try (Connection k = bukaKoneksi.get()) {
             List<RingkasanSesi> hasil = new ArrayList<>();
             for (SesiKasir s : new SesiKasirDao(k).riwayat(batas)) {
+                long tunai = new com.sikasir.stok.dao.PenjualanDao(k).perSesi(s.getId()).stream()
+                        .filter(p -> "LUNAS".equals(p.getStatus()))
+                        .mapToLong(com.sikasir.stok.model.Penjualan::getTotal)
+                        .sum();
                 hasil.add(new RingkasanSesi(s.getId(), s.getMulai(), s.getSelesai(), s.getStatus(),
-                        s.getModalAwal(), s.getUangFisik(), s.getSelisih(), s.getCatatanSelisih()));
+                        s.getModalAwal(), tunai, s.getPengeluaran(), s.getPenyesuaianVoid(),
+                        s.getUangFisik(), s.getSelisih(), s.getCatatanSelisih()));
             }
             return hasil;
         } catch (SQLException e) {

@@ -54,6 +54,14 @@ public class PanelTutupKasir extends JPanel implements Layar {
     private final PanelBulat banner = new PanelBulat(10, Tema.ABU_LEMBUT, Tema.GARIS);
     private final JLabel infoSesi = Ui.label(" ", false, 9f, Tema.TEKS_REDUP);
     private final JTextField catatan = new JTextField();
+    private final TombolBulat tombolBuka = new TombolBulat("Buka Sesi Kas",
+            Ikon.KASIR.ikon(14, Tema.TEKS_LEMBUT), Tema.PERMUKAAN, Tema.TEKS_LEMBUT,
+            Tema.GARIS, 8, 32, 10f, 0f);
+    private final TombolBulat tombolCetak = new TombolBulat("Cetak Rekap",
+            Ikon.PRINTER.ikon(14, Tema.TEKS_LEMBUT), Tema.PERMUKAAN, Tema.TEKS_LEMBUT,
+            Tema.GARIS, 8, 34, 10f, 0f);
+    private final TombolBulat tombolTutup = new TombolBulat("Konfirmasi & Tutup Kasir",
+            Ikon.BRANKAS.ikon(14, Color.WHITE), Tema.AKSEN, Color.WHITE, null, 8, 34, 10f, 0f);
 
     private SesiService.RingkasanRekonsiliasi ringkasan;
     private boolean sedangMemuat;
@@ -65,6 +73,9 @@ public class PanelTutupKasir extends JPanel implements Layar {
         setOpaque(true);
         setBackground(Tema.LATAR);
         setLayout(new BorderLayout());
+        tombolBuka.addActionListener(e -> bukaSesi());
+        tombolCetak.addActionListener(e -> cetakRekap());
+        tombolTutup.addActionListener(e -> konfirmasiTutup());
         add(buatKepala(), BorderLayout.NORTH);
         add(buatIsi(), BorderLayout.CENTER);
     }
@@ -102,15 +113,13 @@ public class PanelTutupKasir extends JPanel implements Layar {
         kiri.add(Box.createHorizontalStrut(Tema.skala(9)));
         kiri.add(teks);
 
-        TombolBulat buka = new TombolBulat("Buka Sesi Kas", Ikon.KASIR.ikon(14, Tema.TEKS_LEMBUT),
-                Tema.PERMUKAAN, Tema.TEKS_LEMBUT, Tema.GARIS, 8, 32, 10f, 0f);
-        buka.setEnabled(false);
-        buka.setToolTipText("Dialog Buka Sesi dibangun pada F4.3.");
+        tombolBuka.setEnabled(false);
+        tombolBuka.setToolTipText("Tutup sesi kas berjalan terlebih dahulu.");
         JPanel kanan = Ui.transparan(null);
         kanan.setLayout(new BoxLayout(kanan, BoxLayout.X_AXIS));
         kanan.add(chipSesi);
         kanan.add(Box.createHorizontalStrut(Tema.skala(12)));
-        kanan.add(buka);
+        kanan.add(tombolBuka);
 
         kepala.add(kiri, BorderLayout.WEST);
         kepala.add(kanan, BorderLayout.EAST);
@@ -300,19 +309,14 @@ public class PanelTutupKasir extends JPanel implements Layar {
         kiri.add(Box.createHorizontalStrut(Tema.skala(10)));
         kiri.add(teks);
 
-        TombolBulat cetak = new TombolBulat("Cetak Rekap", Ikon.PRINTER.ikon(14, Tema.TEKS_LEMBUT),
-                Tema.PERMUKAAN, Tema.TEKS_LEMBUT, Tema.GARIS, 8, 34, 10f, 0f);
-        cetak.setEnabled(false);
-        cetak.setToolTipText("Cetak rekap dibangun pada F4.3.");
-        TombolBulat tutup = new TombolBulat("Konfirmasi & Tutup Kasir", Ikon.BRANKAS.ikon(14, Color.WHITE),
-                Tema.AKSEN, Color.WHITE, null, 8, 34, 10f, 0f);
-        tutup.setEnabled(false);
-        tutup.setToolTipText("Konfirmasi PIN Kasir dibangun pada F4.3.");
+        tombolCetak.setEnabled(false);
+        tombolTutup.setEnabled(false);
+        tombolTutup.setToolTipText("Belum ada sesi kas AKTIF.");
         JPanel kanan = Ui.transparan(null);
         kanan.setLayout(new BoxLayout(kanan, BoxLayout.X_AXIS));
-        kanan.add(cetak);
+        kanan.add(tombolCetak);
         kanan.add(Box.createHorizontalStrut(Tema.skala(10)));
-        kanan.add(tutup);
+        kanan.add(tombolTutup);
 
         banner.add(kiri, BorderLayout.WEST);
         banner.add(kanan, BorderLayout.EAST);
@@ -332,6 +336,31 @@ public class PanelTutupKasir extends JPanel implements Layar {
                 false, 8.75f, Tema.TEKS_REDUP), BorderLayout.EAST);
         kaki.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(34)));
         return kaki;
+    }
+
+    private void bukaSesi() {
+        new DialogBukaSesi(this, konteks, pengguna, this::muatUlang).setVisible(true);
+    }
+
+    private void cetakRekap() {
+        if (ringkasan == null) {
+            Toast.galat(this, "Belum ada sesi kas AKTIF untuk dicetak.");
+            return;
+        }
+        if (Cetak.cetak(this, this, "Rekap Kas Harian")) {
+            Toast.sukses(this, "Rekap kas harian dikirim ke printer.");
+        }
+    }
+
+    private void konfirmasiTutup() {
+        Long fisik = Ui.parseRupiah(inputFisik.getText());
+        if (fisik == null) {
+            Toast.galat(this, "Isi Uang Fisik terlebih dahulu sebelum menutup kasir.");
+            inputFisik.requestFocusInWindow();
+            return;
+        }
+        new DialogPINKonfirmasi(this, konteks, pengguna, fisik, catatan.getText(),
+                this::muatUlang).setVisible(true);
     }
 
     @Override
@@ -404,7 +433,12 @@ public class PanelTutupKasir extends JPanel implements Layar {
             nilaiVoid.setText("—");
             nilaiSaldo.setText("—");
             tampilkanBanner(0, Tema.ABU_LEMBUT, Tema.GARIS, "Belum ada sesi kas AKTIF",
-                    "Buka sesi kas terlebih dahulu (dialog Buka Sesi dibangun pada F4.3).", Ikon.INFO, Tema.TEKS_REDUP);
+                    "Buka sesi kas terlebih dahulu untuk mulai berjualan.", Ikon.INFO, Tema.TEKS_REDUP);
+            tombolBuka.setEnabled(true);
+            tombolBuka.setToolTipText("Buka sesi kas baru");
+            tombolCetak.setEnabled(false);
+            tombolTutup.setEnabled(false);
+            tombolTutup.setToolTipText("Belum ada sesi kas AKTIF.");
             return;
         }
         chipSesi.setTeks("Sesi #" + sesi.getId() + " · " + statusText(sesi.getStatus()));
@@ -420,6 +454,11 @@ public class PanelTutupKasir extends JPanel implements Layar {
         nilaiSaldo.setText(Ui.rupiah(ringkasan.saldoSeharusnya()));
         infoSesi.setText("Sesi #" + sesi.getId() + " · Dibuka oleh " + data.namaPembuka()
                 + " pukul " + TanggalWaktu.formatJam(sesi.getMulai()) + " · Status: " + sesi.getStatus());
+        tombolBuka.setEnabled(false);
+        tombolBuka.setToolTipText("Tutup sesi kas berjalan terlebih dahulu.");
+        tombolCetak.setEnabled(true);
+        tombolTutup.setEnabled(true);
+        tombolTutup.setToolTipText("Konfirmasi penutupan dengan PIN Kasir.");
         hitungLokal();
     }
 

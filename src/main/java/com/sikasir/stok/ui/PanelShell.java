@@ -49,10 +49,17 @@ public class PanelShell extends JPanel {
         isi.setOpaque(true);
         isi.setBackground(Tema.LATAR);
         if (pemilik) {
-            // Layar pemilik (L08-L10) dibangun pada F4.3; placeholder menjaga navigasi tetap utuh.
-            for (String nama : new String[] {"Dashboard", "Laporan", "Pengaturan"}) {
-                isi.add(bungkusPlaceholder(nama, "Layar ini dibangun pada F4.3."), nama);
-            }
+            PanelDashboardPemilik dashboard = new PanelDashboardPemilik(konteks, pengguna);
+            PanelLaporan laporan = new PanelLaporan(konteks, pengguna);
+            PanelPengaturan pengaturan = new PanelPengaturan(konteks, pengguna);
+
+            daftarLayar.put("Dashboard", dashboard);
+            daftarLayar.put("Laporan", laporan);
+            daftarLayar.put("Pengaturan", pengaturan);
+
+            isi.add(dashboard, "Dashboard");
+            isi.add(laporan, "Laporan");
+            isi.add(pengaturan, "Pengaturan");
         } else {
             PanelDashboard dashboard = new PanelDashboard(konteks, pengguna, this::tampilkan);
             PanelPOS pos = new PanelPOS(konteks, pengguna);

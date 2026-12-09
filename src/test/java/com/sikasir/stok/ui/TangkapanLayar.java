@@ -88,6 +88,10 @@ public final class TangkapanLayar {
         }
 
         KonteksAplikasi konteks = new KonteksAplikasi();
+        if (opsi.get("dialog") != null) {
+            tangkapDialog(konteks, mode, opsi, keluaran);
+            Runtime.getRuntime().halt(0);
+        }
         JPanel isi;
         switch (mode) {
             case "login" -> {
@@ -132,6 +136,15 @@ public final class TangkapanLayar {
 
         // Beri waktu pewarnaan, deteksi printer, dan timer jam selesai sebelum ditangkap.
         Thread.sleep(1200);
+        if (opsi.get("tab") != null) {
+            SwingUtilities.invokeAndWait(() -> {
+                PanelLaporan laporan = cariKomponen(isi, PanelLaporan.class);
+                if (laporan != null) {
+                    laporan.bukaTab(opsi.get("tab"));
+                }
+            });
+            Thread.sleep(500);
+        }
         if (opsi.containsKey("pos-isi")) {
             int jumlah = Integer.parseInt(opsi.getOrDefault("pos-isi", "3"));
             SwingUtilities.invokeAndWait(() -> klikProduk(isi, jumlah));
@@ -190,6 +203,119 @@ public final class TangkapanLayar {
     }
 
     private record UserBundle(com.sikasir.stok.model.User pengguna) {
+    }
+
+    /**
+     * Tangkap komponen dialog L11/L12 (struk, void, buka sesi, PIN, popover) tanpa
+     * menampilkan jendela — hasilnya dipakai membandingkan dengan foto acuan.
+     */
+    private static void tangkapDialog(KonteksAplikasi konteks, String mode, Map<String, String> opsi,
+                                      String keluaran) throws Exception {
+        String jenis = opsi.get("dialog");
+        UserBundle bundle = switch (mode) {
+            case "owner" -> login(konteks, "owner", wajib(opsi, "username"), opsi.get("password"),
+                    wajib(opsi, "pin").toCharArray());
+            case "kasir" -> login(konteks, "kasir", wajib(opsi, "username"), null,
+                    wajib(opsi, "pin").toCharArray());
+            default -> throw new IllegalArgumentException("Dialog butuh mode kasir/owner.");
+        };
+
+        long idPenjualan = konteks.penjualan().nomorBerikutnya() - 1;
+        if (opsi.containsKey("jual-struk")) {
+            idPenjualan = jualStrukContoh(konteks, bundle.pengguna().getId());
+        }
+
+        AtomicReference<javax.swing.JDialog> ref = new AtomicReference<>();
+        AtomicReference<BarisPopoverAksi> refPopover = new AtomicReference<>();
+        long id = idPenjualan;
+        com.sikasir.stok.model.Penjualan penjualan = id > 0
+                ? konteks.penjualan().struk(id).penjualan() : null;
+        switch (jenis) {
+            case "struk" -> SwingUtilities.invokeAndWait(() -> ref.set(new DialogStruk(null, konteks,
+                    bundle.pengguna(), id, () -> { })));
+            case "void" -> SwingUtilities.invokeAndWait(() -> ref.set(new DialogVoidPIN(null, konteks,
+                    bundle.pengguna(), penjualan)));
+            case "buka-sesi" -> SwingUtilities.invokeAndWait(() -> ref.set(new DialogBukaSesi(null,
+                    konteks, bundle.pengguna(), () -> { })));
+            case "pin" -> {
+                Long uang = Ui.parseRupiah(opsi.getOrDefault("uang", "1.288.000"));
+                SwingUtilities.invokeAndWait(() -> ref.set(new DialogPINKonfirmasi(null, konteks,
+                        bundle.pengguna(), uang == null ? 0 : uang, null, () -> { })));
+            }
+            case "popover" -> SwingUtilities.invokeAndWait(() -> refPopover.set(new BarisPopoverAksi()
+                    .tambah("Lihat Detail Struk", Ikon.STRUK, null, () -> { })
+                    .tambah("Cetak Ulang Struk", Ikon.PRINTER, null, () -> { })
+                    .tambah("Void Transaksi (PIN Pemilik)", Ikon.HAPUS, Tema.BAHAYA, () -> { })));
+            case "popover-produk" -> SwingUtilities.invokeAndWait(() -> refPopover.set(
+                    new BarisPopoverAksi()
+                            .tambah("Ubah Harga & Rasio Dus", Ikon.PENSIL, null, () -> { })
+                            .tambah("Stock Opname Cepat", Ikon.PAPAN_CENTANG, null, () -> { })
+                            .tambah("Perbarui Tanggal Kedaluwarsa", Ikon.KALENDER, null, () -> { })
+                            .tambah("Nonaktifkan Produk (Arsip)", Ikon.HAPUS, Tema.BAHAYA, () -> { })));
+            default -> throw new IllegalArgumentException("Jenis dialog tidak dikenal: " + jenis);
+        }
+
+        Thread.sleep(900);
+
+        File berkas = new File(keluaran);
+        if (berkas.getParentFile() != null) {
+            berkas.getParentFile().mkdirs();
+        }
+        if (refPopover.get() != null) {
+            JPanel konten = refPopover.get().konten();
+            simpanKomponen(konten, berkas);
+        } else {
+            simpanKomponen(ref.get().getContentPane(), berkas);
+        }
+        System.out.println("Tangkapan dialog " + jenis + " → " + berkas);
+    }
+
+    /** Simpan komponen apa adanya setelah tata letak dipaksa selesai (tanpa Robot). */
+    private static void simpanKomponen(java.awt.Component komponen, File berkas) throws Exception {
+        AtomicReference<BufferedImage> gambar = new AtomicReference<>();
+        SwingUtilities.invokeAndWait(() -> {
+            java.awt.Dimension ukuran = komponen.getPreferredSize();
+            komponen.setSize(ukuran.width, ukuran.height);
+            paksaLetak(komponen);
+            BufferedImage citra = new BufferedImage(Math.max(1, komponen.getWidth()),
+                    Math.max(1, komponen.getHeight()), BufferedImage.TYPE_INT_RGB);
+            Graphics2D g2 = citra.createGraphics();
+            g2.setColor(Tema.LATAR_MASUK);
+            g2.fillRect(0, 0, citra.getWidth(), citra.getHeight());
+            komponen.printAll(g2);
+            g2.dispose();
+            gambar.set(citra);
+        });
+        ImageIO.write(gambar.get(), "png", berkas);
+    }
+
+    private static void paksaLetak(java.awt.Component komponen) {
+        if (komponen instanceof java.awt.Container wadah) {
+            wadah.doLayout();
+            for (java.awt.Component anak : wadah.getComponents()) {
+                paksaLetak(anak);
+            }
+        }
+    }
+
+    /** Jual contoh struk foto #TRX-0048: Aqua 2 + Indomie 3 + Teh Pucuk 1, tunai 50.000. */
+    private static long jualStrukContoh(KonteksAplikasi konteks, long userId) {
+        List<String> nama = List.of("Aqua Botol 600 ml", "Indomie Goreng Original",
+                "Teh Pucuk Harum 350 ml");
+        int[] qty = {2, 3, 1};
+        List<com.sikasir.stok.model.Produk> produk =
+                konteks.master().cariProdukAktif(null, null, Integer.MAX_VALUE, 0);
+        List<com.sikasir.stok.service.PenjualanService.ItemKeranjang> item = new ArrayList<>();
+        for (int i = 0; i < nama.size(); i++) {
+            final int idx = i;
+            com.sikasir.stok.model.Produk p = produk.stream()
+                    .filter(x -> x.getNama().equals(nama.get(idx))).findFirst()
+                    .orElseThrow(() -> new IllegalStateException(
+                            "Produk demo tidak ditemukan: " + nama.get(idx)));
+            item.add(new com.sikasir.stok.service.PenjualanService.ItemKeranjang(p.getId(), qty[idx]));
+        }
+        return konteks.penjualan().jual(new com.sikasir.stok.service.PenjualanService.PermintaanPenjualan(
+                userId, item, 5_000_000L)).penjualanId();
     }
 
     private static void cetakUkuran(java.awt.Component komponen, int kedalaman) {

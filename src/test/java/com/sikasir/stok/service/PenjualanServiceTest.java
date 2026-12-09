@@ -121,6 +121,22 @@ class PenjualanServiceTest {
     }
 
     @Test
+    @DisplayName("struk: transaksi + detail + nama kasir; transaksi tak dikenal ditolak")
+    void strukLengkap() throws SQLException {
+        bukaSesi(300_000);
+        long p = buatProduk("Teh Pucuk Harum", 10, 450_000, 310_000);
+        PenjualanService.HasilPenjualan hasil = service.jual(new PenjualanService.PermintaanPenjualan(
+                2, List.of(new PenjualanService.ItemKeranjang(p, 1)), 500_000));
+
+        PenjualanService.StrukPenjualan struk = service.struk(hasil.penjualanId());
+        assertEquals(hasil.penjualanId(), struk.penjualan().getId());
+        assertEquals(1, struk.detail().size());
+        assertEquals("Teh Pucuk Harum", struk.detail().get(0).getNamaProdukSnapshot());
+        assertEquals("Syamsu Rizal", struk.kasir());
+        assertThrows(ServiceException.class, () -> service.struk(9_999));
+    }
+
+    @Test
     @DisplayName("Anti stok-minus: transaksi melebihi stok ditolak seluruhnya (rollback)")
     void stokKurangDitolak() throws SQLException {
         bukaSesi(300_000);

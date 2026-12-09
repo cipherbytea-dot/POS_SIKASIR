@@ -19,7 +19,7 @@ public final class TanggalWaktu {
 
     private static final Locale LOCALE_ID = Locale.forLanguageTag("id-ID");
     private static final DateTimeFormatter FORMAT_TANGGAL_ID =
-            DateTimeFormatter.ofPattern("d MMM yyyy", LOCALE_ID);
+            DateTimeFormatter.ofPattern("dd MMM yyyy", LOCALE_ID);
     private static final DateTimeFormatter FORMAT_JAM =
             DateTimeFormatter.ofPattern("HH:mm");
 

@@ -72,20 +72,22 @@ public class LaporanDao {
     }
 
     public record RekapNota(long id, String tanggal, String nomorNota, String supplier,
-                            int jumlahItem, int totalPcs, long totalBayar) {
+                            int jumlahItem, int totalPcs, long totalBayar, String petugas) {
     }
 
     public List<RekapNota> rekapPembelian(String dari, String sampai) {
         return Sqls.query(koneksi,
                 "SELECT p.id, p.tanggal, p.nomor_nota, s.nama AS supplier, p.total_bayar, "
                         + "(SELECT COUNT(*) FROM pembelian_detail pd WHERE pd.pembelian_id = p.id) AS jumlah_item, "
-                        + "(SELECT COALESCE(SUM(pd.qty_pcs), 0) FROM pembelian_detail pd WHERE pd.pembelian_id = p.id) AS total_pcs "
+                        + "(SELECT COALESCE(SUM(pd.qty_pcs), 0) FROM pembelian_detail pd WHERE pd.pembelian_id = p.id) AS total_pcs, "
+                        + "u.nama_lengkap AS petugas "
                         + "FROM pembelian p JOIN supplier s ON s.id = p.supplier_id "
+                        + "JOIN users u ON u.id = p.user_id "
                         + "WHERE p.tanggal BETWEEN ? AND ? ORDER BY p.tanggal DESC, p.id DESC",
                 ps -> { ps.setString(1, dari); ps.setString(2, sampai); },
                 rs -> new RekapNota(rs.getLong("id"), rs.getString("tanggal"), rs.getString("nomor_nota"),
                         rs.getString("supplier"), rs.getInt("jumlah_item"), rs.getInt("total_pcs"),
-                        rs.getLong("total_bayar")),
+                        rs.getLong("total_bayar"), rs.getString("petugas")),
                 "membaca rekap pembelian");
     }
 

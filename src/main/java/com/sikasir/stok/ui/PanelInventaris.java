@@ -28,6 +28,7 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
 import javax.swing.table.AbstractTableModel;
 import javax.swing.table.DefaultTableCellRenderer;
@@ -224,12 +225,37 @@ public class PanelInventaris extends JPanel implements Layar {
         tabel.getColumnModel().getColumn(7).setCellRenderer(new RendererAksi());
         tabel.addMouseListener(new MouseAdapter() {
             @Override
+            public void mousePressed(MouseEvent e) {
+                tampilkanPopover(e);
+            }
+
+            @Override
+            public void mouseReleased(MouseEvent e) {
+                tampilkanPopover(e);
+            }
+
+            @Override
             public void mouseClicked(MouseEvent e) {
                 int baris = tabel.rowAtPoint(e.getPoint());
+                if (baris < 0) {
+                    return;
+                }
                 int kolom = tabel.columnAtPoint(e.getPoint());
-                if (baris >= 0 && kolom == 7) {
+                if (kolom == 7 || e.getClickCount() == 2) {
                     bukaForm(model.produkDi(baris));
                 }
+            }
+
+            private void tampilkanPopover(MouseEvent e) {
+                if (!e.isPopupTrigger()) {
+                    return;
+                }
+                int baris = tabel.rowAtPoint(e.getPoint());
+                if (baris < 0) {
+                    return;
+                }
+                tabel.setRowSelectionInterval(baris, baris);
+                popoverProduk(model.produkDi(baris)).show(tabel, e.getX(), e.getY());
             }
         });
 
@@ -394,7 +420,7 @@ public class PanelInventaris extends JPanel implements Layar {
     private void renderChip() {
         panelChip.removeAll();
         String[][] opsi = {{"semua", "Semua"}, {"menipis", "Menipis / Habis"},
-            {"kedaluwarsa", "Kedaluwarsa ≤ 14 hr"}};
+            {"kedaluwarsa", "Kedaluwarsa maks. 14 hr"}};
         boolean pertama = true;
         for (String[] o : opsi) {
             if (!pertama) {
@@ -476,6 +502,50 @@ public class PanelInventaris extends JPanel implements Layar {
                     Thread.currentThread().interrupt();
                 } catch (ExecutionException e) {
                     infoJumlah.setText("Gagal memuat produk: " + pesan(e.getCause()));
+                }
+            }
+        }.execute();
+    }
+
+    /** Popover aksi baris produk (foto Interaksi Kecil): harga, opname, kedaluwarsa, arsip. */
+    private BarisPopoverAksi popoverProduk(Produk p) {
+        BarisPopoverAksi popover = new BarisPopoverAksi();
+        popover.tambah("Ubah Harga & Rasio Dus", Ikon.PENSIL, null, () -> bukaForm(p));
+        popover.tambah("Stock Opname Cepat", Ikon.PAPAN_CENTANG, null,
+                () -> navigasi.accept("Stock Opname"));
+        popover.tambah("Perbarui Tanggal Kedaluwarsa", Ikon.KALENDER, null, () -> bukaForm(p));
+        popover.tambah("Nonaktifkan Produk (Arsip)", Ikon.HAPUS, Tema.BAHAYA,
+                () -> konfirmasiArsip(p));
+        return popover;
+    }
+
+    /** Nonaktifkan produk tanpa menghapus riwayatnya (PLAN §4.3: dilarang hard-delete). */
+    private void konfirmasiArsip(Produk p) {
+        int jawab = javax.swing.JOptionPane.showConfirmDialog(this,
+                "Nonaktifkan \"" + p.getNama() + "\"?\nRiwayat transaksi tetap tersimpan.",
+                "Nonaktifkan Produk", javax.swing.JOptionPane.YES_NO_OPTION,
+                javax.swing.JOptionPane.WARNING_MESSAGE);
+        if (jawab != javax.swing.JOptionPane.YES_OPTION) {
+            return;
+        }
+        new SwingWorker<Void, Void>() {
+            @Override
+            protected Void doInBackground() {
+                konteks.master().setProdukAktif(pengguna.getId(), p.getId(), false);
+                return null;
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    get();
+                    Toast.sukses(PanelInventaris.this,
+                            "Produk " + p.getNama() + " dinonaktifkan (arsip).");
+                    muatUlang();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                } catch (ExecutionException e) {
+                    Toast.galat(PanelInventaris.this, pesan(e.getCause()));
                 }
             }
         }.execute();

@@ -63,6 +63,15 @@ public class PenjualanDao {
                 PenjualanDao::detailDariResultSet, "membaca detail penjualan");
     }
 
+    /** Nama kasir pencatat transaksi — dipakai pratinjau struk (read-only). */
+    public Optional<String> namaKasir(long penjualanId) {
+        return Sqls.queryOne(koneksi,
+                "SELECT u.nama_lengkap FROM penjualan p JOIN users u ON u.id = p.user_id "
+                        + "WHERE p.id = ?",
+                ps -> ps.setLong(1, penjualanId),
+                rs -> rs.getString(1), "membaca nama kasir penjualan");
+    }
+
     public List<Penjualan> terbaru(int batas) {
         return Sqls.query(koneksi, "SELECT * FROM penjualan ORDER BY waktu DESC, id DESC LIMIT ?",
                 ps -> ps.setInt(1, batas),
