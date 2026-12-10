@@ -7,7 +7,10 @@ import java.awt.Component;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
 import java.awt.GridLayout;
+import java.awt.Insets;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.time.LocalDate;
@@ -142,7 +145,7 @@ public class PanelDashboard extends JPanel implements Layar {
 
         JPanel bawah = Ui.transparan(new BorderLayout(Tema.skala(10), 0));
         JPanel kartuPeringatan = buatKartuPeringatan();
-        kartuPeringatan.setPreferredSize(new Dimension(Tema.skala(492), Tema.skala(207)));
+        kartuPeringatan.setPreferredSize(new Dimension(Tema.skala(482), Tema.skala(207)));
         bawah.add(buatKartuAktivitas(), BorderLayout.CENTER);
         bawah.add(kartuPeringatan, BorderLayout.EAST);
         bawah.setPreferredSize(new Dimension(Tema.skala(1000), Tema.skala(207)));
@@ -171,12 +174,27 @@ public class PanelDashboard extends JPanel implements Layar {
         teks.add(Ui.label(judul, true, 10.5f, Tema.TEKS));
         teks.add(Ui.label(subjudul, false, 8.75f, Tema.TEKS_REDUP));
 
-        JPanel isi = Ui.transparan(new BorderLayout());
-        isi.add(wadahIkon, BorderLayout.WEST);
-        JPanel kanan = Ui.transparan(new BorderLayout());
-        kanan.setBorder(BorderFactory.createEmptyBorder(0, Tema.skala(10), 0, 0));
-        kanan.add(teks, BorderLayout.NORTH);
-        isi.add(kanan, BorderLayout.CENTER);
+        // Ikon tetap persegi 34x34 dan teks rata tengah vertikal seperti foto; sebelumnya
+        // BorderLayout meregangkan wadah ikon setinggi kartu sehingga tampak lonjong.
+        JPanel isi = Ui.transparan(new GridBagLayout());
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.gridy = 0;
+        gbc.anchor = GridBagConstraints.WEST;
+        gbc.gridx = 0;
+        isi.add(wadahIkon, gbc);
+
+        JPanel kanan = Ui.transparan(new GridBagLayout());
+        GridBagConstraints gbcTeks = new GridBagConstraints();
+        gbcTeks.gridx = 0;
+        gbcTeks.gridy = 0;
+        gbcTeks.weightx = 1;
+        gbcTeks.anchor = GridBagConstraints.WEST;
+        kanan.add(teks, gbcTeks);
+        gbc.gridx = 1;
+        gbc.weightx = 1;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.insets = new Insets(0, Tema.skala(10), 0, 0);
+        isi.add(kanan, gbc);
         kartu.add(isi, BorderLayout.CENTER);
 
         if (tujuan == null) {
@@ -306,20 +324,23 @@ public class PanelDashboard extends JPanel implements Layar {
     }
 
     private JPanel buatKartuPeringatan() {
-        PanelBulat kartu = Ui.kartu(16);
-        kartu.setBorder(BorderFactory.createEmptyBorder(Tema.skala(13), Tema.skala(16),
-                0, Tema.skala(16)));
+        PanelBulat kartu = new PanelBulat(14, Tema.PERMUKAAN, Tema.GARIS_KARTU);
+        kartu.setLayout(new BorderLayout());
+        // Baris peringatan pada foto menempel penuh ke tepi kartu; hanya judul yang menjorok.
+        kartu.setPotongIsi(true);
+
         JPanel kepala = Ui.transparan(new BorderLayout());
+        kepala.setBorder(BorderFactory.createEmptyBorder(Tema.skala(13), Tema.skala(19),
+                Tema.skala(13), Tema.skala(19)));
         kepala.add(Ui.label("Peringatan", true, 13f, Tema.TEKS), BorderLayout.WEST);
         kepala.add(jumlahPeringatan, BorderLayout.EAST);
-        isiPeringatan.setLayout(new BoxLayout(isiPeringatan, BoxLayout.Y_AXIS));
 
+        // Latar baris peringatan menutup penuh lebar kartu seperti foto; sudut membulat
+        // ditangani oleh potongan kartu, bukan oleh masing-masing baris.
+        isiPeringatan.setLayout(new BoxLayout(isiPeringatan, BoxLayout.Y_AXIS));
         JPanel isi = Ui.transparan(new BorderLayout());
         isi.add(kepala, BorderLayout.NORTH);
-        JPanel bungkus = Ui.transparan(new BorderLayout());
-        bungkus.setBorder(BorderFactory.createEmptyBorder(Tema.skala(15), 0, 0, 0));
-        bungkus.add(isiPeringatan, BorderLayout.NORTH);
-        isi.add(bungkus, BorderLayout.CENTER);
+        isi.add(isiPeringatan, BorderLayout.CENTER);
         kartu.add(isi, BorderLayout.CENTER);
         return kartu;
     }
@@ -481,7 +502,7 @@ public class PanelDashboard extends JPanel implements Layar {
             String teks = jam == null ? "Stok habis · perlu restok segera"
                     : "Stok habis sejak " + jam;
             isiPeringatan.add(barisPeringatan(p.getNama(), teks,
-                    Tema.BARIS_MERAH, Tema.MERAH_GARIS, Tema.BAHAYA, Ikon.SERU));
+                    Tema.BARIS_MERAH, Tema.BAHAYA, Ikon.SERU));
             isiPeringatan.add(Ui.jarak(1));
         }
         for (Produk p : menipis) {
@@ -490,7 +511,7 @@ public class PanelDashboard extends JPanel implements Layar {
             }
             isiPeringatan.add(barisPeringatan(p.getNama(),
                     "Sisa " + p.getStokPcs() + " · minimum " + p.getStokMinimum(),
-                    Tema.BARIS_KUNING, Tema.KUNING_GARIS, Tema.KUNING, Ikon.PERINGATAN));
+                    Tema.BARIS_KUNING, Tema.KUNING, Ikon.PERINGATAN));
             isiPeringatan.add(Ui.jarak(1));
         }
         for (Produk p : kedaluwarsa) {
@@ -502,7 +523,7 @@ public class PanelDashboard extends JPanel implements Layar {
             String teks = hari < 0 ? "Sudah kedaluwarsa " + (-hari) + " hari lalu"
                     : "Kedaluwarsa " + hari + " hari lagi";
             isiPeringatan.add(barisPeringatan(p.getNama(), teks,
-                    Tema.BARIS_KUNING, Tema.KUNING_GARIS, Tema.KUNING, Ikon.JAM));
+                    Tema.BARIS_KUNING, Tema.KUNING, Ikon.JAM));
             isiPeringatan.add(Ui.jarak(1));
         }
         if (total == 0) {
@@ -514,14 +535,16 @@ public class PanelDashboard extends JPanel implements Layar {
         isiPeringatan.repaint();
     }
 
-    private JPanel barisPeringatan(String judul, String keterangan, Color isi, Color garis,
+    private JPanel barisPeringatan(String judul, String keterangan, Color isi,
                                    Color warna, Ikon ikon) {
-        PanelBulat baris = new PanelBulat(9, isi, garis);
-        baris.setLayout(new BorderLayout());
-        baris.setBorder(BorderFactory.createEmptyBorder(Tema.skala(8), Tema.skala(10),
-                Tema.skala(8), Tema.skala(10)));
+        // Foto acuan: latar baris menempel penuh dari tepi kiri ke tepi kanan kartu, tanpa
+        // sudut membulat dan tanpa jarak samping; hanya isi teks yang diberi padding.
+        JPanel baris = new JPanel(new BorderLayout());
+        baris.setBackground(isi);
+        baris.setBorder(BorderFactory.createEmptyBorder(Tema.skala(9), Tema.skala(13),
+                Tema.skala(9), Tema.skala(13)));
         JLabel lambang = new JLabel(ikon.ikon(15, warna));
-        lambang.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, Tema.skala(8)));
+        lambang.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, Tema.skala(7)));
         JPanel teks = Ui.transparan(null);
         teks.setLayout(new BoxLayout(teks, BoxLayout.Y_AXIS));
         teks.add(Ui.label(judul, true, 9.25f, Tema.TEKS));
@@ -609,22 +632,18 @@ public class PanelDashboard extends JPanel implements Layar {
         @Override
         public Component getTableCellRendererComponent(JTable tabel, Object nilai, boolean dipilih,
                                                        boolean fokus, int baris, int kolom) {
-            JPanel wadah = Ui.transparan(new BorderLayout());
-            wadah.setBackground(Tema.PERMUKAAN);
             String teks = String.valueOf(nilai);
             boolean lunas = "Selesai".equals(teks);
             Chip chip = lunas
-                    ? new Chip(teks, Ikon.CENTANG, Tema.HIJAU_LEMBUT, Tema.SUKSES_TERANG,
-                            Tema.HIJAU_GARIS, Tema.SUKSES_TERANG, 20, 8.5f, 6, 3)
-                    : new Chip(teks, Ikon.SILANG, Tema.ABU_LEMBUT, Tema.TEKS_REDUP,
-                            Tema.GARIS, Tema.TEKS_REDUP, 20, 8.5f, 6, 3);
-            JPanel bungkus = Ui.transparan(new BorderLayout());
-            bungkus.add(chip, BorderLayout.WEST);
-            wadah.add(bungkus, BorderLayout.CENTER);
-            if (dipilih) {
-                wadah.setOpaque(true);
-                wadah.setBackground(Tema.BIRU_LEMBUT);
-            }
+                    ? new Chip(teks, Ikon.CENTANG_LINGKAR, Tema.HIJAU_LEMBUT, Tema.SUKSES_TERANG,
+                            Tema.HIJAU_GARIS, Tema.SUKSES_TERANG, 20, 9.25f, 7, 3, 11)
+                    : new Chip(teks, Ikon.SILANG_LINGKAR, Tema.ABU_LEMBUT, Tema.TEKS_REDUP,
+                            Tema.GARIS, Tema.TEKS_REDUP, 20, 9.25f, 7, 3, 11);
+            // selChip mempertahankan tinggi pil 20 px dan rata tengah vertikal; sebelumnya
+            // BorderLayout meregangkan chip setinggi baris sehingga tampak seperti lingkaran.
+            JPanel wadah = Ui.selChip(chip);
+            wadah.setOpaque(true);
+            wadah.setBackground(dipilih ? Tema.BIRU_LEMBUT : Tema.PERMUKAAN);
             return wadah;
         }
     }

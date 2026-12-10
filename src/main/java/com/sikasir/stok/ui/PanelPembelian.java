@@ -88,8 +88,16 @@ public class PanelPembelian extends JPanel implements Layar {
                 Tema.skala(16), Tema.skala(20)));
 
         Chip info = new Chip("Pembelian tidak mengubah tanggal kedaluwarsa", Ikon.INFO,
-                Tema.PERMUKAAN, Tema.TEKS_LEMBUT, Tema.GARIS, Tema.AKSEN, 24, 8.75f, 10, 5);
-        JPanel aksi = Ui.baris(info);
+                Tema.PERMUKAAN, Tema.TEKS_LEMBUT, Tema.GARIS, Tema.AKSEN, 20, 9.25f, 11, 6, 14);
+        // Bungkus berukuran tetap: BoxLayout pada baris judul mengecilkan tinggi komponen
+        // non-kontainer, sehingga pipih kalau chip dipasang langsung.
+        JPanel wadahInfo = Ui.transparan(new BorderLayout());
+        wadahInfo.add(info, BorderLayout.CENTER);
+        Dimension ukuranInfo = new Dimension(info.getPreferredSize().width, Tema.skala(20));
+        wadahInfo.setPreferredSize(ukuranInfo);
+        wadahInfo.setMinimumSize(ukuranInfo);
+        wadahInfo.setMaximumSize(ukuranInfo);
+        JPanel aksi = Ui.baris(wadahInfo);
         JPanel kepala = Ui.judulLayar("Stok masuk · konversi dus ke pcs & moving average HPP",
                 "Pembelian / Stok Masuk", aksi);
         kepala.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(64)));
@@ -162,7 +170,7 @@ public class PanelPembelian extends JPanel implements Layar {
                 BorderFactory.createEmptyBorder(Tema.skala(14), Tema.skala(14),
                         Tema.skala(14), Tema.skala(14))));
         String[] judul = {"No", "Produk", "Satuan", "Qty", "Harga Beli", "Subtotal", "Hapus"};
-        int[] bobot = {3, 32, 13, 10, 11, 12, 5};
+        int[] bobot = {3, 32, 13, 7, 13, 13, 5};
         for (int i = 0; i < judul.length; i++) {
             GridBagConstraints gbc = new GridBagConstraints();
             gbc.gridx = i;
@@ -171,7 +179,7 @@ public class PanelPembelian extends JPanel implements Layar {
             gbc.insets = new Insets(0, 0, 0, Tema.skala(6));
             JLabel l = Ui.label(judul[i], true, 9f, Tema.TEKS_REDUP);
             if (i >= 3) {
-                l.setHorizontalAlignment(i == 6 ? SwingConstants.CENTER : SwingConstants.RIGHT);
+                l.setHorizontalAlignment(SwingConstants.RIGHT);
             }
             lebarkanNol(l);
             kepala.add(l, gbc);
@@ -182,6 +190,9 @@ public class PanelPembelian extends JPanel implements Layar {
         isiBaris.add(panelBaris, BorderLayout.NORTH);
         JScrollPane scroll = Ui.gulung(isiBaris);
         scroll.getViewport().setBackground(Tema.PERMUKAAN);
+        // Sembunyikan lebar scrollbar agar lebar baris sama persis dengan baris judul;
+        // gulir tetap bekerja lewat roda mouse saat baris banyak.
+        scroll.getVerticalScrollBar().setPreferredSize(new Dimension(0, 0));
 
         JPanel tengah = Ui.transparan(new BorderLayout());
         tengah.add(kepala, BorderLayout.NORTH);
@@ -337,9 +348,9 @@ public class PanelPembelian extends JPanel implements Layar {
         JPanel barisPanel = Ui.transparan(new GridBagLayout());
         barisPanel.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(0, 0, 1, 0, Tema.GARIS_TABEL),
-                BorderFactory.createEmptyBorder(Tema.skala(5), Tema.skala(14),
-                        Tema.skala(5), Tema.skala(14))));
-        int[] bobot = {3, 32, 13, 10, 11, 12, 5};
+                BorderFactory.createEmptyBorder(Tema.skala(7), Tema.skala(14),
+                        Tema.skala(7), Tema.skala(14))));
+        int[] bobot = {3, 32, 13, 7, 13, 13, 5};
 
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.gridy = 0;
@@ -374,8 +385,8 @@ public class PanelPembelian extends JPanel implements Layar {
             perbaruiTambahan(b, tambahan);
             perbaruiTotal();
         }, SwingConstants.CENTER);
-        qty.setPreferredSize(new Dimension(Tema.skala(78), Tema.skala(26)));
-        JPanel wadahQty = bidangTengah(qty);
+        qty.setPreferredSize(new Dimension(Tema.skala(62), Tema.skala(26)));
+        JPanel wadahQty = bidangKanan(qty);
         lebarkanNol(wadahQty);
         barisPanel.add(wadahQty, gbc);
 
@@ -385,8 +396,8 @@ public class PanelPembelian extends JPanel implements Layar {
             b.harga = nilai;
             perbaruiTotal();
         }, SwingConstants.RIGHT);
-        harga.setPreferredSize(new Dimension(Tema.skala(78), Tema.skala(26)));
-        JPanel wadahHarga = bidangTengah(harga);
+        harga.setPreferredSize(new Dimension(Tema.skala(99), Tema.skala(26)));
+        JPanel wadahHarga = bidangKanan(harga);
         lebarkanNol(wadahHarga);
         barisPanel.add(wadahHarga, gbc);
 
@@ -406,7 +417,7 @@ public class PanelPembelian extends JPanel implements Layar {
             baris.remove(b);
             renderBaris();
         });
-        JPanel wadahHapus = Ui.transparan(new java.awt.FlowLayout(java.awt.FlowLayout.CENTER, 0, 0));
+        JPanel wadahHapus = Ui.transparan(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 0, 0));
         wadahHapus.add(hapus);
         lebarkanNol(wadahHapus);
         barisPanel.add(wadahHapus, gbc);
@@ -430,6 +441,13 @@ public class PanelPembelian extends JPanel implements Layar {
     /** Wadah transparan yang memusatkan satu komponen (kotak qty/harga yang tidak melebar). */
     private static JPanel bidangTengah(javax.swing.JComponent isi) {
         JPanel wadah = Ui.transparan(new java.awt.FlowLayout(java.awt.FlowLayout.CENTER, 0, 0));
+        wadah.add(isi);
+        return wadah;
+    }
+
+    /** Wadah rata kanan agar tepi kanan isian sejajar dengan judul kolomnya (foto acuan). */
+    private static JPanel bidangKanan(javax.swing.JComponent isi) {
+        JPanel wadah = Ui.transparan(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 0, 0));
         wadah.add(isi);
         return wadah;
     }

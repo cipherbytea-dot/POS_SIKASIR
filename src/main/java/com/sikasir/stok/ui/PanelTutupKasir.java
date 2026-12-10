@@ -4,7 +4,9 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
-import java.awt.GridLayout;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
 
@@ -132,9 +134,26 @@ public class PanelTutupKasir extends JPanel implements Layar {
         isi.setBorder(BorderFactory.createEmptyBorder(Tema.skala(18), Tema.skala(24),
                 Tema.skala(16), Tema.skala(24)));
 
-        JPanel duaKolom = Ui.transparan(new GridLayout(1, 2, Tema.skala(16), 0));
-        duaKolom.add(buatRingkasan());
-        duaKolom.add(buatUangFisik());
+        // Foto: kolom Ringkasan lebih lebar (±552 px) daripada kolom Uang Fisik (±509 px).
+        JPanel duaKolom = Ui.transparan(new GridBagLayout());
+        GridBagConstraints kolom = new GridBagConstraints();
+        kolom.gridy = 0;
+        kolom.fill = GridBagConstraints.BOTH;
+        kolom.weighty = 1;
+        kolom.gridx = 0;
+        kolom.weightx = 1;
+        kolom.insets = new Insets(0, 0, 0, Tema.skala(19));
+        duaKolom.add(buatRingkasan(), kolom);
+        JPanel uangFisik = buatUangFisik();
+        // Numpad punya lebar preferensi ±545 px; kunci kolom kanan ke lebar foto agar
+        // sisa ruang diberikan ke kolom Ringkasan, bukan melebarkan kolom kanan.
+        uangFisik.setPreferredSize(new Dimension(Tema.skala(509),
+                uangFisik.getPreferredSize().height));
+        uangFisik.setMinimumSize(new Dimension(Tema.skala(509), 0));
+        kolom.gridx = 1;
+        kolom.weightx = 0;
+        kolom.insets = new Insets(0, 0, 0, 0);
+        duaKolom.add(uangFisik, kolom);
         duaKolom.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(430)));
         isi.add(duaKolom);
         isi.add(Ui.jarak(16));
@@ -261,13 +280,14 @@ public class PanelTutupKasir extends JPanel implements Layar {
 
         NumpadPanel numpad = new NumpadPanel(this::tekanNumpad);
         isi.add(numpad);
-        isi.add(Ui.jarak(12));
-
-        TombolBulat hitung = new TombolBulat("HITUNG SELISIH", Ikon.BRANKAS.ikon(14, Tema.AKSEN),
-                Tema.AKSEN_LEMBUT, Tema.AKSEN, null, 8, 34, 10f, 0.06f);
-        hitung.selebarInduk();
-        hitung.addActionListener(e -> hitungUlang());
-        isi.add(hitung);
+        // Foto menampilkan tombol "HITUNG SELISIH"; sesuai permintaan pemilik repo tombol itu
+        // dihapus karena selisih sudah dihitung otomatis setiap angka Uang Fisik berubah.
+        JLabel petunjuk = Ui.label("Selisih dihitung otomatis saat Uang Fisik diisi.",
+                false, 8.75f, Tema.TEKS_REDUP);
+        petunjuk.setAlignmentX(LEFT_ALIGNMENT);
+        petunjuk.setBorder(BorderFactory.createEmptyBorder(Tema.skala(10), Tema.skala(2), 0, 0));
+        isi.add(petunjuk);
+        isi.add(Box.createVerticalGlue());
 
         kartu.add(isi, BorderLayout.CENTER);
         return kartu;
@@ -487,32 +507,6 @@ public class PanelTutupKasir extends JPanel implements Layar {
             return;
         }
         inputFisik.setText(Ui.angkaRupiah(rupiah * 100));
-    }
-
-    private void hitungUlang() {
-        Long fisik = Ui.parseRupiah(inputFisik.getText());
-        if (fisik == null) {
-            hitungLokal();
-            return;
-        }
-        new SwingWorker<SesiService.RingkasanRekonsiliasi, Void>() {
-            @Override
-            protected SesiService.RingkasanRekonsiliasi doInBackground() {
-                return konteks.sesi().pratinjau(fisik);
-            }
-
-            @Override
-            protected void done() {
-                try {
-                    ringkasan = get();
-                    terapkanNilai();
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                } catch (ExecutionException e) {
-                    keteranganSelisih.setText("Gagal menghitung selisih: " + pesan(e.getCause()));
-                }
-            }
-        }.execute();
     }
 
     private void hitungLokal() {

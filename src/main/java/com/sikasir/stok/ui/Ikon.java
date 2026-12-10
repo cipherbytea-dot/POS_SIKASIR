@@ -23,7 +23,8 @@ public enum Ikon {
     LOGO, MATA, MATA_TUTUP, PENGGUNA, PERISAI_CENTANG, JAM, PRINTER, MASUK, KELUAR,
     DASBOR, KASIR, KOTAK, TRUK, PAPAN_CENTANG, BRANKAS, GRAFIK, GEAR,
     CARI, TAMBAH, PENSIL, PANAH_KIRI, PANAH_KANAN, PANAH_BAWAH, KALENDER, PERINGATAN,
-    INFO, CENTANG, SILANG, STRUK, UANG, HAPUS, SERU, PERSEN, TREN_NAIK, AWAN_NAIK;
+    INFO, CENTANG, SILANG, CENTANG_LINGKAR, SILANG_LINGKAR, STRUK, UANG, HAPUS, SERU, PERSEN,
+    TREN_NAIK, AWAN_NAIK;
 
     /**
      * Satu piksel pada ukuran ikon menu (17 px) expressed dalam satuan kanvas 24.
@@ -109,6 +110,8 @@ public enum Ikon {
             case INFO -> lukisInfo(g);
             case CENTANG -> lukisCentang(g);
             case SILANG -> lukisSilang(g);
+            case CENTANG_LINGKAR -> lukisCentangLingkar(g);
+            case SILANG_LINGKAR -> lukisSilangLingkar(g);
             case STRUK -> lukisStruk(g);
             case UANG -> lukisUang(g);
             case HAPUS -> lukisHapus(g);
@@ -478,6 +481,25 @@ public enum Ikon {
         silang.moveTo(18, 6);
         silang.lineTo(6, 18);
         g.draw(silang);
+    }
+
+    /** Centang di dalam lingkaran — badge status transaksi "Selesai" pada foto Dashboard. */
+    private static void lukisCentangLingkar(Graphics2D g) {
+        g.draw(new Ellipse2D.Double(3.6, 3.6, 16.8, 16.8));
+        Path2D centang = new Path2D.Double();
+        centang.moveTo(8.2, 12.2);
+        centang.lineTo(10.8, 14.9);
+        centang.lineTo(16, 9.2);
+        g.draw(centang);
+    }
+
+    /** Lingkaran bergaris miring — badge status transaksi "Void" pada foto Dashboard. */
+    private static void lukisSilangLingkar(Graphics2D g) {
+        g.draw(new Ellipse2D.Double(3.6, 3.6, 16.8, 16.8));
+        Path2D miring = new Path2D.Double();
+        miring.moveTo(8, 8);
+        miring.lineTo(16, 16);
+        g.draw(miring);
     }
 
     private static void lukisStruk(Graphics2D g) {

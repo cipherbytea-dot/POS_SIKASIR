@@ -37,6 +37,17 @@ public class Chip extends JComponent {
     /** Padding/jarak ikon dapat diatur karena chip peran dan chip sesi pada foto berbeda kerapatan. */
     public Chip(String teks, Ikon ikon, Color isi, Color warnaTeks, Color warnaGaris,
                 Color warnaIkon, int tinggi, float ukuranHuruf, int padding, int jarakIkon) {
+        this(teks, ikon, isi, warnaTeks, warnaGaris, warnaIkon, tinggi, ukuranHuruf, padding,
+                jarakIkon, Math.round(tinggi * 0.52f));
+    }
+
+    /**
+     * Ukuran ikon eksplisit; dipakai chip status yang ikon lingkarnya harus lebih besar dari
+     * ikon pil biasa agar sebanding dengan teks pada foto acuan.
+     */
+    public Chip(String teks, Ikon ikon, Color isi, Color warnaTeks, Color warnaGaris,
+                Color warnaIkon, int tinggi, float ukuranHuruf, int padding, int jarakIkon,
+                int ukuranIkon) {
         this.teks = teks;
         this.ikon = ikon;
         this.isi = isi;
@@ -46,7 +57,7 @@ public class Chip extends JComponent {
         this.tinggi = Tema.skala(tinggi);
         this.padding = Tema.skala(padding);
         this.jarakIkon = Tema.skala(jarakIkon);
-        this.ukuranIkonFoto = Math.round(tinggi * 0.52f);
+        this.ukuranIkonFoto = ukuranIkon;
         this.huruf = Tema.huruf(Font.BOLD, ukuranHuruf);
         setFont(huruf);
         setOpaque(false);

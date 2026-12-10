@@ -49,7 +49,6 @@ public class PanelOpname extends JPanel implements Layar {
     private final JLabel labelKerugian = Ui.label("Isi stok fisik untuk melihat dampak", true, 13f,
             Tema.TEKS_REDUP);
     private final PanelBulat kotakSelisih = new PanelBulat(8, Tema.ABU_LEMBUT, Tema.GARIS);
-    private final JLabel pesan = Ui.label(" ", false, 8.75f, Tema.TEKS_REDUP);
     private final TombolBulat tombolSimpan;
     private final ModelAudit modelAudit = new ModelAudit();
     private final JTable tabelAudit = new JTable(modelAudit);
@@ -89,37 +88,47 @@ public class PanelOpname extends JPanel implements Layar {
         PanelBulat kartu = Ui.kartu(14);
         kartu.setLayout(new GridBagLayout());
 
+        // Sela antar kolom mengikuti foto acuan: 20 px setelah combo dan 14 px setelah Stok
+        // Fisik; kolom Dampak rata dengan padding kanan kartu.
+        int[] sela = {20, 14, 0};
+        int[] bobot = {53, 22, 25};
+        String[] judul = {"Pilih Produk", "Stok Fisik (Pcs)", "Dampak"};
+
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.gridy = 0;
         gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.insets = new Insets(0, 0, Tema.skala(4), Tema.skala(14));
-
-        gbc.gridx = 0;
-        gbc.weightx = 50;
-        kartu.add(Ui.label("Pilih Produk", true, 9f, Tema.TEKS), gbc);
-        gbc.gridx = 1;
-        gbc.weightx = 25;
-        kartu.add(Ui.label("Stok Fisik (Pcs)", true, 9f, Tema.TEKS), gbc);
-        gbc.gridx = 2;
-        gbc.weightx = 25;
-        kartu.add(Ui.label("Dampak", true, 9f, Tema.TEKS), gbc);
+        for (int i = 0; i < judul.length; i++) {
+            gbc.gridx = i;
+            gbc.weightx = bobot[i];
+            gbc.insets = new Insets(0, 0, 0, Tema.skala(sela[i]));
+            kartu.add(Ui.label(judul[i], true, 9f, Tema.TEKS), gbc);
+        }
 
         gbc.gridy = 1;
+        gbc.anchor = GridBagConstraints.SOUTH;
         gbc.gridx = 0;
-        gbc.weightx = 50;
-        gbc.anchor = GridBagConstraints.NORTHWEST;
+        gbc.weightx = bobot[0];
+        gbc.insets = new Insets(0, 0, 0, Tema.skala(sela[0]));
         pilihProduk.setFont(Tema.huruf(Font.PLAIN, 9.5f));
-        pilihProduk.setPreferredSize(new Dimension(0, Tema.skala(30)));
+        pilihProduk.setPreferredSize(new Dimension(0, Tema.skala(34)));
+        // Lebar minimum bawaan combo mengikuti teks terpanjang; nol-kan agar kolom dibagi
+        // mengikuti bobot foto (combo lebar, Stok Fisik & Dampak sama lebar).
+        pilihProduk.setMinimumSize(new Dimension(0, Tema.skala(34)));
+        // JComboBox membatasi lebar maksimum pada lebar preferensinya; buka batas itu agar
+        // combo benar-benar mengisi kolom pertamanya seperti foto.
+        pilihProduk.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(34)));
         pilihProduk.addActionListener(e -> perbaruiSelisih());
         kartu.add(pilihProduk, gbc);
 
         gbc.gridx = 1;
-        gbc.weightx = 25;
+        gbc.weightx = bobot[1];
+        gbc.insets = new Insets(0, 0, 0, Tema.skala(sela[1]));
         stokFisik.setFont(Tema.huruf(Font.BOLD, 13f));
         stokFisik.setForeground(Tema.TEKS);
         stokFisik.setHorizontalAlignment(JTextField.RIGHT);
         stokFisik.putClientProperty("JTextField.placeholderText", "0");
-        stokFisik.setPreferredSize(new Dimension(0, Tema.skala(30)));
+        stokFisik.setPreferredSize(new Dimension(0, Tema.skala(34)));
+        stokFisik.setMinimumSize(new Dimension(0, Tema.skala(34)));
         stokFisik.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(Tema.AKSEN, 1, true),
                 BorderFactory.createEmptyBorder(Tema.skala(4), Tema.skala(10),
@@ -143,35 +152,33 @@ public class PanelOpname extends JPanel implements Layar {
         kartu.add(stokFisik, gbc);
 
         gbc.gridx = 2;
-        gbc.weightx = 25;
+        gbc.weightx = bobot[2];
+        gbc.insets = new Insets(0, 0, 0, 0);
         kotakSelisih.setLayout(new BoxLayout(kotakSelisih, BoxLayout.Y_AXIS));
-        kotakSelisih.setBorder(BorderFactory.createEmptyBorder(Tema.skala(8), Tema.skala(12),
-                Tema.skala(8), Tema.skala(12)));
+        kotakSelisih.setBorder(BorderFactory.createEmptyBorder(Tema.skala(6), Tema.skala(12),
+                Tema.skala(6), Tema.skala(12)));
         labelSelisih.setAlignmentX(LEFT_ALIGNMENT);
         labelKerugian.setAlignmentX(LEFT_ALIGNMENT);
         kotakSelisih.add(labelSelisih);
-        kotakSelisih.add(Box.createVerticalStrut(Tema.skala(3)));
+        kotakSelisih.add(Box.createVerticalStrut(Tema.skala(2)));
         kotakSelisih.add(labelKerugian);
-        kotakSelisih.setPreferredSize(new Dimension(0, Tema.skala(58)));
+        kotakSelisih.setPreferredSize(new Dimension(0, Tema.skala(46)));
+        kotakSelisih.setMinimumSize(new Dimension(0, Tema.skala(46)));
         kartu.add(kotakSelisih, gbc);
 
         gbc.gridy = 2;
         gbc.gridx = 0;
         gbc.gridwidth = 3;
         gbc.weightx = 1;
-        gbc.insets = new Insets(Tema.skala(8), 0, 0, 0);
+        gbc.anchor = GridBagConstraints.WEST;
+        gbc.insets = new Insets(Tema.skala(10), 0, 0, 0);
         JLabel catatan = Ui.label("Selisih negatif otomatis tercatat sebagai kerugian susut/rusak "
                 + "pada Laporan Laba/Rugi; surplus hanya dicatat di audit log.",
                 false, 8.75f, Tema.TEKS_LEMBUT);
         kartu.add(catatan, gbc);
 
-        gbc.gridy = 3;
-        JPanel bungkusPesan = Ui.transparan(new BorderLayout());
-        bungkusPesan.add(pesan, BorderLayout.WEST);
-        kartu.add(bungkusPesan, gbc);
-
-        kartu.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(120)));
-        kartu.setPreferredSize(new Dimension(0, Tema.skala(120)));
+        kartu.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(112)));
+        kartu.setPreferredSize(new Dimension(0, Tema.skala(112)));
         return kartu;
     }
 
@@ -231,8 +238,7 @@ public class PanelOpname extends JPanel implements Layar {
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                 } catch (ExecutionException e) {
-                    pesan.setForeground(Tema.BAHAYA);
-                    pesan.setText("Gagal memuat data: " + pesan(e.getCause()));
+                    Toast.galat(PanelOpname.this, "Gagal memuat data: " + pesan(e.getCause()));
                 }
             }
         }.execute();
@@ -307,20 +313,19 @@ public class PanelOpname extends JPanel implements Layar {
     }
 
     private void simpan() {
-        pesan.setForeground(Tema.BAHAYA);
         Produk p = produkTerpilih();
         if (p == null) {
-            pesan.setText("Pilih produk yang akan diopname.");
+            Toast.galat(this, "Pilih produk yang akan diopname.");
             return;
         }
         Integer fisik = angka(stokFisik.getText());
         if (fisik == null) {
-            pesan.setText("Stok fisik wajib diisi dengan angka bulat.");
+            Toast.galat(this, "Stok fisik wajib diisi dengan angka bulat.");
             stokFisik.requestFocusInWindow();
             return;
         }
         if (fisik == p.getStokPcs()) {
-            pesan.setText("Stok fisik sama dengan stok sistem; tidak ada yang disesuaikan.");
+            Toast.peringatan(this, "Stok fisik sama dengan stok sistem; tidak ada yang disesuaikan.");
             return;
         }
         int konfirmasi = JOptionPane.showConfirmDialog(this,
@@ -347,17 +352,15 @@ public class PanelOpname extends JPanel implements Layar {
                 try {
                     OpnameService.RingkasanOpname hasil = get();
                     OpnameService.HasilOpname h = hasil.baris().get(0);
-                    pesan.setForeground(Tema.SUKSES_TERANG);
-                    pesan.setText("Opname tersimpan · " + h.namaProduk() + ": sistem " + h.stokSistem()
-                            + " ke fisik " + h.stokFisik() + " (selisih " + h.selisih()
-                            + " pcs · kerugian " + Ui.rupiah(h.kerugianSen()) + ").");
+                    Toast.sukses(PanelOpname.this, "Opname tersimpan · " + h.namaProduk() + ": sistem "
+                            + h.stokSistem() + " ke fisik " + h.stokFisik() + " (selisih "
+                            + h.selisih() + " pcs · kerugian " + Ui.rupiah(h.kerugianSen()) + ").");
                     stokFisik.setText("");
                     muatUlang();
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                 } catch (ExecutionException e) {
-                    pesan.setForeground(Tema.BAHAYA);
-                    pesan.setText(pesan(e.getCause()));
+                    Toast.galat(PanelOpname.this, pesan(e.getCause()));
                 }
             }
         }.execute();
