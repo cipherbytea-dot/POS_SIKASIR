@@ -178,7 +178,8 @@ public class PanelPembelian extends JPanel implements Layar {
             gbc.fill = GridBagConstraints.HORIZONTAL;
             gbc.insets = new Insets(0, 0, 0, Tema.skala(6));
             JLabel l = Ui.label(judul[i], true, 9f, Tema.TEKS_REDUP);
-            if (i >= 3) {
+            // Judul kolom isi mengikuti tepi kiri kolomnya; hanya kolom aksi yang rata kanan.
+            if (i == judul.length - 1) {
                 l.setHorizontalAlignment(SwingConstants.RIGHT);
             }
             lebarkanNol(l);
@@ -384,9 +385,9 @@ public class PanelPembelian extends JPanel implements Layar {
             b.qty = nilai;
             perbaruiTambahan(b, tambahan);
             perbaruiTotal();
-        }, SwingConstants.CENTER);
+        }, SwingConstants.LEFT);
         qty.setPreferredSize(new Dimension(Tema.skala(62), Tema.skala(26)));
-        JPanel wadahQty = bidangKanan(qty);
+        JPanel wadahQty = bidangKiri(qty);
         lebarkanNol(wadahQty);
         barisPanel.add(wadahQty, gbc);
 
@@ -395,15 +396,15 @@ public class PanelPembelian extends JPanel implements Layar {
         JTextField harga = bidangAngka(b.harga, nilai -> {
             b.harga = nilai;
             perbaruiTotal();
-        }, SwingConstants.RIGHT);
+        }, SwingConstants.LEFT);
         harga.setPreferredSize(new Dimension(Tema.skala(99), Tema.skala(26)));
-        JPanel wadahHarga = bidangKanan(harga);
+        JPanel wadahHarga = bidangKiri(harga);
         lebarkanNol(wadahHarga);
         barisPanel.add(wadahHarga, gbc);
 
         gbc.gridx = 5;
         gbc.weightx = bobot[5];
-        b.labelSubtotal.setHorizontalAlignment(SwingConstants.RIGHT);
+        b.labelSubtotal.setHorizontalAlignment(SwingConstants.LEFT);
         lebarkanNol(b.labelSubtotal);
         barisPanel.add(b.labelSubtotal, gbc);
 
@@ -438,16 +439,12 @@ public class PanelPembelian extends JPanel implements Layar {
         komponen.setMinimumSize(new Dimension(0, 0));
     }
 
-    /** Wadah transparan yang memusatkan satu komponen (kotak qty/harga yang tidak melebar). */
-    private static JPanel bidangTengah(javax.swing.JComponent isi) {
-        JPanel wadah = Ui.transparan(new java.awt.FlowLayout(java.awt.FlowLayout.CENTER, 0, 0));
-        wadah.add(isi);
-        return wadah;
-    }
-
-    /** Wadah rata kanan agar tepi kanan isian sejajar dengan judul kolomnya (foto acuan). */
-    private static JPanel bidangKanan(javax.swing.JComponent isi) {
-        JPanel wadah = Ui.transparan(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 0, 0));
+    /**
+     * Wadah rata kiri: tepi kiri isian (qty/harga) sejajar dengan tepi kiri judul kolomnya
+     * sehingga kepala tabel dan isi baris simetris seperti permintaan pemilik.
+     */
+    private static JPanel bidangKiri(javax.swing.JComponent isi) {
+        JPanel wadah = Ui.transparan(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 0, 0));
         wadah.add(isi);
         return wadah;
     }

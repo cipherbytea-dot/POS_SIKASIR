@@ -45,8 +45,8 @@ public class PanelOpname extends JPanel implements Layar {
 
     private final JComboBox<String> pilihProduk = new JComboBox<>();
     private final JTextField stokFisik = new JTextField();
-    private final JLabel labelSelisih = Ui.label("Selisih belum dihitung", true, 8.75f, Tema.TEKS_REDUP);
-    private final JLabel labelKerugian = Ui.label("Isi stok fisik untuk melihat dampak", true, 13f,
+    private final JLabel labelSelisih = Ui.label("Selisih belum dihitung", true, 9.5f, Tema.TEKS_REDUP);
+    private final JLabel labelKerugian = Ui.label("Isi stok fisik untuk melihat dampak", true, 14f,
             Tema.TEKS_REDUP);
     private final PanelBulat kotakSelisih = new PanelBulat(8, Tema.ABU_LEMBUT, Tema.GARIS);
     private final TombolBulat tombolSimpan;
@@ -75,24 +75,28 @@ public class PanelOpname extends JPanel implements Layar {
 
         JPanel kepala = Ui.judulLayar("Penyesuaian stok & jejak audit", "Stock Opname & Audit Log",
                 tombolSimpan);
-        kepala.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(62)));
+        // Tinggi kepala mengikuti jarak judul→kartu pada foto acuan (22 px), bukan 30 px.
+        kepala.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(54)));
         isi.add(kepala);
         isi.add(Ui.jarak(4));
         isi.add(buatForm());
-        isi.add(Ui.jarak(14));
+        isi.add(Ui.jarak(18));
         isi.add(buatAudit());
         return isi;
     }
 
     private JPanel buatForm() {
         PanelBulat kartu = Ui.kartu(14);
+        kartu.setBorder(BorderFactory.createEmptyBorder(Tema.skala(19), Tema.skala(18),
+                Tema.skala(19), Tema.skala(18)));
         kartu.setLayout(new GridBagLayout());
 
         // Sela antar kolom mengikuti foto acuan: 20 px setelah combo dan 14 px setelah Stok
-        // Fisik; kolom Dampak rata dengan padding kanan kartu.
-        int[] sela = {20, 14, 0};
-        int[] bobot = {53, 22, 25};
-        String[] judul = {"Pilih Produk", "Stok Fisik (Pcs)", "Dampak"};
+        // Fisik; kolom Dampak selebar kolom Stok Fisik (foto: 296 px).
+        int[] sela = {20, 14};
+        int[] bobot = {51, 22, 27};
+        // Foto acuan tidak memberi judul "Dampak" di atas kotak selisih.
+        String[] judul = {"Pilih Produk", "Stok Fisik (Pcs)"};
 
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.gridy = 0;
@@ -100,12 +104,14 @@ public class PanelOpname extends JPanel implements Layar {
         for (int i = 0; i < judul.length; i++) {
             gbc.gridx = i;
             gbc.weightx = bobot[i];
-            gbc.insets = new Insets(0, 0, 0, Tema.skala(sela[i]));
-            kartu.add(Ui.label(judul[i], true, 9f, Tema.TEKS), gbc);
+            gbc.insets = new Insets(0, 0, Tema.skala(5), Tema.skala(sela[i]));
+            kartu.add(Ui.label(judul[i], true, 9.75f, Tema.TEKS), gbc);
         }
 
         gbc.gridy = 1;
-        gbc.anchor = GridBagConstraints.SOUTH;
+        // Isian dipusatkan dalam barisnya agar tidak terdorong ke bawah oleh kotak Dampak
+        // yang lebih tinggi (foto acuan: combo & Stok Fisik sejajar tengah kotak selisih).
+        gbc.anchor = GridBagConstraints.CENTER;
         gbc.gridx = 0;
         gbc.weightx = bobot[0];
         gbc.insets = new Insets(0, 0, 0, Tema.skala(sela[0]));
@@ -151,16 +157,21 @@ public class PanelOpname extends JPanel implements Layar {
         });
         kartu.add(stokFisik, gbc);
 
+        // Kotak dampak membentang dari baris judul sampai baris isian dan menempel bawah,
+        // seperti foto acuan: lebih tinggi daripada isian namun tidak menghimpitnya.
         gbc.gridx = 2;
+        gbc.gridy = 0;
+        gbc.gridheight = 2;
         gbc.weightx = bobot[2];
+        gbc.anchor = GridBagConstraints.SOUTH;
         gbc.insets = new Insets(0, 0, 0, 0);
         kotakSelisih.setLayout(new BoxLayout(kotakSelisih, BoxLayout.Y_AXIS));
-        kotakSelisih.setBorder(BorderFactory.createEmptyBorder(Tema.skala(6), Tema.skala(12),
+        kotakSelisih.setBorder(BorderFactory.createEmptyBorder(Tema.skala(7), Tema.skala(12),
                 Tema.skala(6), Tema.skala(12)));
         labelSelisih.setAlignmentX(LEFT_ALIGNMENT);
         labelKerugian.setAlignmentX(LEFT_ALIGNMENT);
         kotakSelisih.add(labelSelisih);
-        kotakSelisih.add(Box.createVerticalStrut(Tema.skala(2)));
+        kotakSelisih.add(Box.createVerticalStrut(Tema.skala(1)));
         kotakSelisih.add(labelKerugian);
         kotakSelisih.setPreferredSize(new Dimension(0, Tema.skala(46)));
         kotakSelisih.setMinimumSize(new Dimension(0, Tema.skala(46)));
@@ -169,46 +180,56 @@ public class PanelOpname extends JPanel implements Layar {
         gbc.gridy = 2;
         gbc.gridx = 0;
         gbc.gridwidth = 3;
+        gbc.gridheight = 1;
         gbc.weightx = 1;
         gbc.anchor = GridBagConstraints.WEST;
-        gbc.insets = new Insets(Tema.skala(10), 0, 0, 0);
+        gbc.insets = new Insets(Tema.skala(13), 0, 0, 0);
         JLabel catatan = Ui.label("Selisih negatif otomatis tercatat sebagai kerugian susut/rusak "
                 + "pada Laporan Laba/Rugi; surplus hanya dicatat di audit log.",
-                false, 8.75f, Tema.TEKS_LEMBUT);
+                false, 9.75f, Tema.TEKS_LEMBUT);
         kartu.add(catatan, gbc);
 
-        kartu.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(112)));
-        kartu.setPreferredSize(new Dimension(0, Tema.skala(112)));
+        kartu.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(116)));
+        kartu.setPreferredSize(new Dimension(0, Tema.skala(116)));
         return kartu;
     }
 
     private JPanel buatAudit() {
         PanelBulat kartu = Ui.kartu(14);
+        // Foto acuan: judul berjarak 10 px dari tepi, sedangkan kepala & garis baris tabel
+        // menutup penuh lebar kartu (tanpa padding samping).
+        kartu.setBorder(BorderFactory.createEmptyBorder(Tema.skala(12), 0, 0, 0));
         kartu.setLayout(new BorderLayout());
         JPanel kepala = Ui.transparan(new BorderLayout());
-        kepala.add(Ui.label("Riwayat Audit Log (Append-Only)", true, 13f, Tema.TEKS),
+        kepala.add(Ui.label("Riwayat Audit Log (Append-Only)", true, 14.5f, Tema.TEKS),
                 BorderLayout.WEST);
-        kepala.add(Ui.label("Tidak dapat diubah atau dihapus", false, 8.75f, Tema.TEKS_REDUP),
+        kepala.add(Ui.label("Tidak dapat diubah atau dihapus", false, 9.5f, Tema.TEKS_REDUP),
                 BorderLayout.EAST);
-        kepala.setBorder(BorderFactory.createEmptyBorder(0, 0, Tema.skala(8), 0));
+        kepala.setBorder(BorderFactory.createEmptyBorder(0, Tema.skala(19), Tema.skala(9),
+                Tema.skala(10)));
 
-        Ui.gayaTabel(tabelAudit, 30);
+        // Tiga baris tinggi (44 px) seperti foto acuan, bukan empat baris rapat 30 px.
+        Ui.gayaTabel(tabelAudit, 44);
         tabelAudit.getTableHeader().setPreferredSize(new Dimension(0, Tema.skala(30)));
-        tabelAudit.getColumnModel().getColumn(0).setPreferredWidth(Tema.skala(130));
-        tabelAudit.getColumnModel().getColumn(1).setPreferredWidth(Tema.skala(100));
-        tabelAudit.getColumnModel().getColumn(2).setPreferredWidth(Tema.skala(140));
-        tabelAudit.getColumnModel().getColumn(3).setPreferredWidth(Tema.skala(150));
-        tabelAudit.getColumnModel().getColumn(4).setPreferredWidth(Tema.skala(400));
+        tabelAudit.getTableHeader().setDefaultRenderer(new Ui.RendererHeader(
+                SwingConstants.LEFT, 13, 8, 9.5f, Tema.PERMUKAAN_LEMBUT));
+        tabelAudit.setDefaultRenderer(Object.class, new Ui.RendererBaris(13, 10));
+        tabelAudit.getColumnModel().getColumn(0).setPreferredWidth(Tema.skala(201));
+        tabelAudit.getColumnModel().getColumn(1).setPreferredWidth(Tema.skala(133));
+        tabelAudit.getColumnModel().getColumn(2).setPreferredWidth(Tema.skala(212));
+        tabelAudit.getColumnModel().getColumn(3).setPreferredWidth(Tema.skala(217));
+        tabelAudit.getColumnModel().getColumn(4).setPreferredWidth(Tema.skala(505));
         tabelAudit.getColumnModel().getColumn(2).setCellRenderer(new RendererAksi());
         JScrollPane scroll = new JScrollPane(tabelAudit);
         scroll.setBorder(BorderFactory.createEmptyBorder());
         scroll.getViewport().setBackground(Tema.PERMUKAAN);
         scroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        scroll.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
 
         kartu.add(kepala, BorderLayout.NORTH);
         kartu.add(scroll, BorderLayout.CENTER);
-        kartu.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(200)));
-        kartu.setPreferredSize(new Dimension(0, Tema.skala(196)));
+        kartu.setMaximumSize(new Dimension(Integer.MAX_VALUE, Tema.skala(205)));
+        kartu.setPreferredSize(new Dimension(0, Tema.skala(205)));
         return kartu;
     }
 
@@ -222,7 +243,7 @@ public class PanelOpname extends JPanel implements Layar {
             @Override
             protected Data doInBackground() {
                 List<Produk> p = konteks.master().cariProdukAktif(null, null, Integer.MAX_VALUE, 0);
-                List<LaporanService.JejakAudit> audit = konteks.laporan().jejakAudit(8);
+                List<LaporanService.JejakAudit> audit = konteks.laporan().jejakAudit(3);
                 return new Data(p, audit);
             }
 
@@ -540,11 +561,15 @@ public class PanelOpname extends JPanel implements Layar {
                     garis = Tema.MERAH_GARIS;
                 }
             }
-            Chip chip = new Chip(aksi, null, isi, warna, garis, warna, 20, 7.75f, 8, 3);
-            JPanel deret = Ui.transparan(null);
-            deret.setLayout(new BoxLayout(deret, BoxLayout.X_AXIS));
-            deret.add(chip);
-            deret.add(Box.createHorizontalGlue());
+            Chip chip = new Chip(aksi, null, isi, warna, garis, warna, 20, 8.5f, 8, 3);
+            // GridBag memusatkan chip secara vertikal; BoxLayout X_AXIS memotong tingginya.
+            JPanel deret = Ui.transparan(new java.awt.GridBagLayout());
+            GridBagConstraints gbc = new GridBagConstraints();
+            gbc.gridx = 0;
+            gbc.gridy = 0;
+            gbc.weightx = 1;
+            gbc.anchor = GridBagConstraints.WEST;
+            deret.add(chip, gbc);
             JPanel panel = Ui.transparan(new BorderLayout());
             panel.add(deret, BorderLayout.CENTER);
             if (dipilih) {
@@ -553,7 +578,7 @@ public class PanelOpname extends JPanel implements Layar {
             }
             panel.setBorder(BorderFactory.createCompoundBorder(
                     BorderFactory.createMatteBorder(0, 0, 1, 0, Tema.GARIS_TABEL),
-                    BorderFactory.createEmptyBorder(0, Tema.skala(14), 0, Tema.skala(8))));
+                    BorderFactory.createEmptyBorder(0, Tema.skala(13), 0, Tema.skala(8))));
             return panel;
         }
     }
