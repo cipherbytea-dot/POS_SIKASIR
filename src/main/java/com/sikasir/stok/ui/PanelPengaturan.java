@@ -16,7 +16,7 @@ import javax.print.PrintServiceLookup;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
-import javax.swing.JComboBox;
+import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
@@ -428,11 +428,11 @@ public class PanelPengaturan extends JPanel implements Layar {
         JTextField nama = new JTextField(target.namaLengkap());
         JPanel form = Ui.transparan(null);
         form.setLayout(new BoxLayout(form, BoxLayout.Y_AXIS));
-        form.add(Ui.label("Nama lengkap", false, 9.5f, Tema.TEKS_LEMBUT));
-        form.add(nama);
-        form.add(Ui.jarak(4));
+        barisForm(form, "Nama lengkap", nama);
+        form.add(Ui.jarak(7));
         form.add(Ui.label("Username dan peran tidak dapat diubah setelah akun dibuat.",
                 false, 8.5f, Tema.TEKS_REDUP));
+        Ui.rataKiri(form);
         if (JOptionPane.showConfirmDialog(this, form, "Ubah Nama · " + target.username(),
                 JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) {
             return;
@@ -491,29 +491,31 @@ public class PanelPengaturan extends JPanel implements Layar {
         }.execute();
     }
 
+    /**
+     * Satu pasangan label + isian pada formulir dialog. Lebar isian dibiarkan mengisi wadah
+     * agar seluruh field seragam, bukan mengikuti lebar preferensi masing-masing komponen.
+     */
+    private void barisForm(JPanel form, String label, JComponent isian) {
+        form.add(Ui.label(label, false, 9.5f, Tema.TEKS_LEMBUT));
+        isian.setMaximumSize(new Dimension(Integer.MAX_VALUE, isian.getPreferredSize().height));
+        form.add(isian);
+    }
+
     private void dialogTambahPengguna() {
         JTextField username = new JTextField();
         JTextField nama = new JTextField();
-        JComboBox<String> peran = new JComboBox<>(new String[] {"KASIR", "PEMILIK"});
         JPasswordField pin = new JPasswordField();
-        JPasswordField sandi = new JPasswordField();
         JPanel form = Ui.transparan(null);
         form.setLayout(new BoxLayout(form, BoxLayout.Y_AXIS));
-        form.add(Ui.label("Username", false, 9.5f, Tema.TEKS_LEMBUT));
-        form.add(username);
+        barisForm(form, "Username", username);
         form.add(Ui.jarak(7));
-        form.add(Ui.label("Nama Lengkap", false, 9.5f, Tema.TEKS_LEMBUT));
-        form.add(nama);
+        barisForm(form, "Nama Lengkap", nama);
         form.add(Ui.jarak(7));
-        form.add(Ui.label("Peran", false, 9.5f, Tema.TEKS_LEMBUT));
-        form.add(peran);
-        form.add(Ui.jarak(7));
-        form.add(Ui.label("PIN 6 digit", false, 9.5f, Tema.TEKS_LEMBUT));
-        form.add(pin);
-        form.add(Ui.jarak(7));
-        form.add(Ui.label("Sandi Pemilik (wajib untuk peran PEMILIK)", false, 9.5f,
-                Tema.TEKS_LEMBUT));
-        form.add(sandi);
+        barisForm(form, "PIN 6 digit", pin);
+        form.add(Ui.jarak(9));
+        form.add(Ui.label("Akun baru otomatis berperan KASIR (hanya memakai PIN).", false, 8.5f,
+                Tema.TEKS_REDUP));
+        Ui.rataKiri(form);
         int hasil = JOptionPane.showConfirmDialog(this, form, "Tambah Pengguna",
                 JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
         if (hasil != JOptionPane.OK_OPTION) {
@@ -522,9 +524,9 @@ public class PanelPengaturan extends JPanel implements Layar {
         new SwingWorker<Void, Void>() {
             @Override
             protected Void doInBackground() {
+                // Penambahan pengguna dari Pengaturan selalu KASIR; PEMILIK hanya lewat seed.
                 konteks.master().tambahPengguna(pengguna.getId(), username.getText(), nama.getText(),
-                        String.valueOf(peran.getSelectedItem()), pin.getPassword(),
-                        sandi.getPassword());
+                        "KASIR", pin.getPassword(), null);
                 return null;
             }
 
@@ -549,14 +551,12 @@ public class PanelPengaturan extends JPanel implements Layar {
         JPasswordField ulang = new JPasswordField();
         JPanel form = Ui.transparan(null);
         form.setLayout(new BoxLayout(form, BoxLayout.Y_AXIS));
-        form.add(Ui.label("Sandi lama", false, 9.5f, Tema.TEKS_LEMBUT));
-        form.add(lama);
+        barisForm(form, "Sandi lama", lama);
         form.add(Ui.jarak(7));
-        form.add(Ui.label("Sandi baru", false, 9.5f, Tema.TEKS_LEMBUT));
-        form.add(baru);
+        barisForm(form, "Sandi baru", baru);
         form.add(Ui.jarak(7));
-        form.add(Ui.label("Ulangi sandi baru", false, 9.5f, Tema.TEKS_LEMBUT));
-        form.add(ulang);
+        barisForm(form, "Ulangi sandi baru", ulang);
+        Ui.rataKiri(form);
         if (JOptionPane.showConfirmDialog(this, form, "Ganti Sandi · " + target.username(),
                 JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) {
             return;
@@ -591,11 +591,10 @@ public class PanelPengaturan extends JPanel implements Layar {
         JPasswordField ulang = new JPasswordField();
         JPanel form = Ui.transparan(null);
         form.setLayout(new BoxLayout(form, BoxLayout.Y_AXIS));
-        form.add(Ui.label("PIN baru (6 digit)", false, 9.5f, Tema.TEKS_LEMBUT));
-        form.add(pin);
+        barisForm(form, "PIN baru (6 digit)", pin);
         form.add(Ui.jarak(7));
-        form.add(Ui.label("Ulangi PIN baru", false, 9.5f, Tema.TEKS_LEMBUT));
-        form.add(ulang);
+        barisForm(form, "Ulangi PIN baru", ulang);
+        Ui.rataKiri(form);
         if (JOptionPane.showConfirmDialog(this, form, "Reset PIN · " + target.username(),
                 JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) {
             return;
